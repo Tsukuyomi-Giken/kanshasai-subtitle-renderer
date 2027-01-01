@@ -785,10 +785,21 @@ const showClock = (clock = {}, selection = null) => ({
   selection,
 });
 
+const UPLOAD_LIMITS = { suffixes: [".ass", ".srt", ".ttf", ".zip"], names: ["subtitles.json"], max_bytes: 1000, max_files: 4 };
+
+// 和服务器一样：单个字幕文件的编号带扩展名，名称不带；文件夹的编号和名称都是文件夹名。
 const subtitleList = (ids, changes = {}) => ({
   ok: true,
-  packs: ids.map((id) => ({ id, ok: true, title: id, languages: [], author: "" })),
+  packs: ids.map((id) => ({
+    id,
+    ok: true,
+    title: id.replace(/\.ass$/, ""),
+    file: id.endsWith(".ass") ? id : "live.ass",
+    languages: [],
+    author: "",
+  })),
   skipped: 0,
+  upload: UPLOAD_LIMITS,
   renderer: "ready",
   selection: { pack: ids[0], language: null },
   ...changes,
@@ -819,7 +830,10 @@ const openPanel = async (reply, { attributes = {}, clock = {} } = {}) => {
     addEventListener: documentEvents.addEventListener,
   };
   const fetch = async (url, { body, headers } = {}) => {
-    const sent = body && JSON.parse(body);
+    // 上传的内容记成 [相对路径, 文件内容]。
+    const sent = body instanceof FormData
+      ? await Promise.all(body.getAll("files").map(async (file) => [file.name, await file.text()]))
+      : body && JSON.parse(body);
     const name = url.startsWith(base) ? url.slice(base.length) : url;
     page.calls.push({ url, name, body: sent, headers });
     const answer = await (name in page.server ? page.server[name] : reply(url, sent));
@@ -855,6 +869,7 @@ const openPanel = async (reply, { attributes = {}, clock = {} } = {}) => {
     Event: FakeEvent,
     Intl,
     AbortController,
+    FormData,
   };
   const script = PANEL_SOURCE.replace(PANEL_IMPORT, "");
   // 除了译文，模块不引入别的文件，也不导出东西。
@@ -877,10 +892,13 @@ const openPanel = async (reply, { attributes = {}, clock = {} } = {}) => {
     row.children.map((line) => [line.className, line.textContent].filter(Boolean).join("|"))
   )));
   const part = () => {
-    const [status, hint, list, message, field, requirements] = host.children;
+    const [status, hint, listTitle, list, message, requirements, field] = host.children;
     const [summary, issues, warnings] = [status.children[0].children[0], status.children[1], status.children[2]];
-    const [label, input, browse, importMessage] = field.children;
-    return { status, summary, issues, warnings, hint, list, message, field, label, input, browse, importMessage, requirements };
+    const [label, input, actions, dropHint, importMessage] = field.children;
+    return {
+      status, summary, issues, warnings, hint, listTitle, list, message, requirements,
+      field, label, input, actions, dropHint, importMessage,
+    };
   };
   return Object.assign(page, {
     host,
@@ -890,7 +908,7 @@ const openPanel = async (reply, { attributes = {}, clock = {} } = {}) => {
     part,
     get list() { return part().list; },
     get path() { return part().input; },
-    get browseButtons() { return part().browse.children; },
+    get actionButtons() { return part().actions.children; },
     summary: () => [part().summary.dataset.state, part().summary.textContent],
     issues: () => problems(part().issues),
     warnings: () => problems(part().warnings),
@@ -898,6 +916,11 @@ const openPanel = async (reply, { attributes = {}, clock = {} } = {}) => {
     message: () => shown(part().message),
     importMessage: () => shown(part().importMessage),
     rows: () => part().list.querySelectorAll("input").map((input) => input.value),
+    // 每一行显示的名称，以及旁边的小字。
+    names: () => part().list.querySelectorAll(".check-row").map((row) => {
+      const [, text] = row.children;
+      return [text.childNodes[0].textContent, ...text.children.flatMap((notes) => notes.children.map((note) => note.textContent))];
+    }),
     chosen: () => part().list.querySelectorAll("input").filter((input) => input.checked).map((input) => input.value),
     sent: (name) => page.calls.filter((call) => call.name === name).map((call) => call.body),
     tick: async (delay) => {
@@ -915,24 +938,31 @@ const openPanel = async (reply, { attributes = {}, clock = {} } = {}) => {
   });
 };
 
-test("the element has the status, the list, the import box and the folded requirements, in this order", async () => {
+test("the element has the status, the list, the folded requirements and the import box, in this order", async () => {
   const page = await openPanel(() => [200, subtitleList(["a"])]);
   assert.equal(page.defined, PANEL);
-  const { status, summary, issues, warnings, list, label, input, browse, requirements } = page.part();
+  const { status, summary, issues, warnings, listTitle, list, label, input, actions, dropHint, requirements } = page.part();
+  // 要求在导入的上面。
   assert.deepEqual(
     page.host.children.map((node) => [node.tagName, node.className.split(" ")[0]]),
-    [["DIV", "panel-status"], ["DIV", "notice"], ["DIV", "packs"], ["DIV", "notice"], ["DIV", "field"], ["DETAILS", "more"]],
+    [["DIV", "panel-status"], ["DIV", "notice"], ["P", "label"], ["DIV", "packs"], ["DIV", "notice"], ["DETAILS", "more"], ["DIV", "field"]],
   );
   assert.equal(status.hidden, false);
   assert.deepEqual([summary.className, issues.attributes.role, warnings.attributes.role], ["status-summary num", "alert", "status"]);
-  assert.deepEqual([list.attributes.role, list.attributes["aria-label"]], ["radiogroup", "字幕"]);
+  assert.deepEqual([listTitle.textContent, listTitle.hidden], ["检测到这些字幕文件", false]);
+  assert.deepEqual([list.attributes.role, list.attributes["aria-labelledby"]], ["radiogroup", listTitle.id]);
   assert.deepEqual([label.textContent, label.htmlFor, input.id, input.type], ["导入字幕", input.id, label.htmlFor, "text"]);
-  assert.deepEqual(browse.children.map((button) => [button.dataset.browse, button.textContent]), [["file", "选择文件…"], ["folder", "选择文件夹…"]]);
-  assert.equal(browse.hidden, false);
+  assert.deepEqual(
+    actions.children.map((button) => [button.tagName, button.type, button.textContent]),
+    [["BUTTON", "button", "选择文件…"], ["BUTTON", "button", "选择文件夹…"], ["BUTTON", "button", "打开字幕文件夹"]],
+  );
+  assert.deepEqual([actions.hidden, dropHint.hidden], [false, false]);
+  assert.equal(dropHint.textContent, "也可以把文件或文件夹拖到这里，或打开字幕文件夹自己放进去。");
   // 要求折叠着，展开才看到。
   assert.equal(requirements.open, undefined);
   assert.equal(requirements.children[0].textContent, "字幕文件要求");
   assert.deepEqual(requirements.querySelectorAll("dt").map((title) => title.textContent), ["格式", "时间", "字体"]);
+  assert.match(requirements.querySelectorAll("dd")[0].textContent, /压缩包只支持 \.zip。$/);
   assert.deepEqual(
     requirements.querySelectorAll("code").map((code) => code.textContent),
     ['{"title": "Live", "file": "live.ass", "time_base": 36000}', '"fonts": ["title.ttf"]'],
@@ -1067,7 +1097,7 @@ test("a page waits with its reload while a path is typed or an import runs", asy
   page.path.value = "D:/a.ass";
   assert.equal(page.host.busy, true);
   page.path.value = "";
-  page.browseButtons[0].dispatchEvent({ type: "click" });
+  page.actionButtons[0].dispatchEvent({ type: "click" });
   assert.equal(page.host.busy, true);
   finish([200, { ok: true, cancelled: true }]);
   await settle();
@@ -1119,10 +1149,16 @@ test("the text follows the lang attribute and falls back to English", async () =
   for (const [lang, used] of [["zh-CN", "zh-CN"], ["zh-TW", "zh-TW"], ["ja", "ja"], ["en", "en"], ["ko", "ko"], ["vi", "vi"], ["fr", "en"], [null, "en"]]) {
     const page = await openPanel(() => [200, subtitleList(["a"])], { attributes: { "vrchat-cache": "", lang } });
     const text = (source) => (used === "zh-CN" ? source : PANEL_MESSAGES[used][source]);
-    const { label, input, browse, requirements } = page.part();
+    const { listTitle, label, input, actions, dropHint, requirements } = page.part();
     assert.deepEqual(
-      [label.textContent, input.placeholder, browse.children[0].textContent, requirements.children[0].textContent, page.summary()[1]],
-      ["导入字幕", "文件或文件夹的位置", "选择文件…", "字幕文件要求", "等待进入 Live 地图"].map(text),
+      [
+        listTitle.textContent, label.textContent, input.placeholder, ...actions.children.map((button) => button.textContent),
+        dropHint.textContent, requirements.children[0].textContent, page.summary()[1],
+      ],
+      [
+        "检测到这些字幕文件", "导入字幕", "文件或文件夹的位置", "选择文件…", "选择文件夹…", "打开字幕文件夹",
+        "也可以把文件或文件夹拖到这里，或打开字幕文件夹自己放进去。", "字幕文件要求", "等待进入 Live 地图",
+      ].map(text),
       lang,
     );
     // 每个请求都写明页面的语言，服务器返回的错误和警告用同一种语言。
@@ -1149,18 +1185,19 @@ test("the element stops checking when it leaves the page, and starts again when 
   assert.deepEqual([page.timers.size, page.documentEvents.count(), page.windowEvents.count()], [0, 0, 0]);
   page.host.connectedCallback();
   await settle();
-  assert.deepEqual([page.timers.size, page.host.children.length, page.rows()], [2, 6, ["a", ""]]);
+  assert.deepEqual([page.timers.size, page.host.children.length, page.rows()], [2, 7, ["a", ""]]);
 });
 
 test("the subtitle list says what it found", async () => {
   const state = { list: subtitleList([], { selection: null }) };
   const page = await openPanel(() => [200, state.list]);
-  // 没有字幕时只有一句话，没有可以选的。
+  // 没有字幕时只有一句话，没有小标题，也没有可以选的。
   assert.deepEqual(page.hint(), ["status", "请在下面导入字幕。"]);
-  assert.deepEqual(page.rows(), []);
+  assert.deepEqual([page.rows(), page.part().listTitle.hidden], [[], true]);
   state.list = subtitleList(["a"]);
   await page.refresh();
   assert.deepEqual([page.hint(), page.rows(), page.chosen()], [null, ["a", ""], ["a"]]);
+  assert.equal(page.part().listTitle.hidden, false);
   state.list = subtitleList(["a"], { selection: null });
   await page.refresh();
   assert.deepEqual(page.chosen(), [""]);
@@ -1296,9 +1333,37 @@ test("the focus stays on the same control when the subtitle list changes", async
 });
 
 test("a subtitle file that cannot be used only says so", async () => {
-  const packs = [{ id: "a", ok: false, error: "字幕文件不完整。" }];
+  const packs = [{ id: "a.ass", ok: false, error: "字幕文件不完整。" }];
   const page = await openPanel(() => [200, subtitleList([], { packs, selection: null })]);
   assert.deepEqual(page.list.querySelectorAll(".bad").map((note) => note.textContent), ["文件无法使用"]);
+  // 有不能用的文件时，小标题也在。
+  assert.deepEqual([page.names(), page.part().listTitle.hidden], [[["a.ass", "文件无法使用"], ["不显示字幕"]], false]);
+});
+
+test("each subtitle is listed with its file name and extension", async () => {
+  const pack = (id, title, file, author = "") => ({ id, ok: true, title, file, languages: [], author });
+  const packs = [
+    pack("Festival-CN.ass", "Festival-CN", "Festival-CN.ass"),
+    pack("live.v2.srt", "live.v2", "live.v2.srt", "字幕组"),
+    // 文件夹和写了标题的字幕包显示名称，文件名是旁边的小字。
+    pack("fansub-a", "fansub-a", "live.ass"),
+    pack("fansub-b", "感谢祭 Live 双语字幕", "show.ssa", "字幕组"),
+    { id: "broken.vtt", ok: false, error: "字幕文件不完整。" },
+  ];
+  const page = await openPanel(() => [200, subtitleList([], { packs, selection: null })]);
+  assert.deepEqual(page.names(), [
+    ["Festival-CN.ass"],
+    ["live.v2.srt", "作者：字幕组"],
+    ["fansub-a", "live.ass"],
+    ["感谢祭 Live 双语字幕", "show.ssa", "作者：字幕组"],
+    ["broken.vtt", "文件无法使用"],
+    ["不显示字幕"],
+  ]);
+  // 小字都用同一种样式。
+  assert.deepEqual(
+    [...new Set(page.list.querySelectorAll(".names").map((notes) => notes.className))],
+    ["names small", "names small bad"],
+  );
 });
 
 // 导入的请求由测试回答，选择和列表像服务器一样变化。
@@ -1328,7 +1393,7 @@ test("imported subtitles are listed and the last one is chosen", async () => {
   state.answer = new Promise((resolve) => { finish = resolve; });
   page.path.dispatchEvent({ type: "keydown", key: "Enter", isComposing: false });
   assert.equal(page.path.readOnly, true);
-  assert.deepEqual(page.browseButtons.map((button) => button.disabled), [true, true]);
+  assert.deepEqual(page.actionButtons.map((button) => button.disabled), [true, true, true]);
   page.path.dispatchEvent({ type: "blur" });
   state.ids = ["a", "b"];
   finish(imported("a", "b"));
@@ -1338,6 +1403,7 @@ test("imported subtitles are listed and the last one is chosen", async () => {
   assert.deepEqual([page.rows(), page.chosen()], [["a", "b", ""], ["b"]]);
   assert.deepEqual(page.importMessage(), ["status", "已导入 2 份字幕"]);
   assert.deepEqual([page.path.value, page.path.readOnly], ["", false]);
+  assert.deepEqual(page.actionButtons.map((button) => button.disabled), [false, false, false]);
   // 清空以后离开输入框，不再导入。
   page.path.dispatchEvent({ type: "blur" });
   assert.equal(state.imports.length, 1);
@@ -1381,7 +1447,7 @@ test("a failed import keeps the path and is not repeated when the box is left", 
 test("the import buttons open the file or folder dialog, and cancelling changes nothing", async () => {
   const [state, page] = await openImport(["a"]);
   state.answer = [200, { ok: true, cancelled: true }];
-  for (const button of page.browseButtons) {
+  for (const button of page.actionButtons.slice(0, 2)) {
     let keepsFocus = false;
     button.dispatchEvent({ type: "mousedown", preventDefault: () => { keepsFocus = true; } });
     assert.equal(keepsFocus, true);
@@ -1392,15 +1458,206 @@ test("the import buttons open the file or folder dialog, and cancelling changes 
   assert.deepEqual([page.importMessage(), state.selections, page.path.readOnly], [null, [], false]);
 });
 
-test("a path can be imported in the SteamVR panel, which has no import buttons", async () => {
+test("several files chosen in the file dialog are imported with one request", async () => {
+  const [state, page] = await openImport([]);
+  state.ids = ["a.ass", "b.ass", "zipped"];
+  state.answer = imported("a.ass", "b.ass", "zipped");
+  page.actionButtons[0].dispatchEvent({ type: "click" });
+  await settle();
+  // 选了哪些文件由选择窗口决定，页面只发一个请求。
+  assert.deepEqual(state.imports, [{ path: null, browse: "file" }]);
+  assert.deepEqual(page.importMessage(), ["status", "已导入 3 份字幕"]);
+  assert.deepEqual([page.names().slice(0, 3), page.chosen()], [[["a.ass"], ["b.ass"], ["zipped", "live.ass"]], ["zipped"]]);
+});
+
+test("the subtitles folder is opened on the desktop, and a failure says why", async () => {
+  const state = { answer: [200, { ok: true }] };
+  const page = await openPanel((url) => (url.endsWith("/open-folder") ? state.answer : [200, subtitleList(["a"])]));
+  const open = page.actionButtons[2];
+  let keepsFocus = false;
+  open.dispatchEvent({ type: "mousedown", preventDefault: () => { keepsFocus = true; } });
+  open.dispatchEvent({ type: "click" });
+  await settle();
+  assert.equal(keepsFocus, true);
+  assert.deepEqual(page.sent("subtitles/open-folder"), [{}]);
+  assert.deepEqual([page.importMessage(), page.host.busy], [null, false]);
+  for (const [answer, lines] of [
+    [[500, { ok: false, error: "权限不足" }], ["权限不足"]],
+    [null, ["无法连接控制台。", "next|请确认控制台命令行窗口仍在运行，然后重试。"]],
+  ]) {
+    state.answer = answer;
+    open.dispatchEvent({ type: "click" });
+    await settle();
+    assert.deepEqual(page.importMessage(), ["alert", ...lines]);
+  }
+});
+
+test("files put into the subtitles folder by hand are listed without touching the page", async () => {
+  const state = { list: subtitleList(["a.ass"]) };
+  const page = await openPanel(() => [200, state.list]);
+  state.list = subtitleList(["a.ass", "b.ass"]);
+  await page.tick(10000);
+  assert.deepEqual(page.names(), [["a.ass"], ["b.ass"], ["不显示字幕"]]);
+  // 页面隐藏时不读取。
+  page.document.hidden = true;
+  state.list = subtitleList(["a.ass"]);
+  await page.tick(10000);
+  assert.equal(page.names().length, 3);
+});
+
+// 拖进来的文件和文件夹。文件夹一次只给两项，和浏览器一样要读到空为止。
+const droppedFile = (name, text = name) => ({ isFile: true, name, file: (done) => done(new File([text], name)) });
+const droppedFolder = (name, children) => ({
+  isFile: false,
+  name,
+  createReader: () => {
+    const left = [...children];
+    return { readEntries: (done) => done(left.splice(0, 2)) };
+  },
+});
+const dragEvent = (type, entries, changes = {}) => {
+  const event = {
+    type,
+    prevented: false,
+    preventDefault: () => { event.prevented = true; },
+    relatedTarget: null,
+    dataTransfer: { types: ["Files"], items: entries.map((entry) => ({ webkitGetAsEntry: () => entry })) },
+    ...changes,
+  };
+  return event;
+};
+// 把这些内容拖到“导入”这一块上放下，返回有没有接收。
+const drop = async (page, entries) => {
+  const event = dragEvent("drop", entries);
+  page.part().field.dispatchEvent(event);
+  await settle();
+  await settle();
+  return event.prevented;
+};
+const openDrop = async (ids, options) => {
+  const state = { ids, selection: null, answer: null };
+  const page = await openPanel((url, body) => {
+    if (url.endsWith("/upload")) return state.answer;
+    if (body) state.selection = body;
+    return [200, subtitleList(state.ids, { selection: state.selection })];
+  }, options);
+  return [state, page];
+};
+
+test("dropped files and folders are uploaded with their folders, without files that are not needed", async () => {
+  const [state, page] = await openDrop([], { attributes: { "api-base": HOST_API } });
+  let finish;
+  state.answer = new Promise((resolve) => { finish = resolve; });
+  const entries = [
+    droppedFile("Festival-CN.ASS", "甲"),
+    droppedFile("notes.txt"),
+    droppedFolder("字幕组", [
+      droppedFile("subtitles.json", "{}"),
+      droppedFile("show.ass", "乙"),
+      droppedFile("cover.png"),
+      // 子文件夹里的文件不导入，所以不上传。
+      droppedFolder("更多", [droppedFile("other.ass")]),
+      droppedFile("title.ttf", "丙"),
+    ]),
+  ];
+  assert.equal(await drop(page, entries), true);
+  assert.equal(page.host.busy, true);
+  assert.deepEqual(page.actionButtons.map((button) => button.disabled), [true, true, true]);
+  // 导入期间再拖进来的不接收，也不让浏览器去打开它。
+  assert.equal(await drop(page, [droppedFile("late.ass")]), true);
+  state.ids = ["Festival-CN.ASS", "字幕组"];
+  finish(imported("Festival-CN.ASS", "字幕组"));
+  await settle();
+  const [call, ...others] = page.calls.filter((item) => item.name === "subtitles/upload");
+  assert.deepEqual(others, []);
+  assert.equal(call.url, `${HOST_API}subtitles/upload`);
+  assert.deepEqual(call.body, [
+    ["Festival-CN.ASS", "甲"],
+    ["字幕组/subtitles.json", "{}"],
+    ["字幕组/show.ass", "乙"],
+    ["字幕组/title.ttf", "丙"],
+  ]);
+  // Content-Type 由浏览器写。
+  assert.deepEqual({ ...call.headers }, { "X-Page-Language": "zh-CN" });
+  assert.deepEqual(page.importMessage(), ["status", "已导入 2 份字幕"]);
+  assert.deepEqual([page.chosen(), page.host.busy], [["字幕组"], false]);
+});
+
+test("a drop with nothing to import, or over the upload limits, is not sent", async () => {
+  const [state, page] = await openDrop(["a"]);
+  const refused = ["alert", "字幕导入失败", "next|请检查“字幕文件要求”，然后重试。"];
+  for (const [name, entries] of [
+    ["nothing usable", [droppedFile("movie.mp4"), droppedFolder("deep", [droppedFolder("deeper", [droppedFile("a.ass")])])]],
+    ["too many files", ["a", "b", "c", "d", "e"].map((stem) => droppedFile(`${stem}.ass`))],
+    ["too large", [droppedFile("a.ass", "a".repeat(600)), droppedFolder("b", [droppedFile("b.ttf", "b".repeat(401))])]],
+    ["a file that cannot be read", [{ isFile: true, name: "a.ass", file: (done, fail) => fail(new Error("gone")) }]],
+  ]) {
+    state.answer = imported("a");
+    await drop(page, [droppedFile("a.ass")]);
+    assert.deepEqual(page.importMessage(), ["status", "已导入 1 份字幕"], name);
+    const before = page.sent("subtitles/upload").length;
+    assert.equal(await drop(page, entries), true, name);
+    assert.deepEqual(page.importMessage(), refused, name);
+    assert.deepEqual([page.sent("subtitles/upload").length, page.host.busy], [before, false], name);
+  }
+  // 正好在上限以内的照常上传。
+  state.answer = imported("a");
+  await drop(page, [droppedFile("a.ass", "a".repeat(600)), droppedFolder("b", [droppedFile("b.ttf", "b".repeat(400))])]);
+  assert.deepEqual(page.importMessage(), ["status", "已导入 1 份字幕"]);
+});
+
+test("a refused or interrupted upload shows the reason", async () => {
+  const [state, page] = await openDrop(["a"]);
+  const reason = "具体原因写在控制台命令行窗口里。\n请检查路径和“字幕文件要求”，然后重试。";
+  for (const [answer, lines] of [
+    [[400, { ok: false, error: reason }], ["具体原因写在控制台命令行窗口里。", "next|请检查路径和“字幕文件要求”，然后重试。"]],
+    [null, ["无法连接控制台。", "next|请确认控制台命令行窗口仍在运行，然后重试。"]],
+  ]) {
+    state.answer = answer;
+    await drop(page, [droppedFile("a.ass")]);
+    assert.deepEqual(page.importMessage(), ["alert", "字幕导入失败", ...lines]);
+    assert.equal(page.host.busy, false);
+  }
+});
+
+test("the import box is marked while files are dragged over it, and other drags are left alone", async () => {
+  const [, page] = await openDrop(["a"]);
+  const { field, input } = page.part();
+  const over = (type, changes) => {
+    const event = dragEvent(type, [], changes);
+    input.dispatchEvent(event);
+    return [event.prevented, field.className];
+  };
+  assert.deepEqual(over("dragenter"), [true, "field is-dropping"]);
+  assert.deepEqual(over("dragover"), [true, "field is-dropping"]);
+  // 从输入框拖到旁边的按钮上，还在这一块里。
+  assert.deepEqual(over("dragleave", { relatedTarget: page.actionButtons[0] }), [false, "field is-dropping"]);
+  assert.deepEqual(over("dragleave"), [false, "field"]);
+  over("dragover");
+  await drop(page, []);
+  assert.equal(field.className, "field");
+  // 拖进输入框的文字由浏览器处理。
+  const text = { dataTransfer: { types: ["text/plain"], items: [] } };
+  assert.deepEqual(over("dragover", text), [false, "field"]);
+  input.dispatchEvent(dragEvent("drop", [], text));
+  await settle();
+  assert.deepEqual(page.sent("subtitles/upload"), []);
+});
+
+test("a path can be imported in the SteamVR panel, which has no buttons and takes no dropped files", async () => {
   const [state, page] = await openImport(["a"], { attributes: { overlay: "" } });
-  assert.equal(page.part().browse.hidden, true);
+  const { actions, dropHint, input, field } = page.part();
+  assert.deepEqual([actions.hidden, dropHint.hidden, input.hidden], [true, true, false]);
+  const over = dragEvent("dragover", []);
+  field.dispatchEvent(over);
+  assert.deepEqual([over.prevented, field.className, await drop(page, [droppedFile("a.ass")])], [false, "field", false]);
+  assert.deepEqual(page.calls.filter((call) => call.name === "subtitles/upload"), []);
   state.answer = imported("a");
   page.path.value = "D:/a.ass";
   page.path.dispatchEvent({ type: "blur" });
   await settle();
   assert.deepEqual(page.importMessage(), ["status", "已导入 1 份字幕"]);
-  // 页面不在面板里了，按钮回来。
+  // 页面不在面板里了，按钮和拖放的说明回来。
   page.host.removeAttribute("overlay");
-  assert.equal(page.part().browse.hidden, false);
+  assert.deepEqual([actions.hidden, dropHint.hidden], [false, false]);
 });

@@ -184,6 +184,8 @@ input[type="radio"], input[type="checkbox"] { flex: none; width: 1.4rem; height:
 
 .show { margin-top: 1.5rem; }
 .show-title { margin-bottom: .5rem; }
+/* “字幕”一栏以导入结尾，和下面的折叠区隔开。 */
+.show + .more { margin-top: 1rem; }
 .steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .5rem; }
 .step { padding-inline: .125rem; font-variant-numeric: tabular-nums; }
 

@@ -13,9 +13,14 @@ kanshasai-subtitle-renderer-panel .packs:empty { display: none; }
 kanshasai-subtitle-renderer-panel .packs .steps { margin-block: .5rem; }
 kanshasai-subtitle-renderer-panel .packs .check-row { padding-block: .25rem; }
 
-kanshasai-subtitle-renderer-panel .field { margin-top: 1rem; }
-kanshasai-subtitle-renderer-panel .field > .segments { margin-top: .25rem; }
-kanshasai-subtitle-renderer-panel .field + .more { margin-top: 1rem; }
+kanshasai-subtitle-renderer-panel > .more { margin-top: 1rem; }
+/* 两个选择按钮等宽排一行，“打开字幕文件夹”单独一行：宽窄窗口排法相同，各种语言的文字都不用折行。
+   很窄时每个按钮各占一行。 */
+kanshasai-subtitle-renderer-panel .import-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .25rem; }
+kanshasai-subtitle-renderer-panel .import-actions > .button { flex: 1 1 9rem; padding-inline: .5rem; }
+kanshasai-subtitle-renderer-panel .import-actions > .button:last-child { flex-basis: 100%; }
+/* 拖着文件经过时描出可以放下的范围。 */
+kanshasai-subtitle-renderer-panel .is-dropping { outline: 2px dashed var(--muted); outline-offset: .375rem; }
 kanshasai-subtitle-renderer-panel input[type="text"]:read-only { border-color: transparent; background: var(--off); color: var(--off-text); }
 kanshasai-subtitle-renderer-panel .rows dd > code { display: block; }
 kanshasai-subtitle-renderer-panel .rows dd > * + p { margin-top: .5rem; }

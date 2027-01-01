@@ -18,13 +18,13 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:120
+#: kanshasai_subtitle_renderer/static/panel/panel.js:161
 msgid ".ass、.ssa、.srt 或 .vtt，每个文件最大 64 MB。编码用 UTF-8，或带 BOM 的 UTF-16。"
 msgstr ""
 ".ass, .ssa, .srt or .vtt, up to 64 MB per file. Save it as UTF-8, or "
 "UTF-16 with a BOM."
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:131
+#: kanshasai_subtitle_renderer/static/panel/panel.js:174
 msgid ".srt 和 .vtt 使用第一个字体文件，不能是 .woff2。没有带的字体，使用电脑的默认字体。"
 msgstr ""
 ".srt and .vtt files use the first font file, which cannot be .woff2. "
@@ -69,32 +69,32 @@ msgstr ""
 "config.json does not set a cache folder.\n"
 "Choose the Cache-WindowsPlayer folder instead."
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:41
+#: kanshasai_subtitle_renderer/static/panel/panel.js:42
 #: kanshasai_subtitle_renderer/static/ui-helpers.js:31
 #, python-brace-format
 msgid "{0} 分 {1} 秒"
 msgstr "{0} min {1} s"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:37
+#: kanshasai_subtitle_renderer/static/panel/panel.js:38
 #: kanshasai_subtitle_renderer/static/ui-helpers.js:27
 #, python-brace-format
 msgid "{0} 天 {1} 小时"
 msgstr "{0} d {1} h"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:40
+#: kanshasai_subtitle_renderer/static/panel/panel.js:41
 #: kanshasai_subtitle_renderer/static/ui-helpers.js:30
 #, python-brace-format
 msgid "{0} 小时 {1} 分"
 msgstr "{0} h {1} min"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:42
+#: kanshasai_subtitle_renderer/static/panel/panel.js:43
 #: kanshasai_subtitle_renderer/static/ui-helpers.js:32
 #, python-brace-format
 msgid "{0} 秒"
 msgstr "{0} s"
 
 #: kanshasai_subtitle_renderer/static/app.js:55
-#: kanshasai_subtitle_renderer/static/panel/panel.js:190
+#: kanshasai_subtitle_renderer/static/panel/panel.js:236
 #, python-brace-format
 msgid "{0}{1}"
 msgstr "{0} {1}"
@@ -121,8 +121,8 @@ msgstr ""
 msgid "下次启动不会使用这个位置。"
 msgstr "This location will not be used the next time the tool starts."
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:201
-#: kanshasai_subtitle_renderer/static/panel/panel.js:333
+#: kanshasai_subtitle_renderer/static/panel/panel.js:247
+#: kanshasai_subtitle_renderer/static/panel/panel.js:384
 msgid "不显示字幕"
 msgstr "No subtitles"
 
@@ -130,13 +130,19 @@ msgstr "No subtitles"
 msgid "主题设计"
 msgstr "Theme design"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:281
+#: kanshasai_subtitle_renderer/static/panel/panel.js:149
+msgid "也可以把文件或文件夹拖到这里，或打开字幕文件夹自己放进去。"
+msgstr ""
+"You can also drag files or folders here, or open the subtitles folder and"
+" put them in yourself."
+
+#: kanshasai_subtitle_renderer/static/panel/panel.js:327
 #, python-brace-format
 msgid "作者：{0}"
 msgstr "Author: {0}"
 
 #: kanshasai_subtitle_renderer/static/app.js:241
-#: kanshasai_subtitle_renderer/static/panel/panel.js:188
+#: kanshasai_subtitle_renderer/static/panel/panel.js:234
 msgid "修改不会保存。"
 msgstr "Changes will not be saved."
 
@@ -144,7 +150,7 @@ msgstr "Changes will not be saved."
 msgid "借用讨论组"
 msgstr "Discussion group (shared)"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:291
+#: kanshasai_subtitle_renderer/static/panel/panel.js:340
 msgid "全部语言"
 msgstr "All languages"
 
@@ -167,6 +173,10 @@ msgstr ""
 msgid "刷新状态"
 msgstr "Refresh status"
 
+#: kanshasai_subtitle_renderer/static/panel/panel.js:162
+msgid "压缩包只支持 .zip。"
+msgstr "Only .zip archives are supported."
+
 #: kanshasai_subtitle_renderer/templates/about.html:4
 msgid "回到控制台"
 msgstr "Back to the console"
@@ -179,11 +189,11 @@ msgstr "Icon artwork"
 msgid "外观"
 msgstr "Appearance"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:128
+#: kanshasai_subtitle_renderer/static/panel/panel.js:171
 msgid "字体"
 msgstr "Fonts"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:129
+#: kanshasai_subtitle_renderer/static/panel/panel.js:172
 msgid ""
 "字体文件要和字幕放进同一个文件夹，再导入这个文件夹。.ass 和 .ssa 也可以嵌入字体。有 subtitles.json "
 "时，还要在里面列出字体文件："
@@ -192,7 +202,6 @@ msgstr ""
 "folder. .ass and .ssa files can also have fonts embedded. If there is a "
 "subtitles.json, list the font files in it:"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:99
 #: kanshasai_subtitle_renderer/templates/index.html:20
 #: kanshasai_subtitle_renderer/templates/subtitles.html:7
 msgid "字幕"
@@ -202,20 +211,21 @@ msgstr "Subtitles"
 msgid "字幕加载失败"
 msgstr "Subtitles could not be loaded"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:350
+#: kanshasai_subtitle_renderer/static/panel/panel.js:401
 #, python-brace-format
 msgid "字幕太多，有 {0} 份没有列出"
 msgstr "Too many subtitles, {0} not listed"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:404
+#: kanshasai_subtitle_renderer/static/panel/panel.js:448
+#: kanshasai_subtitle_renderer/static/panel/panel.js:480
 msgid "字幕导入失败"
 msgstr "Could not import the subtitles"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:116
+#: kanshasai_subtitle_renderer/static/panel/panel.js:155
 msgid "字幕文件要求"
 msgstr "Subtitle file requirements"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:264
+#: kanshasai_subtitle_renderer/static/panel/panel.js:310
 msgid "字幕设置没有更改"
 msgstr "Subtitle settings were not changed"
 
@@ -227,7 +237,7 @@ msgstr "Official original"
 msgid "官方场次"
 msgstr "Official shows"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:101
+#: kanshasai_subtitle_renderer/static/panel/panel.js:133
 msgid "导入字幕"
 msgstr "Import subtitles"
 
@@ -239,7 +249,7 @@ msgstr "Using this cache location"
 msgid "已修补"
 msgstr "Patched"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:399
+#: kanshasai_subtitle_renderer/static/panel/panel.js:441
 #, python-brace-format
 msgid "已导入 {0} 份字幕"
 msgstr "Subtitles imported: {0}"
@@ -267,6 +277,10 @@ msgid ""
 msgstr ""
 "This is not a Cache-WindowsPlayer folder.\n"
 "Choose the correct cache folder."
+
+#: kanshasai_subtitle_renderer/static/panel/panel.js:147
+msgid "打开字幕文件夹"
+msgstr "Open subtitles folder"
 
 #: kanshasai_subtitle_renderer/webapp.py:461
 msgid ""
@@ -317,7 +331,7 @@ msgstr ""
 "This cache file is not for the Kanshasai Live world.\n"
 "Check the VRChat cache location, then try again."
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:124
+#: kanshasai_subtitle_renderer/static/panel/panel.js:167
 msgid ""
 "按其他方式计时，或只有一部分演出的字幕，要和 subtitles.json 放进同一个文件夹，再导入这个文件夹。time_base "
 "写演出开始时字幕文件里是第几秒，例如 10:00:00 写成 36000："
@@ -347,11 +361,11 @@ msgstr ""
 "The folder is read-only.\n"
 "Move the tool to a writable folder, then try again."
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:104
+#: kanshasai_subtitle_renderer/static/panel/panel.js:136
 msgid "文件或文件夹的位置"
 msgstr "Path of a file or folder"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:282
+#: kanshasai_subtitle_renderer/static/panel/panel.js:326
 #: kanshasai_subtitle_renderer/subtitles/state.py:99
 msgid "文件无法使用"
 msgstr "This file cannot be used."
@@ -387,11 +401,11 @@ msgid "无法打开选择窗口：{0}"
 msgstr "Could not open the picker: {0}"
 
 #: kanshasai_subtitle_renderer/static/app.js:100
-#: kanshasai_subtitle_renderer/static/panel/panel.js:196
+#: kanshasai_subtitle_renderer/static/panel/panel.js:242
 msgid "无法检查服务状态"
 msgstr "Cannot check status"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:205
+#: kanshasai_subtitle_renderer/static/panel/panel.js:251
 msgid "无法读取 Live 缓存"
 msgstr "Cannot read the Live cache"
 
@@ -401,12 +415,12 @@ msgid "无法读取选择结果：{0}"
 msgstr "Could not read the selection: {0}"
 
 #: kanshasai_subtitle_renderer/static/app.js:75
-#: kanshasai_subtitle_renderer/static/panel/panel.js:158
+#: kanshasai_subtitle_renderer/static/panel/panel.js:204
 #: kanshasai_subtitle_renderer/static/preferences.js:19
 msgid "无法连接控制台。"
 msgstr "Cannot connect to the console."
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:122
+#: kanshasai_subtitle_renderer/static/panel/panel.js:165
 msgid "时间"
 msgstr "Timing"
 
@@ -456,9 +470,13 @@ msgstr ""
 msgid "标题字体"
 msgstr "Title font"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:120
+#: kanshasai_subtitle_renderer/static/panel/panel.js:160
 msgid "格式"
 msgstr "Format"
+
+#: kanshasai_subtitle_renderer/static/panel/panel.js:126
+msgid "检测到这些字幕文件"
+msgstr "Subtitle files found"
 
 #: kanshasai_subtitle_renderer/templates/subtitles.html:15
 msgid "正在加载字幕…"
@@ -466,8 +484,8 @@ msgstr "Loading subtitles…"
 
 #: kanshasai_subtitle_renderer/static/app.js:101
 #: kanshasai_subtitle_renderer/static/app.js:118
-#: kanshasai_subtitle_renderer/static/panel/panel.js:88
-#: kanshasai_subtitle_renderer/static/panel/panel.js:197
+#: kanshasai_subtitle_renderer/static/panel/panel.js:117
+#: kanshasai_subtitle_renderer/static/panel/panel.js:243
 #: kanshasai_subtitle_renderer/templates/index.html:11
 msgid "正在检查…"
 msgstr "Checking…"
@@ -477,12 +495,12 @@ msgstr "Checking…"
 msgid "正在检测…"
 msgstr "Detecting…"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:200
+#: kanshasai_subtitle_renderer/static/panel/panel.js:246
 #: kanshasai_subtitle_renderer/templates/subtitles.html:15
 msgid "没有可显示的字幕"
 msgstr "No subtitles to show"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:199
+#: kanshasai_subtitle_renderer/static/panel/panel.js:245
 msgid "没有字幕文件"
 msgstr "No subtitle file yet"
 
@@ -494,17 +512,17 @@ msgstr "Light"
 msgid "深色"
 msgstr "Dark"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:123
+#: kanshasai_subtitle_renderer/static/panel/panel.js:166
 msgid "演出从 0:00:00 开始，或与官方直播录像一致（演出从 0:29:52 开始）。两种都会自动对准。"
 msgstr ""
 "The show starts at 0:00:00, or at 0:29:52 as in the official broadcast "
 "recording. Both are lined up automatically."
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:203
+#: kanshasai_subtitle_renderer/static/panel/panel.js:249
 msgid "演出已结束"
 msgstr "The show has ended"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:202
+#: kanshasai_subtitle_renderer/static/panel/panel.js:248
 msgid "演出进行中"
 msgstr "The show is on"
 
@@ -558,17 +576,17 @@ msgstr ""
 msgid "端口被占用"
 msgstr "the port is in use"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:206
+#: kanshasai_subtitle_renderer/static/panel/panel.js:252
 #: kanshasai_subtitle_renderer/templates/subtitles.html:15
 msgid "等待开演"
 msgstr "Waiting for the show to start"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:204
+#: kanshasai_subtitle_renderer/static/panel/panel.js:250
 #, python-brace-format
 msgid "等待开演，还有 {0}"
 msgstr "The show starts in {0}"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:206
+#: kanshasai_subtitle_renderer/static/panel/panel.js:252
 msgid "等待进入 Live 地图"
 msgstr "Waiting for you to enter the Live world"
 
@@ -580,7 +598,7 @@ msgstr "Cache location changed"
 msgid "缓存位置设置失败"
 msgstr "Could not set the cache location"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:198
+#: kanshasai_subtitle_renderer/static/panel/panel.js:244
 #: kanshasai_subtitle_renderer/templates/subtitles.html:15
 msgid "缺少字幕组件"
 msgstr "Subtitle component missing"
@@ -610,7 +628,7 @@ msgstr "Language"
 msgid "语言与外观"
 msgstr "Language and appearance"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:342
+#: kanshasai_subtitle_renderer/static/panel/panel.js:393
 msgid ""
 "请从发布包重新解压 subtitle-renderer 文件夹到 kanshasai-subtitle-renderer.exe "
 "所在的文件夹，然后重新打开控制台。"
@@ -623,7 +641,7 @@ msgstr ""
 msgid "请先启动 SteamVR，再重新打开“高级设置”。"
 msgstr "Start SteamVR first, then reopen “Advanced settings”."
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:344
+#: kanshasai_subtitle_renderer/static/panel/panel.js:395
 msgid "请在下面导入字幕。"
 msgstr "Import subtitles below."
 
@@ -631,34 +649,38 @@ msgstr "Import subtitles below."
 msgid "请填写完整的缓存路径。"
 msgstr "Enter the full cache path."
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:351
+#: kanshasai_subtitle_renderer/static/panel/panel.js:402
 #, python-brace-format
 msgid "请把不需要的字幕移出 subtitles 文件夹，最多留 {0} 份。"
 msgstr ""
 "Move subtitles you do not need out of the subtitles folder. Keep at most "
 "{0}."
 
+#: kanshasai_subtitle_renderer/static/panel/panel.js:480
+msgid "请检查“字幕文件要求”，然后重试。"
+msgstr "Check “Subtitle file requirements”, then try again."
+
 #: kanshasai_subtitle_renderer/static/app.js:242
-#: kanshasai_subtitle_renderer/static/panel/panel.js:189
+#: kanshasai_subtitle_renderer/static/panel/panel.js:235
 msgid "请检查或删除运行目录下的 kanshasai-subtitle-renderer.config.json，然后刷新页面。"
 msgstr ""
 "Check or delete kanshasai-subtitle-renderer.config.json in the tool "
 "folder, then refresh the page."
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:152
+#: kanshasai_subtitle_renderer/static/panel/panel.js:198
 #, python-brace-format
 msgid "请求失败（{0}）。"
 msgstr "The request failed ({0})."
 
 #: kanshasai_subtitle_renderer/static/app.js:76
-#: kanshasai_subtitle_renderer/static/panel/panel.js:158
-#: kanshasai_subtitle_renderer/static/panel/panel.js:404
+#: kanshasai_subtitle_renderer/static/panel/panel.js:204
+#: kanshasai_subtitle_renderer/static/panel/panel.js:448
 #: kanshasai_subtitle_renderer/static/preferences.js:20
 msgid "请确认控制台命令行窗口仍在运行，然后重试。"
 msgstr "Check that the console's command window is still running, then try again."
 
 #: kanshasai_subtitle_renderer/static/app.js:176
-#: kanshasai_subtitle_renderer/static/panel/panel.js:262
+#: kanshasai_subtitle_renderer/static/panel/panel.js:308
 msgid "请确认运行目录可写且配置文件未被占用，然后重试。"
 msgstr ""
 "Check that the run folder is writable and the settings file is not in "
@@ -668,7 +690,7 @@ msgstr ""
 msgid "请选择 Cache-WindowsPlayer 目录或其中的 __data 文件。"
 msgstr "Choose the Cache-WindowsPlayer folder or a __data file inside it."
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:263
+#: kanshasai_subtitle_renderer/static/panel/panel.js:309
 msgid "请重新选择字幕或语言。"
 msgstr "Choose the subtitles or language again."
 
@@ -710,11 +732,11 @@ msgstr ""
 msgid "进行中"
 msgstr "Now playing"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:105
+#: kanshasai_subtitle_renderer/static/panel/panel.js:142
 msgid "选择文件…"
-msgstr "Choose file…"
+msgstr "Choose files…"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:105
+#: kanshasai_subtitle_renderer/static/panel/panel.js:142
 #: kanshasai_subtitle_renderer/templates/index.html:38
 msgid "选择文件夹…"
 msgstr "Choose folder…"
