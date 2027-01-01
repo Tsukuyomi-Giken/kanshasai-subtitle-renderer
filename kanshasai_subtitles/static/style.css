@@ -5,7 +5,7 @@
   src: url("fonts/KaguyaPopSans-title.woff2") format("woff2");
   font-weight: 800;
   font-display: block;
-  unicode-range: U+20-7E, U+3044, U+3053, U+3064, U+3066, U+306B, U+306E, U+30BD, U+30C8, U+30D5, U+4E8E, U+4EF6, U+5173, U+65BC, U+6B64, U+8EDF, U+8F6F, U+95DC, U+9AD4;
+  unicode-range: U+20-7E, U+E0, U+1EA7, U+1EC1, U+3044, U+3053, U+3064, U+3066, U+306B, U+306E, U+30BD, U+30C8, U+30D5, U+4E8E, U+4EF6, U+5173, U+65BC, U+6B64, U+8EDF, U+8F6F, U+95DC, U+9AD4;
 }
 
 /* 文字和底色至少 4.5:1，控件边框和焦点框至少 3:1，由 tests/test_contrast.py 检查。 */
@@ -90,6 +90,8 @@ h1 {
   letter-spacing: -.02em;
   word-break: keep-all;
 }
+/* 标题字体没有韩文，韩语的标题整行用普通字体，避免同一行混用两种字体。 */
+:lang(ko) h1 { font-family: var(--sans); }
 h1::after {
   content: "";
   display: inline-block;

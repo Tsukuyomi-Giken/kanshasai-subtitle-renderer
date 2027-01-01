@@ -13,7 +13,7 @@ PACKAGE_ROOT = PACKAGING_ROOT.parent
 SOURCE_ROOT = PACKAGE_ROOT / "kanshasai_subtitles"
 OUTPUT_PATH = SOURCE_ROOT / "embedded_web.py"
 TEMPLATE_NAMES = ("base.html", "index.html", "about.html", "subtitles.html")
-CATALOG_LOCALES = ("zh_TW", "ja", "en")
+CATALOG_LOCALES = ("zh_TW", "ja", "en", "ko", "vi")
 FAVICON_NAME = "favicon.ico"
 STATIC_MIMETYPES = {
     ".css": "text/css",

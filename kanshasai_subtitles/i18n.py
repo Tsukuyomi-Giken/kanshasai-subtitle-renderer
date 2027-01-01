@@ -10,8 +10,15 @@ from flask import request
 
 from . import embedded_web
 
-LANGUAGES = {"zh-CN": "简体中文", "zh-TW": "繁體中文", "ja": "日本語", "en": "English"}
-CATALOG_LANGUAGES = {"zh-TW": "zh_TW", "ja": "ja", "en": "en"}
+LANGUAGES = {
+    "zh-CN": "简体中文",
+    "zh-TW": "繁體中文",
+    "ja": "日本語",
+    "en": "English",
+    "ko": "한국어",
+    "vi": "Tiếng Việt",
+}
+CATALOG_LANGUAGES = {"zh-TW": "zh_TW", "ja": "ja", "en": "en", "ko": "ko", "vi": "vi"}
 
 
 def N_(message: str) -> str:
