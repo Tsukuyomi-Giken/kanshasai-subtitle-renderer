@@ -1,5 +1,9 @@
 # 更新日志
 
+## 2.0.0（2027-01-01）
+
+软件的名字是“感谢祭字幕渲染器！”（Kanshasai Subtitle Renderer）。程序是 `kanshasai-subtitle-renderer.exe`，环境变量以 `KANSHASAI_SUBTITLE_RENDERER_` 开头。启动程序或设置环境变量的脚本要使用这些名字。
+
 ## 1.0.0（2027-01-01）
 
 第一个稳定版。在 VRChat 里观看月读感谢祭 Live 时，显示你自己准备的字幕，并自动对准演出时间。
