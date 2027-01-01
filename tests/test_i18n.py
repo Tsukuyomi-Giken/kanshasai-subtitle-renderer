@@ -35,6 +35,12 @@ def _read_po(locale: str | None = None) -> dict[str, str]:
     return messages
 
 
+def _marked_texts(script: Path) -> set[str]:
+    """脚本里写成 t("原文") 的文字。"""
+    source = re.sub(r"^\s*//.*$", "", script.read_text(encoding="utf-8"), flags=re.M)
+    return {json.loads(f'"{text}"') for text in re.findall(r'(?<![\w.$])t\(\s*"([^"]+)"', source)}
+
+
 def _client(language: str | None = None) -> FlaskClient:
     service = mock.Mock()
     service.get_config.return_value = {"config": {**settings.DEFAULT_CONFIG, "language": language}}
@@ -61,11 +67,22 @@ class I18nTest(unittest.TestCase):
     def test_every_text_marked_in_the_scripts_is_in_the_catalog(self) -> None:
         # Babel 会漏掉写在模板字符串里的 ${t("…")}，不报错，页面上就一直是中文。
         sources = _read_po()
-        for path in sorted((SOURCE / "static").glob("*.js")):
-            script = re.sub(r"^\s*//.*$", "", path.read_text(encoding="utf-8"), flags=re.M)
-            for text in re.findall(r'(?<![\w.$])t\(\s*"([^"]+)"', script):
+        for path in sorted((SOURCE / "static").rglob("*.js")):
+            for text in _marked_texts(path):
                 with self.subTest(script=path.name, text=text):
-                    self.assertIn(json.loads(f'"{text}"'), sources)
+                    self.assertIn(text, sources)
+
+    def test_the_subtitle_element_carries_the_translations_of_its_own_text(self) -> None:
+        # 元素也放在其他程序的页面里，那里没有这里的翻译目录。少一条，那个页面上就一直是中文。
+        module = (SOURCE / "static" / "panel" / "messages.js").read_text(encoding="utf-8")
+        messages = json.loads(module[module.index("{") : module.rindex("}") + 1])
+        texts = _marked_texts(SOURCE / "static" / "panel" / "panel.js")
+        self.assertTrue(texts)
+        self.assertEqual(set(messages), set(i18n.CATALOG_LANGUAGES))
+        for language, locale in i18n.CATALOG_LANGUAGES.items():
+            with self.subTest(language=language):
+                catalog = _read_po(locale)
+                self.assertEqual(messages[language], {text: catalog[text] for text in texts})
 
     def test_embedded_gettext_catalogs_match_po_files(self) -> None:
         self.assertEqual(i18n.messages_for("zh-CN"), {})

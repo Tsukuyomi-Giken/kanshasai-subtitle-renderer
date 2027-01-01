@@ -13,6 +13,7 @@ const {
 const { createTranslator, interpolate } = require("../kanshasai_subtitle_renderer/static/client-i18n.js");
 
 const STATIC_DIR = path.join(__dirname, "..", "kanshasai_subtitle_renderer", "static");
+const PANEL_DIR = path.join(STATIC_DIR, "panel");
 
 // 像浏览器里的普通脚本一样运行，读写的全局对象由测试提供。
 const runScripts = (globals, ...filenames) => {
@@ -92,6 +93,9 @@ test("each page loads the helper scripts before its own script", () => {
     const source = template(page);
     assert.ok(source.indexOf("{% block scripts %}") < source.indexOf(`filename='${script}'`), page);
   }
+  // 控制台的脚本运行时，“字幕”一栏的元素已经定义好。
+  const index = template("index");
+  assert.ok(index.indexOf("filename='panel/panel.js'") < index.indexOf("filename='app.js'"));
 });
 
 const OFFLINE = Symbol("offline");
@@ -308,29 +312,25 @@ const readyStatus = (changes = {}) => ({
   console_url: "http://127.0.0.1:17842/",
   ...changes,
 });
-const showClock = (clock = {}, selection = null) => ({
-  ok: true,
-  clock: { state: "unknown", position: null, in_world: false, ...clock },
-  selection,
-});
-
 const WAIT = Symbol("wait");
 
-const openConsole = async (status = readyStatus(), { load, server, missing, subtitles = "ready", messages = {} } = {}) => {
+const PANEL = "kanshasai-subtitle-renderer-panel";
+
+const openConsole = async (status = readyStatus(), { load, server, missing, messages = {} } = {}) => {
   const nodes = new Map();
   const find = (selector) => {
     if (selector === missing) return null;
     if (!nodes.has(selector)) nodes.set(selector, new FakeNode());
     return nodes.get(selector);
   };
-  find("#subtitle-panel").dataset.state = subtitles;
+  // “字幕”一栏的元素算出状态行的文字。
+  find(PANEL).summary = ["ready", "等待进入 Live 地图"];
   find("#advanced-settings .more-body").append(find("#cache-location"));
 
   const calls = [];
   const replies = {
     "/api/config": { config: savedConfig(), revision: "1", ...load },
     "/api/status": status,
-    "/api/subtitles/clock": showClock(),
     "/api/cache-location": WAIT,
     "/api/steamvr": { ok: true, available: false, autolaunch: null },
     ...server,
@@ -353,10 +353,9 @@ const openConsole = async (status = readyStatus(), { load, server, missing, subt
     createElement: (tagName) => new FakeNode(tagName),
     ...eventTarget(),
   };
-  // 时间不会自己走，由测试触发：检查演出进度和检查状态。
+  // 时间不会自己走，由测试触发检查状态。
   const intervals = {};
-  const page = { reloads: 0, configEvents: 0 };
-  document.addEventListener("kanshasai-subtitle-renderer:config", () => { page.configEvents += 1; });
+  const page = { reloads: 0 };
   const window = {
     setInterval: (run, delay) => { intervals[delay] = run; },
     location: { reload: () => { page.reloads += 1; } },
@@ -388,51 +387,19 @@ const openConsole = async (status = readyStatus(), { load, server, missing, subt
       intervals[10000]();
       await settle();
     },
-    checkClock: async () => {
-      intervals[1000]();
-      await settle();
-    },
   });
 };
 
-test("the status line says why nothing is shown, or how far the show is", async () => {
-  for (const [subtitles, clock, expected] of [
-    ["missing", {}, ["warning", "缺少字幕组件"]],
-    ["empty", {}, ["warning", "没有字幕文件"]],
-    ["unusable", {}, ["warning", "没有可显示的字幕"]],
-    ["off", { state: "running", position: 5 }, ["idle", "不显示字幕"]],
-    ["ready", {}, ["ready", "等待进入 Live 地图"]],
-    ["ready", { in_world: true }, ["ready", "等待开演"]],
-    ["ready", { state: "before", position: -65.2, in_world: true }, ["ready", "等待开演，还有 1 分 5 秒"]],
-    ["ready", { state: "running", position: 5 }, ["ready", "演出进行中"]],
-    ["ready", { state: "ended", position: 4000 }, ["idle", "演出已结束"]],
-    ["ready", { state: "no_cache" }, ["warning", "无法读取 Live 缓存"]],
-    ["", {}, ["idle", "正在检查…"]],
-  ]) {
-    const page = await openConsole(readyStatus(), { subtitles, server: { "/api/subtitles/clock": showClock(clock) } });
-    assert.deepEqual(page.summary(), expected);
-  }
-});
-
-test("the status line follows the show and the subtitle section", async () => {
+test("the status line shows what the subtitle section works out", async () => {
   const page = await openConsole();
-  page.answer("/api/subtitles/clock", showClock({ state: "running", position: 1 }));
-  await page.checkClock();
-  assert.deepEqual(page.summary(), ["ready", "演出进行中"]);
-  page.find("#subtitle-panel").dataset.state = "off";
+  assert.deepEqual(page.summary(), ["ready", "等待进入 Live 地图"]);
+  page.find(PANEL).summary = ["idle", "不显示字幕"];
   page.document.dispatchEvent(new FakeEvent("kanshasai-subtitle-renderer:panel"));
   assert.deepEqual(page.summary(), ["idle", "不显示字幕"]);
-});
-
-test("a selection that changed on its own makes the subtitle section read its list again", async () => {
-  const page = await openConsole();
-  const before = page.configEvents;
-  await page.checkClock();
-  assert.equal(page.configEvents, before);
-  page.answer("/api/subtitles/clock", showClock({}, { pack: "a", language: null }));
-  await page.checkClock();
-  await page.checkClock();
-  assert.equal(page.configEvents, before + 1);
+  // 元素还没有准备好。
+  page.find(PANEL).summary = undefined;
+  page.document.dispatchEvent(new FakeEvent("kanshasai-subtitle-renderer:panel"));
+  assert.deepEqual(page.summary(), ["idle", "正在检查…"]);
 });
 
 test("a missing cache is not a problem", async () => {
@@ -449,9 +416,8 @@ test("a missing cache is not a problem", async () => {
 test("a lost connection is reported once and goes away", async () => {
   const load = { load_error: "配置读取失败，已回退默认值：文件格式无效。" };
   const page = await openConsole(readyStatus(), { load });
-  for (const url of ["/api/status", "/api/subtitles/clock"]) page.answer(url, OFFLINE);
+  page.answer("/api/status", OFFLINE);
   await page.checkStatus();
-  await page.checkClock();
   assert.deepEqual(page.summary(), ["error", "无法检查服务状态"]);
   const [row] = page.find("#issues").children[0].children;
   // 第一行是原因，后面是要做的事。
@@ -493,16 +459,12 @@ test("status checks run one at a time and stop while the page is hidden", async 
   assert.equal(checks(), 2);
   await page.reply("/api/status", readyStatus());
   page.document.hidden = true;
-  const clocks = page.sent("/api/subtitles/clock").length;
   await page.checkStatus();
-  await page.checkClock();
   assert.equal(checks(), 2);
-  assert.equal(page.sent("/api/subtitles/clock").length, clocks);
   page.document.hidden = false;
   page.document.dispatchEvent(new FakeEvent("visibilitychange"));
   await settle();
   assert.equal(checks(), 3);
-  assert.equal(page.sent("/api/subtitles/clock").length, clocks + 1);
 });
 
 test("details are not rebuilt while the status stays the same", async () => {
@@ -650,12 +612,11 @@ const openShared = async () => {
 test("the settings are read again only after they changed", async () => {
   const [shared, page] = await openShared();
   await page.checkStatus();
-  assert.deepEqual([page.sent("/api/config").length, page.configEvents], [1, 1]);
+  assert.equal(page.sent("/api/config").length, 1);
   shared.config.subtitle_pack = "b";
   await page.checkStatus();
   await page.checkStatus();
-  // 字幕一栏收到通知后重新读取，显示别的页面选的字幕。
-  assert.deepEqual([page.sent("/api/config").length, page.configEvents], [2, 2]);
+  assert.equal(page.sent("/api/config").length, 2);
   assert.equal(page.reloads, 0);
 });
 
@@ -692,10 +653,9 @@ test("a language, colour scheme or theme chosen on the other page reloads this o
 
 test("a reload waits for a typed subtitle path and a running import", async () => {
   const [shared, page] = await openShared();
-  const input = page.find("#subtitle-path");
   shared.config.language = "ja";
-  for (const [value, readOnly, reloads] of [["D:/live.ass", false, 0], ["", true, 0], ["", false, 1]]) {
-    Object.assign(input, { value, readOnly });
+  for (const [busy, reloads] of [[true, 0], [false, 1]]) {
+    page.find(PANEL).busy = busy;
     await page.checkStatus();
     assert.equal(page.reloads, reloads);
   }
@@ -712,76 +672,118 @@ test("a reload waits until a typed cache location is confirmed or taken back", a
   assert.equal(page.reloads, 1);
 });
 
-// 控制台里的“字幕”一栏。reply 按请求返回 [状态码, 回答]，没有回答表示内容不是 JSON；返回 null 表示连不上控制台。
-const openSubtitlePanel = async (reply, { inOverlay = false } = {}) => {
-  const matches = (item, selector) => (
-    selector === "[data-pack]" ? "pack" in item.dataset
-      : selector.startsWith(".") ? item.classList.contains(selector.slice(1)) : item.tagName === selector
-  );
-  const node = (tagName) => {
-    const all = (root) => root.children.flatMap((child) => [child, ...all(child)]);
-    const item = new FakeNode(tagName);
-    // 栏目直接把文字放进元素，和其他元素一起按顺序保存。
-    item.append = (...contents) => FakeNode.prototype.append.apply(item, contents.map((content) => (
-      content instanceof FakeNode ? content : Object.assign(new FakeNode(), { textContent: content })
-    )));
-    item.querySelectorAll = (selector) => all(item).filter((child) => matches(child, selector));
-    item.contains = (other) => all(item).includes(other);
-    item.focus = () => { document.activeElement = item; };
-    return item;
-  };
-  const names = ["panel", "hint", "packs", "message", "path", "import-message"];
-  const nodes = Object.fromEntries(names.map((name) => [`#subtitle-${name}`, node("div")]));
-  nodes["#subtitle-import-message"].hidden = true;
-  const browseButtons = (inOverlay ? [] : ["file", "folder"]).map((browse) => Object.assign(node("button"), { dataset: { browse } }));
-  const window = { addEventListener: (type, listener) => { window[type] = listener; } };
-  const document = {
-    hidden: false,
-    body: { dataset: { messages: "{}" } },
-    documentElement: { lang: "zh-CN" },
-    querySelector: (selector) => nodes[selector],
-    querySelectorAll: () => browseButtons,
-    createElement: node,
-    ...eventTarget(),
-  };
-  const fetch = async (url, { body } = {}) => {
-    const answer = await reply(url, body && JSON.parse(body));
-    if (!answer) throw new TypeError("offline");
-    const [status, data] = answer;
-    return { ok: status < 400, status, json: async () => JSON.parse(data ? JSON.stringify(data) : "<html>") };
-  };
-  runScripts({ window, document, fetch, Intl, Event: FakeEvent }, "ui-helpers.js", "client-i18n.js", "subtitle-panel.js");
-  await settle();
-  const list = nodes["#subtitle-packs"];
-  const shown = (notice) => (notice.hidden ? null : [
-    notice.attributes.role,
-    ...notice.children.map((line) => [line.className, line.text].filter(Boolean).join("|")),
-  ]);
+// “字幕”一栏的元素。它是模块，只引入同一文件夹里的译文。这里去掉那一行，把译文当作全局变量，像普通脚本一样运行。
+const PANEL_IMPORT = 'import messages from "./messages.js";\n';
+const PANEL_SOURCE = fs.readFileSync(path.join(PANEL_DIR, "panel.js"), "utf8");
+const PANEL_MESSAGES = (() => {
+  const source = fs.readFileSync(path.join(PANEL_DIR, "messages.js"), "utf8");
+  return JSON.parse(source.slice(source.indexOf("{"), source.lastIndexOf("}") + 1));
+})();
+
+// 元素自己建出全部内容，所以这里的假元素记录子元素，并能按标签、样式类和属性查找。
+class PanelNode {
+  constructor(tagName, document) {
+    Object.assign(this, {
+      tagName: tagName.toUpperCase(),
+      ownerDocument: document,
+      hidden: false,
+      disabled: false,
+      checked: false,
+      className: "",
+      value: "",
+      ownText: "",
+      dataset: {},
+      attributes: {},
+      childNodes: [],
+      listeners: {},
+      parentElement: null,
+    });
+  }
+
+  get children() { return this.childNodes.filter((node) => node instanceof PanelNode); }
+
+  get textContent() { return this.ownText + this.childNodes.map((node) => node.textContent).join(""); }
+
+  set textContent(text) {
+    this.childNodes = [];
+    this.ownText = text;
+  }
+
+  // 和浏览器一样，放到别处时从原来的地方移走；文字成为文字节点。
+  append(...contents) {
+    for (const content of contents) {
+      if (!(content instanceof PanelNode)) {
+        this.childNodes.push({ textContent: String(content) });
+        continue;
+      }
+      const parent = content.parentElement;
+      if (parent) parent.childNodes = parent.childNodes.filter((node) => node !== content);
+      content.parentElement = this;
+      this.childNodes.push(content);
+    }
+  }
+
+  replaceChildren(...contents) {
+    for (const node of this.children) node.parentElement = null;
+    this.childNodes = [];
+    this.append(...contents);
+  }
+
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+
+  getAttribute(name) { return this.attributes[name] ?? null; }
+
+  hasAttribute(name) { return name in this.attributes; }
+
+  addEventListener(type, listener) { (this.listeners[type] ??= []).push(listener); }
+
+  // 事件从触发的元素一级一级传到外层。
+  dispatchEvent(event) {
+    const details = { preventDefault() {}, ...event, target: this };
+    for (let node = this; node; node = node.parentElement) {
+      for (const listener of node.listeners[event.type] ?? []) listener(details);
+    }
+  }
+
+  matches(selector) {
+    if (selector.startsWith(".")) return this.className.split(" ").includes(selector.slice(1));
+    if (selector === "[data-pack]") return "pack" in this.dataset;
+    return this.tagName === selector.toUpperCase();
+  }
+
+  get descendants() { return this.children.flatMap((node) => [node, ...node.descendants]); }
+
+  querySelectorAll(selector) { return this.descendants.filter((node) => node.matches(selector)); }
+
+  closest(selector) {
+    for (let node = this; node; node = node.parentElement) if (node.matches(selector)) return node;
+    return null;
+  }
+
+  contains(node) { return node === this || this.descendants.includes(node); }
+
+  focus() { this.ownerDocument.activeElement = this; }
+}
+
+// 页面的事件。元素离开页面时用 signal 取消监听。
+const pageEvents = () => {
+  const listeners = [];
   return {
-    list,
-    document,
-    panel: nodes["#subtitle-panel"],
-    hint: () => shown(nodes["#subtitle-hint"]),
-    message: () => shown(nodes["#subtitle-message"]),
-    path: nodes["#subtitle-path"],
-    browseButtons,
-    importMessage: () => shown(nodes["#subtitle-import-message"]),
-    rows: () => list.querySelectorAll("input").map((input) => input.value),
-    chosen: () => list.querySelectorAll("input").filter((input) => input.checked).map((input) => input.value),
-    receive: async (type) => {
-      document.dispatchEvent(new FakeEvent(type));
-      await settle();
+    addEventListener: (type, listener, { signal } = {}) => {
+      const entry = { type, listener };
+      listeners.push(entry);
+      signal?.addEventListener("abort", () => listeners.splice(listeners.indexOf(entry), 1));
     },
-    refresh: async () => {
-      window.focus();
-      await settle();
-    },
-    choose: async (pack) => {
-      list.querySelectorAll("input").find((input) => input.value === pack).dispatchEvent({ type: "click" });
-      await settle();
-    },
+    emit: (type) => { for (const entry of [...listeners]) if (entry.type === type) entry.listener({ type }); },
+    count: () => listeners.length,
   };
 };
+
+const showClock = (clock = {}, selection = null) => ({
+  ok: true,
+  clock: { state: "unknown", position: null, in_world: false, ...clock },
+  selection,
+});
 
 const subtitleList = (ids, changes = {}) => ({
   ok: true,
@@ -792,33 +794,381 @@ const subtitleList = (ids, changes = {}) => ({
   ...changes,
 });
 
-test("the subtitle section is always shown and says what it found", async () => {
+const HOST_API = "/plugins/kanshasai-subtitle-renderer/api/";
+
+// 把元素放进页面。reply 回答字幕列表、选择和导入的请求：[状态码, 回答]，没有回答表示内容不是 JSON，null 表示连不上。
+// 演出进度、状态、配置和缓存位置由 page.server 回答，写法相同。
+const openPanel = async (reply, { attributes = {}, clock = {} } = {}) => {
+  const base = attributes["api-base"] ?? "/api/";
+  const page = {
+    calls: [],
+    timers: new Map(),
+    server: {
+      "subtitles/clock": [200, showClock(clock)],
+      status: [200, readyStatus()],
+      config: [200, { ok: true, revision: "1", config: savedConfig(), load_error: null }],
+      "cache-location": [200, { ok: true, cache_location: { mode: "auto", path: null } }],
+    },
+  };
+  const documentEvents = pageEvents();
+  const windowEvents = pageEvents();
+  const document = {
+    hidden: false,
+    activeElement: null,
+    createElement: (tagName) => new PanelNode(tagName, document),
+    addEventListener: documentEvents.addEventListener,
+  };
+  const fetch = async (url, { body, headers } = {}) => {
+    const sent = body && JSON.parse(body);
+    const name = url.startsWith(base) ? url.slice(base.length) : url;
+    page.calls.push({ url, name, body: sent, headers });
+    const answer = await (name in page.server ? page.server[name] : reply(url, sent));
+    if (!answer) throw new TypeError("offline");
+    const [status, data] = answer;
+    return { ok: status < 400, status, json: async () => JSON.parse(data ? JSON.stringify(data) : "<html>") };
+  };
+  let Panel;
+  class HostElement extends PanelNode {
+    constructor() { super(PANEL, document); }
+
+    // 和浏览器一样，元素关心的属性变了会通知它。
+    setAttribute(name, value) {
+      super.setAttribute(name, value);
+      if (Panel.observedAttributes.includes(name)) this.attributeChangedCallback(name);
+    }
+
+    removeAttribute(name) {
+      delete this.attributes[name];
+      if (Panel.observedAttributes.includes(name)) this.attributeChangedCallback(name);
+    }
+  }
+  const globals = {
+    messages: PANEL_MESSAGES,
+    HTMLElement: HostElement,
+    customElements: { define: (tagName, element) => { page.defined = tagName; Panel = element; } },
+    document,
+    window: { addEventListener: windowEvents.addEventListener },
+    fetch,
+    // 时间不会自己走，由测试触发。
+    setInterval: (run, delay) => { page.timers.set(delay, run); return delay; },
+    clearInterval: (delay) => page.timers.delete(delay),
+    Event: FakeEvent,
+    Intl,
+    AbortController,
+  };
+  const script = PANEL_SOURCE.replace(PANEL_IMPORT, "");
+  // 除了译文，模块不引入别的文件，也不导出东西。
+  assert.ok(PANEL_SOURCE.includes(PANEL_IMPORT));
+  assert.doesNotMatch(script, /^\s*(import|export)\b/m);
+  vm.runInContext(script, vm.createContext(globals), { filename: "panel.js" });
+  const host = new Panel();
+  // 值为 null 的属性不写。
+  for (const [name, value] of Object.entries({ lang: "zh-CN", "api-base": base, ...attributes })) {
+    if (value !== null) host.setAttribute(name, value);
+  }
+  host.connectedCallback();
+  await settle();
+
+  const shown = (notice) => (notice.hidden ? null : [
+    notice.attributes.role,
+    ...notice.children.map((line) => [line.className, line.textContent].filter(Boolean).join("|")),
+  ]);
+  const problems = (notice) => (notice.hidden ? null : notice.children[0].children.map((row) => (
+    row.children.map((line) => [line.className, line.textContent].filter(Boolean).join("|"))
+  )));
+  const part = () => {
+    const [status, hint, list, message, field, requirements] = host.children;
+    const [summary, issues, warnings] = [status.children[0].children[0], status.children[1], status.children[2]];
+    const [label, input, browse, importMessage] = field.children;
+    return { status, summary, issues, warnings, hint, list, message, field, label, input, browse, importMessage, requirements };
+  };
+  return Object.assign(page, {
+    host,
+    document,
+    documentEvents,
+    windowEvents,
+    part,
+    get list() { return part().list; },
+    get path() { return part().input; },
+    get browseButtons() { return part().browse.children; },
+    summary: () => [part().summary.dataset.state, part().summary.textContent],
+    issues: () => problems(part().issues),
+    warnings: () => problems(part().warnings),
+    hint: () => shown(part().hint),
+    message: () => shown(part().message),
+    importMessage: () => shown(part().importMessage),
+    rows: () => part().list.querySelectorAll("input").map((input) => input.value),
+    chosen: () => part().list.querySelectorAll("input").filter((input) => input.checked).map((input) => input.value),
+    sent: (name) => page.calls.filter((call) => call.name === name).map((call) => call.body),
+    tick: async (delay) => {
+      page.timers.get(delay)();
+      await settle();
+    },
+    refresh: async () => {
+      windowEvents.emit("focus");
+      await settle();
+    },
+    choose: async (pack) => {
+      part().list.querySelectorAll("input").find((input) => input.value === pack).dispatchEvent({ type: "click" });
+      await settle();
+    },
+  });
+};
+
+test("the element has the status, the list, the import box and the folded requirements, in this order", async () => {
+  const page = await openPanel(() => [200, subtitleList(["a"])]);
+  assert.equal(page.defined, PANEL);
+  const { status, summary, issues, warnings, list, label, input, browse, requirements } = page.part();
+  assert.deepEqual(
+    page.host.children.map((node) => [node.tagName, node.className.split(" ")[0]]),
+    [["DIV", "panel-status"], ["DIV", "notice"], ["DIV", "packs"], ["DIV", "notice"], ["DIV", "field"], ["DETAILS", "more"]],
+  );
+  assert.equal(status.hidden, false);
+  assert.deepEqual([summary.className, issues.attributes.role, warnings.attributes.role], ["status-summary num", "alert", "status"]);
+  assert.deepEqual([list.attributes.role, list.attributes["aria-label"]], ["radiogroup", "字幕"]);
+  assert.deepEqual([label.textContent, label.htmlFor, input.id, input.type], ["导入字幕", input.id, label.htmlFor, "text"]);
+  assert.deepEqual(browse.children.map((button) => [button.dataset.browse, button.textContent]), [["file", "选择文件…"], ["folder", "选择文件夹…"]]);
+  assert.equal(browse.hidden, false);
+  // 要求折叠着，展开才看到。
+  assert.equal(requirements.open, undefined);
+  assert.equal(requirements.children[0].textContent, "字幕文件要求");
+  assert.deepEqual(requirements.querySelectorAll("dt").map((title) => title.textContent), ["格式", "时间", "字体"]);
+  assert.deepEqual(
+    requirements.querySelectorAll("code").map((code) => code.textContent),
+    ['{"title": "Live", "file": "live.ass", "time_base": 36000}', '"fonts": ["title.ttf"]'],
+  );
+});
+
+test("the status line says why nothing is shown, or how far the show is", async () => {
+  const broken = { packs: [{ id: "a", ok: false, error: "字幕文件不完整。" }], selection: null };
+  for (const [list, clock, expected] of [
+    [subtitleList(["a"], { renderer: "missing" }), {}, ["warning", "缺少字幕组件"]],
+    [subtitleList([], { selection: null }), {}, ["warning", "没有字幕文件"]],
+    [subtitleList([], broken), {}, ["warning", "没有可显示的字幕"]],
+    [subtitleList(["a"], { selection: null }), { state: "running", position: 5 }, ["idle", "不显示字幕"]],
+    [subtitleList(["a"]), {}, ["ready", "等待进入 Live 地图"]],
+    [subtitleList(["a"]), { in_world: true }, ["ready", "等待开演"]],
+    [subtitleList(["a"]), { state: "before", position: -65.2, in_world: true }, ["ready", "等待开演，还有 1 分 5 秒"]],
+    [subtitleList(["a"]), { state: "running", position: 5 }, ["ready", "演出进行中"]],
+    [subtitleList(["a"]), { state: "ended", position: 4000 }, ["idle", "演出已结束"]],
+    [subtitleList(["a"]), { state: "no_cache" }, ["warning", "无法读取 Live 缓存"]],
+    [null, {}, ["idle", "正在检查…"]],
+  ]) {
+    const page = await openPanel(() => list && [200, list], { clock });
+    assert.deepEqual(page.summary(), expected);
+    // 数组来自脚本自己的运行环境，复制后再比较。
+    assert.deepEqual([...page.host.summary], expected);
+  }
+});
+
+test("the status line follows the show and the chosen subtitles", async () => {
+  const state = { selection: { pack: "a", language: null } };
+  const page = await openPanel((url, body) => {
+    if (body) state.selection = body.pack && body;
+    return [200, subtitleList(["a"], { selection: state.selection })];
+  });
+  let changes = 0;
+  page.host.addEventListener("kanshasai-subtitle-renderer:panel", () => { changes += 1; });
+  page.server["subtitles/clock"] = [200, showClock({ state: "running", position: 1 }, state.selection)];
+  await page.tick(1000);
+  assert.deepEqual(page.summary(), ["ready", "演出进行中"]);
+  assert.ok(changes > 0);
+  await page.choose("");
+  assert.deepEqual(page.summary(), ["idle", "不显示字幕"]);
+  // 离开页面时不问进度。
+  const asked = page.sent("subtitles/clock").length;
+  page.document.hidden = true;
+  await page.tick(1000);
+  assert.equal(page.sent("subtitles/clock").length, asked);
+  page.document.hidden = false;
+  page.documentEvents.emit("visibilitychange");
+  await settle();
+  assert.equal(page.sent("subtitles/clock").length, asked + 1);
+});
+
+test("a selection that changed on its own makes the element read its list again", async () => {
+  const state = { ids: ["a"], selection: { pack: "a", language: null } };
+  const page = await openPanel(() => [200, subtitleList(state.ids, { selection: state.selection })]);
+  const lists = () => page.sent("subtitles").length;
+  const before = lists();
+  await page.tick(1000);
+  assert.equal(lists(), before);
+  // 别的页面换了字幕，或放入了新的文件。
+  state.ids = ["a", "b"];
+  state.selection = { pack: "b", language: null };
+  page.server["subtitles/clock"] = [200, showClock({}, state.selection)];
+  await page.tick(1000);
+  await page.tick(1000);
+  assert.equal(lists(), before + 1);
+  assert.deepEqual([page.rows(), page.chosen()], [["a", "b", ""], ["b"]]);
+});
+
+test("a lost connection is reported once and goes away", async () => {
+  const page = await openPanel(() => [200, subtitleList(["a"])]);
+  assert.deepEqual([page.issues(), page.warnings()], [null, null]);
+  page.server.status = null;
+  page.server["subtitles/clock"] = null;
+  await page.tick(10000);
+  await page.tick(1000);
+  assert.deepEqual(page.summary(), ["error", "无法检查服务状态"]);
+  // 第一行是原因，后面是要做的事。
+  assert.deepEqual(page.issues(), [["无法连接控制台。", "next|请确认控制台命令行窗口仍在运行，然后重试。"]]);
+  assert.equal(page.warnings(), null);
+  page.server.status = [200, readyStatus()];
+  await page.tick(10000);
+  assert.equal(page.issues(), null);
+  assert.deepEqual(page.summary(), ["ready", "等待进入 Live 地图"]);
+});
+
+test("warnings say what is wrong with the settings and the saved cache location", async () => {
+  const page = await openPanel(() => [200, subtitleList(["a"])]);
+  const moved = "上次保存的缓存位置不可用，已改用自动检测。\n请在“VRChat 缓存位置”里清空或重新填写有效路径。";
+  page.server.status = [200, readyStatus({ config_revision: "2", cache_location_error: moved })];
+  page.server.config = [200, { ok: true, revision: "2", config: savedConfig(), load_error: "配置读取失败，已回退默认值：文件格式无效。" }];
+  await page.tick(10000);
+  assert.deepEqual(page.warnings(), [
+    ["上次保存的缓存位置不可用，已改用自动检测。", "next|请在“VRChat 缓存位置”里清空或重新填写有效路径。"],
+    [
+      "配置读取失败，已回退默认值：文件格式无效。修改不会保存。",
+      "next|请检查或删除运行目录下的 kanshasai-subtitle-renderer.config.json，然后刷新页面。",
+    ],
+  ]);
+  assert.equal(page.part().warnings.className, "notice is-warning");
+  // 配置没有再变，就不再读取。
+  const reads = page.sent("config").length;
+  await page.tick(10000);
+  assert.equal(page.sent("config").length, reads);
+  page.server.status = [200, readyStatus({ config_revision: "3" })];
+  page.server.config = [200, { ok: true, revision: "3", config: savedConfig(), load_error: null }];
+  await page.tick(10000);
+  assert.equal(page.warnings(), null);
+});
+
+test("a page that shows the status itself gets no second status block", async () => {
+  const page = await openPanel(() => [200, subtitleList(["a"])], { attributes: { "no-status": "" } });
+  assert.equal(page.part().status.hidden, true);
+  await page.tick(10000);
+  assert.deepEqual([page.sent("status"), page.sent("config")], [[], []]);
+  // 页面的状态行用这里算出的文字。
+  assert.deepEqual([...page.host.summary], ["ready", "等待进入 Live 地图"]);
+  let changes = 0;
+  page.host.addEventListener("kanshasai-subtitle-renderer:panel", () => { changes += 1; });
+  page.server["subtitles/clock"] = [200, showClock({ state: "running", position: 1 }, { pack: "a", language: null })];
+  await page.tick(1000);
+  assert.deepEqual([[...page.host.summary], changes > 0], [["ready", "演出进行中"], true]);
+});
+
+test("a page waits with its reload while a path is typed or an import runs", async () => {
+  let finish;
+  const page = await openPanel((url) => (
+    url === "/api/subtitles/import" ? new Promise((resolve) => { finish = resolve; }) : [200, subtitleList(["a"])]
+  ));
+  assert.equal(page.host.busy, false);
+  page.path.value = "D:/a.ass";
+  assert.equal(page.host.busy, true);
+  page.path.value = "";
+  page.browseButtons[0].dispatchEvent({ type: "click" });
+  assert.equal(page.host.busy, true);
+  finish([200, { ok: true, cancelled: true }]);
+  await settle();
+  assert.equal(page.host.busy, false);
+});
+
+test("every request goes through the prefix the page gives", async () => {
+  const state = { selection: { pack: "a", language: null } };
+  const page = await openPanel((url, body) => {
+    if (url.endsWith("/import")) return [200, { ok: true, imported: ["b"] }];
+    if (body) state.selection = body;
+    return [200, subtitleList(["a", "b"], { selection: state.selection })];
+  }, { attributes: { "api-base": HOST_API, "vrchat-cache": "" } });
+  page.path.value = "D:/b.ass";
+  page.path.dispatchEvent({ type: "blur" });
+  await settle();
+  await page.tick(10000);
+  assert.deepEqual(
+    [...new Set(page.calls.map((call) => call.url))].sort(),
+    ["cache-location", "config", "status", "subtitles", "subtitles/clock", "subtitles/import", "subtitles/selection"].map((name) => HOST_API + name),
+  );
+});
+
+test("the cache location of the page is passed on, and again when it changes", async () => {
+  const page = await openPanel(() => [200, subtitleList(["a"])], { attributes: { "vrchat-cache": "D:/Cache-WindowsPlayer" } });
+  assert.deepEqual(page.sent("cache-location"), [{ path: "D:/Cache-WindowsPlayer" }]);
+  // 空值表示页面在自动检测。
+  page.host.setAttribute("vrchat-cache", "");
+  await settle();
+  assert.deepEqual(page.sent("cache-location"), [{ path: "D:/Cache-WindowsPlayer" }, { path: null }]);
+  // 本工具不能用这个位置时，原因写在警告里；换成能用的位置后消失。
+  page.server["cache-location"] = [400, { ok: false, error: "找不到这个缓存位置。\n请检查路径后重试。" }];
+  page.host.setAttribute("vrchat-cache", "D:/missing");
+  await settle();
+  assert.deepEqual(page.warnings(), [["找不到这个缓存位置。", "next|请检查路径后重试。"]]);
+  page.server["cache-location"] = [200, { ok: true }];
+  page.host.setAttribute("vrchat-cache", "D:/found");
+  await settle();
+  assert.equal(page.warnings(), null);
+  assert.equal(page.sent("cache-location").length, 4);
+
+  // 页面没有给这个属性时，不改本工具的缓存位置。
+  const own = await openPanel(() => [200, subtitleList(["a"])]);
+  await own.tick(10000);
+  assert.deepEqual(own.sent("cache-location"), []);
+});
+
+test("the text follows the lang attribute and falls back to English", async () => {
+  for (const [lang, used] of [["zh-CN", "zh-CN"], ["zh-TW", "zh-TW"], ["ja", "ja"], ["en", "en"], ["ko", "ko"], ["vi", "vi"], ["fr", "en"], [null, "en"]]) {
+    const page = await openPanel(() => [200, subtitleList(["a"])], { attributes: { "vrchat-cache": "", lang } });
+    const text = (source) => (used === "zh-CN" ? source : PANEL_MESSAGES[used][source]);
+    const { label, input, browse, requirements } = page.part();
+    assert.deepEqual(
+      [label.textContent, input.placeholder, browse.children[0].textContent, requirements.children[0].textContent, page.summary()[1]],
+      ["导入字幕", "文件或文件夹的位置", "选择文件…", "字幕文件要求", "等待进入 Live 地图"].map(text),
+      lang,
+    );
+    // 每个请求都写明页面的语言，服务器返回的错误和警告用同一种语言。
+    assert.ok(page.calls.length >= 5);
+    for (const call of page.calls) assert.equal(call.headers["X-Page-Language"], used, call.url);
+  }
+  const english = await openPanel(() => [200, subtitleList(["a"])], { attributes: { lang: "fr" } });
+  assert.equal(english.part().requirements.children[0].textContent, "Subtitle file requirements");
+});
+
+test("the languages of subtitles are named in the language of the page", async () => {
+  for (const [lang, names] of [["zh-CN", ["全部语言", "简体中文", "日语", "not a code"]], ["en", ["All languages", "Simplified Chinese", "Japanese", "not a code"]]]) {
+    const answer = subtitleList(["a"]);
+    answer.packs[0].languages = ["zh-CN", "ja", "not a code"];
+    const page = await openPanel(() => [200, answer], { attributes: { lang } });
+    assert.deepEqual(page.list.querySelectorAll("button").map((button) => button.textContent), names);
+  }
+});
+
+test("the element stops checking when it leaves the page, and starts again when it is put back", async () => {
+  const page = await openPanel(() => [200, subtitleList(["a"])]);
+  assert.deepEqual([page.timers.size, page.documentEvents.count(), page.windowEvents.count()], [2, 1, 1]);
+  page.host.disconnectedCallback();
+  assert.deepEqual([page.timers.size, page.documentEvents.count(), page.windowEvents.count()], [0, 0, 0]);
+  page.host.connectedCallback();
+  await settle();
+  assert.deepEqual([page.timers.size, page.host.children.length, page.rows()], [2, 6, ["a", ""]]);
+});
+
+test("the subtitle list says what it found", async () => {
   const state = { list: subtitleList([], { selection: null }) };
-  const page = await openSubtitlePanel(() => [200, state.list]);
-  let events = 0;
-  page.document.addEventListener("kanshasai-subtitle-renderer:panel", () => { events += 1; });
+  const page = await openPanel(() => [200, state.list]);
   // 没有字幕时只有一句话，没有可以选的。
   assert.deepEqual(page.hint(), ["status", "请在下面导入字幕。"]);
   assert.deepEqual(page.rows(), []);
-  assert.equal(page.panel.dataset.state, "empty");
-  const broken = { packs: [{ id: "a", ok: false, error: "字幕文件不完整。" }], selection: null };
-  for (const [list, expected] of [
-    [subtitleList(["a"]), "ready"],
-    [subtitleList(["a"], { selection: null }), "off"],
-    [subtitleList([], broken), "unusable"],
-    [subtitleList(["a"], { renderer: "missing" }), "missing"],
-  ]) {
-    state.list = list;
-    await page.refresh();
-    assert.equal(page.panel.dataset.state, expected);
-    assert.equal(page.panel.hidden, false);
-  }
-  assert.equal(events, 4);
+  state.list = subtitleList(["a"]);
+  await page.refresh();
+  assert.deepEqual([page.hint(), page.rows(), page.chosen()], [null, ["a", ""], ["a"]]);
+  state.list = subtitleList(["a"], { selection: null });
+  await page.refresh();
+  assert.deepEqual(page.chosen(), [""]);
 });
 
 test("the languages of the chosen subtitles are shown, and clicking one saves it", async () => {
   const state = { selection: { pack: "a", language: null }, sent: [] };
-  const page = await openSubtitlePanel((url, body) => {
+  const page = await openPanel((url, body) => {
     if (body) {
       state.sent.push(body);
       state.selection = body;
@@ -838,7 +1188,7 @@ test("the languages of the chosen subtitles are shown, and clicking one saves it
 
 test("subtitles beyond the limit are counted until some are moved away", async () => {
   const state = { list: subtitleList(["a", "b"], { skipped: 3 }) };
-  const page = await openSubtitlePanel((url, body) => (
+  const page = await openPanel((url, body) => (
     [200, body ? { ok: true, selection: { pack: body.pack, language: null } } : state.list]
   ));
   const hint = ["status", "字幕太多，有 3 份没有列出", "next|请把不需要的字幕移出 subtitles 文件夹，最多留 2 份。"];
@@ -876,7 +1226,7 @@ test("a refused subtitle choice shows the reason and what to do, and goes back",
     ["offline", null, ["无法连接控制台。", "next|请确认控制台命令行窗口仍在运行，然后重试。"]],
   ]) {
     const state = { list: subtitleList(["a", "b", "c"]), answer };
-    const page = await openSubtitlePanel((url, body) => (body ? state.answer : state.list && [200, state.list]));
+    const page = await openPanel((url, body) => (body ? state.answer : state.list && [200, state.list]));
     // 选择失败的同时列表也变了，消息仍要留着；连不上时列表读不到。
     state.list = answer && subtitleList(["a", "c"]);
     await page.choose("b");
@@ -894,7 +1244,7 @@ test("a refused subtitle choice shows the reason and what to do, and goes back",
 
 test("subtitles chosen on the other page are shown, and the shown choice can be clicked before that", async () => {
   const state = { selection: { pack: "b", language: "ja" }, sent: [] };
-  const page = await openSubtitlePanel((url, body) => {
+  const page = await openPanel((url, body) => {
     if (body) {
       state.sent.push(body);
       state.selection = body;
@@ -905,7 +1255,8 @@ test("subtitles chosen on the other page are shown, and the shown choice can be 
   await page.choose("b");
   assert.deepEqual(state.sent, [{ pack: "b", language: "ja" }]);
   state.selection = { pack: "a", language: null };
-  await page.receive("kanshasai-subtitle-renderer:config");
+  page.server["subtitles/clock"] = [200, showClock({}, state.selection)];
+  await page.tick(1000);
   assert.deepEqual(page.chosen(), ["a"]);
 });
 
@@ -913,7 +1264,7 @@ test("a subtitle choice stays while it is saved, and files added meanwhile are l
   let save;
   const saved = new Promise((resolve) => { save = resolve; });
   const state = { list: subtitleList(["a", "b"]) };
-  const page = await openSubtitlePanel((url, body) => (body ? saved : [200, state.list]));
+  const page = await openPanel((url, body) => (body ? saved : [200, state.list]));
   await page.choose("b");
   state.list = subtitleList(["a", "b", "c"]);
   await page.refresh();
@@ -932,7 +1283,7 @@ test("the focus stays on the same control when the subtitle list changes", async
     return [200, answer];
   };
   const state = { answer: listed(["a", "b"]) };
-  const page = await openSubtitlePanel(() => state.answer);
+  const page = await openPanel(() => state.answer);
   const control = (tag, value) => page.list.querySelectorAll(tag).find((node) => node.value === value);
   control("input", "b").focus();
   state.answer = listed(["a", "b", "c"]);
@@ -946,14 +1297,14 @@ test("the focus stays on the same control when the subtitle list changes", async
 
 test("a subtitle file that cannot be used only says so", async () => {
   const packs = [{ id: "a", ok: false, error: "字幕文件不完整。" }];
-  const page = await openSubtitlePanel(() => [200, subtitleList([], { packs, selection: null })]);
-  assert.deepEqual(page.list.querySelectorAll(".bad").map((note) => note.text), ["文件无法使用"]);
+  const page = await openPanel(() => [200, subtitleList([], { packs, selection: null })]);
+  assert.deepEqual(page.list.querySelectorAll(".bad").map((note) => note.textContent), ["文件无法使用"]);
 });
 
 // 导入的请求由测试回答，选择和列表像服务器一样变化。
 const openImport = async (ids, options) => {
   const state = { ids, selection: null, imports: [], selections: [], answer: null };
-  const page = await openSubtitlePanel((url, body) => {
+  const page = await openPanel((url, body) => {
     if (url === "/api/subtitles/import") {
       state.imports.push(body);
       return state.answer;
@@ -1042,10 +1393,14 @@ test("the import buttons open the file or folder dialog, and cancelling changes 
 });
 
 test("a path can be imported in the SteamVR panel, which has no import buttons", async () => {
-  const [state, page] = await openImport(["a"], { inOverlay: true });
+  const [state, page] = await openImport(["a"], { attributes: { overlay: "" } });
+  assert.equal(page.part().browse.hidden, true);
   state.answer = imported("a");
   page.path.value = "D:/a.ass";
   page.path.dispatchEvent({ type: "blur" });
   await settle();
   assert.deepEqual(page.importMessage(), ["status", "已导入 1 份字幕"]);
+  // 页面不在面板里了，按钮回来。
+  page.host.removeAttribute("overlay");
+  assert.equal(page.part().browse.hidden, false);
 });

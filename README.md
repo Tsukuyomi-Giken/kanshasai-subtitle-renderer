@@ -10,6 +10,8 @@
 
 工具不附带字幕，要自己准备。
 
+其他程序也可以启动本工具，并在自己的页面里显示“字幕”一栏，见[被其他程序加载](docs/maintenance/plugin.md)。
+
 ## 需要什么
 
 - 64 位 Windows 和 VRChat Windows 客户端。

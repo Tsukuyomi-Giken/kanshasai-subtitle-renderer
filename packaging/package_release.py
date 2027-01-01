@@ -24,6 +24,7 @@ import tomllib  # ty: ignore[import-not-found]  # release tooling runs on Python
 from build_overlay import OVERLAY_FILES, missing_overlay_files, unexpected_overlay_entries
 from build_renderer import RENDERER_DIR_NAME, wrong_renderer_files
 from embed_web import render_module as render_embedded_web
+from plugin_files import PANEL_DIR_NAME, PLUGIN_MANIFEST_NAME, wrong_plugin_files
 
 PACKAGE_ROOT = Path(__file__).resolve().parent.parent
 APP_NAME = "kanshasai-subtitle-renderer"
@@ -45,6 +46,8 @@ TOP_LEVEL_NAMES = frozenset(
         OVERLAY_DIR_NAME,
         RENDERER_DIR_NAME,
         SUBTITLES_DIR_NAME,
+        PLUGIN_MANIFEST_NAME,
+        PANEL_DIR_NAME,
         README_TXT_NAME,
         LICENSE_TXT_NAME,
     }
@@ -322,6 +325,16 @@ def validate_subtitle_folders(run_dir: Path) -> None:
         raise ReleaseError(f"The main package must contain an empty subtitles folder: {subtitles}")
 
 
+def validate_plugin_files(run_dir: Path) -> None:
+    """主包带 plugin.json 和页面组件，其他程序靠它们加载本工具。plugin.json 里的版本必须是程序的版本。"""
+    wrong = wrong_plugin_files(run_dir, read_package_version())
+    if wrong:
+        raise ReleaseError(
+            f"The plugin files in {run_dir} are missing, changed or extra: {', '.join(wrong)}. "
+            "Build with PyInstaller again."
+        )
+
+
 def validate_dist(run_dir: Path, *, require_overlay: bool = False) -> None:
     if not run_dir.is_dir():
         raise ReleaseError(f"Frozen build output directory is missing: {run_dir}")
@@ -353,6 +366,7 @@ def validate_dist(run_dir: Path, *, require_overlay: bool = False) -> None:
         )
     validate_overlay(run_dir, required=require_overlay)
     validate_subtitle_folders(run_dir)
+    validate_plugin_files(run_dir)
 
 
 def run_frozen_self_check(run_dir: Path) -> None:

@@ -2,14 +2,14 @@
   "use strict";
 
   const $ = (selector) => document.querySelector(selector);
-  const { formatDuration, messageParts } = window.KanshasaiSubtitleRendererUi;
+  const { messageParts } = window.KanshasaiSubtitleRendererUi;
   const messages = JSON.parse(document.body.dataset.messages);
   const { translate, t } = window.KanshasaiSubtitleRendererI18n.createTranslator(messages);
   const cachePathInput = $("#cache-path");
-  const subtitlePathInput = $("#subtitle-path");
+  // “字幕”一栏。它算出状态行的文字，并在文字变化时发出 kanshasai-subtitle-renderer:panel 事件。
+  const subtitlePanel = $("kanshasai-subtitle-renderer-panel");
   const autolaunchInput = $("#steamvr-autolaunch");
   const STATUS_CHECK_INTERVAL_MS = 10000;
-  const CLOCK_INTERVAL_MS = 1000;
   let savingLocation = false;
   let statusLoadFailed = false;
   let statusIssues = [];
@@ -27,9 +27,6 @@
   let currentCacheLocation = { mode: "auto", path: null };
   let detectedCacheRoot;
   let renderedStatusKey = null;
-  let clock = null;
-  let clockChecking = false;
-  let selectionKey = null;
 
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -98,20 +95,10 @@
     node.className = `notice is-${kind}`;
   };
 
-  // 没有字幕可以显示时写原因，有字幕时写演出进行到哪一步。
+  // 连不上控制台时字幕一栏读不到新的进度，状态行只写连不上。
   const describeShow = () => {
-    const subtitles = $("#subtitle-panel").dataset.state;
     if (statusLoadFailed) return ["error", t("无法检查服务状态")];
-    if (!clock || !subtitles) return ["idle", t("正在检查…")];
-    if (subtitles === "missing") return ["warning", t("缺少字幕组件")];
-    if (subtitles === "empty") return ["warning", t("没有字幕文件")];
-    if (subtitles === "unusable") return ["warning", t("没有可显示的字幕")];
-    if (subtitles === "off") return ["idle", t("不显示字幕")];
-    if (clock.state === "running") return ["ready", t("演出进行中")];
-    if (clock.state === "ended") return ["idle", t("演出已结束")];
-    if (clock.state === "before") return ["ready", t("等待开演，还有 {0}", formatDuration(-clock.position, t))];
-    if (clock.state === "no_cache") return ["warning", t("无法读取 Live 缓存")];
-    return ["ready", clock.in_world ? t("等待开演") : t("等待进入 Live 地图")];
+    return subtitlePanel.summary ?? ["idle", t("正在检查…")];
   };
 
   const renderSummary = () => {
@@ -119,21 +106,6 @@
     const [state, text] = describeShow();
     summary.dataset.state = state;
     setText(summary, text);
-  };
-
-  const checkClock = async () => {
-    if (document.hidden || clockChecking) return;
-    clockChecking = true;
-    // 连不上控制台由状态检查报告，这里保留上一次的进度。
-    const answer = await requestJson("/api/subtitles/clock").catch(() => null);
-    clockChecking = false;
-    if (!answer) return;
-    clock = answer.clock;
-    // 选择变了，可能是放入或移走了字幕文件，让字幕一栏重新读取列表。
-    const key = JSON.stringify(answer.selection);
-    if (selectionKey !== null && key !== selectionKey) document.dispatchEvent(new Event("kanshasai-subtitle-renderer:config"));
-    selectionKey = key;
-    renderSummary();
   };
 
   // 连不上控制台时，状态里已经写了原因，不再重复提示配置。
@@ -277,7 +249,6 @@
       || config.theme !== pageConfig.theme
       || config.color_scheme !== (document.documentElement.dataset.colorScheme ?? "system");
     configRevision = data.revision;
-    document.dispatchEvent(new Event("kanshasai-subtitle-renderer:config"));
   };
 
   // 一行标题加内容，空的内容跳过。
@@ -331,8 +302,7 @@
     }
     renderStatus(data);
     // 重新载入会丢掉填了一半的位置，也会打断正在进行的导入，所以等到没有时再做。
-    const importing = subtitlePathInput.readOnly || subtitlePathInput.value;
-    if (pageOutdated && !savingLocation && !cachePathEdited() && !importing) window.location.reload();
+    if (pageOutdated && !savingLocation && !cachePathEdited() && !subtitlePanel.busy) window.location.reload();
   };
 
   autolaunchInput.addEventListener("change", () => void saveAutolaunch());
@@ -350,20 +320,14 @@
     void saveCacheLocation(cachePathInput.value.trim() || null, { browse: true });
   });
   $("#refresh-button").addEventListener("click", () => void refreshStatus());
-  // 字幕一栏读到新的列表或改了选择，状态里的文字也要跟着变。
   document.addEventListener("kanshasai-subtitle-renderer:panel", renderSummary);
 
   // 离开页面时不检查，回来后马上检查一次。
   const checkStatusIfIdle = () => {
     if (!document.hidden && !savingLocation && !statusChecking) void refreshStatus();
   };
-  document.addEventListener("visibilitychange", () => {
-    checkStatusIfIdle();
-    void checkClock();
-  });
+  document.addEventListener("visibilitychange", checkStatusIfIdle);
   window.setInterval(checkStatusIfIdle, STATUS_CHECK_INTERVAL_MS);
-  window.setInterval(() => void checkClock(), CLOCK_INTERVAL_MS);
   void loadAutolaunch();
   void refreshStatus();
-  void checkClock();
 })();

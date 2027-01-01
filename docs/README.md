@@ -12,6 +12,7 @@
 | | [控制台设计规范](maintenance/console-design.md) | 改控制台的界面或文案前 |
 | | [字幕包与字幕格式](maintenance/subtitles.md) | 制作字幕包、增加字幕格式，或修改计时、字幕页面和渲染器 |
 | | [SteamVR 组件](maintenance/steamvr-overlay.md) | 构建或修改在头显和 VRChat 窗口上显示字幕的程序 |
+| | [被其他程序加载](maintenance/plugin.md) | 让另一个程序启动本工具，并在它的页面里显示“字幕”一栏 |
 | | [更新世界版本](maintenance/updating-world-version.md) | 感谢祭 Live 地图更新后 |
 | | [制作与发布](maintenance/releasing.md) | 构建发布包、发布新版本 |
 | | [版本规范](maintenance/versioning.md) | 决定升哪一位版本号 |
