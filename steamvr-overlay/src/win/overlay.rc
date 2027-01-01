@@ -16,11 +16,11 @@ BEGIN
         BLOCK "040904B0"
         BEGIN
             VALUE "CompanyName", "Tsukuyomi-Giken"
-            VALUE "FileDescription", "Kanshasai Subtitles overlay"
+            VALUE "FileDescription", "Kanshasai Subtitle Renderer overlay"
             VALUE "FileVersion", KSUB_VERSION_TEXT
-            VALUE "InternalName", "kanshasai-subtitles-steamvr-overlay"
-            VALUE "OriginalFilename", "kanshasai-subtitles-steamvr-overlay.exe"
-            VALUE "ProductName", "Kanshasai Subtitles"
+            VALUE "InternalName", "kanshasai-subtitle-renderer-steamvr-overlay"
+            VALUE "OriginalFilename", "kanshasai-subtitle-renderer-steamvr-overlay.exe"
+            VALUE "ProductName", "Kanshasai Subtitle Renderer"
             VALUE "ProductVersion", KSUB_VERSION_TEXT
         END
     END

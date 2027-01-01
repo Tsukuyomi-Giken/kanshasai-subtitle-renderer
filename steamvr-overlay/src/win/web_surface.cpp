@@ -15,7 +15,7 @@ namespace {
 using Microsoft::WRL::Callback;
 
 // 控制台靠它认出组件的请求，和 steamvr_overlay.py 的 OVERLAY_USER_AGENT 一起改。
-constexpr std::wstring_view user_agent_suffix = L" Kanshasai-Subtitles-Overlay";
+constexpr std::wstring_view user_agent_suffix = L" Kanshasai-Subtitle-Renderer-Overlay";
 // 两个时间限制。没有它们，WebView2 或页面一直没有回应时，控制台得不到结果，也就不会重试。
 constexpr SteadyClock::duration longest_start = std::chrono::seconds(60);
 // 从开始到第一次成功载入页面。经验值，要宽松一些，因为控制台可能还在启动。
@@ -45,7 +45,7 @@ std::filesystem::path user_data_folder() {
     require(SHGetKnownFolderPath(FOLDERID_LocalAppData, KF_FLAG_DEFAULT, nullptr, folder.put()),
             "finding the local application data folder");
     const std::filesystem::path path =
-        std::filesystem::path(folder.view()) / L"Kanshasai-Subtitles" / L"overlay-webview";
+        std::filesystem::path(folder.view()) / L"Kanshasai-Subtitle-Renderer" / L"overlay-webview";
     std::error_code error;
     std::filesystem::create_directories(path, error);
     if (error) {

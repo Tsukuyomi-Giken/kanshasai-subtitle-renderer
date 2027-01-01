@@ -1,5 +1,5 @@
-// kanshasai-subtitles-steamvr-overlay.exe 的入口。它是控制台和 VRChat 之外的独立进程，浏览器或 SteamVR 在这里出错时，
-// 控制台和游戏照常运行。
+// kanshasai-subtitle-renderer-steamvr-overlay.exe 的入口。它是控制台和 VRChat 之外的独立进程，
+// 浏览器或 SteamVR 在这里出错时，控制台和游戏照常运行。
 #include "common.h"
 
 #include <shellapi.h>

@@ -1,4 +1,4 @@
-# Kanshasai Subtitles 文档
+# “感谢祭字幕渲染器！”文档
 
 工具的用途和下载方法见[仓库首页](../README.md)。
 

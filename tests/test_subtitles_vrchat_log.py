@@ -12,9 +12,9 @@ from unittest import mock
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE_ROOT))
 
-from kanshasai_subtitles.live_cache import WORLD_ID  # noqa: E402
-from kanshasai_subtitles.subtitles import vrchat_log  # noqa: E402
-from kanshasai_subtitles.subtitles.vrchat_log import (  # noqa: E402
+from kanshasai_subtitle_renderer.live_cache import WORLD_ID  # noqa: E402
+from kanshasai_subtitle_renderer.subtitles import vrchat_log  # noqa: E402
+from kanshasai_subtitle_renderer.subtitles.vrchat_log import (  # noqa: E402
     MAX_PHASE_LINES,
     READ_CHUNK_BYTES,
     LogReader,

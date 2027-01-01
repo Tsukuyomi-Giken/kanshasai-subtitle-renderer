@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}{{ t("感谢祭字幕渲染器！") }}{% endblock %}
+{# 标题末尾的感叹号由样式画出，名字里的那个不再显示。 #}
+{% block heading %}<h1>{{ t("感谢祭字幕渲染器！").rstrip("！") }}</h1>{% endblock %}
+{% block body %}
+  <main>
+    <noscript><p class="notice is-error">{{ t("这个控制台需要启用 JavaScript。") }}</p></noscript>
+
+    <section id="status" aria-label="{{ t('运行状态') }}">
+      <div class="status">
+        <p id="status-summary" class="status-summary num" data-state="idle" role="status">{{ t("正在检查…") }}</p>
+        <button class="button quiet" id="refresh-button" type="button" hidden>{{ t("刷新状态") }}</button>
+      </div>
+      <div id="issues" class="notice" role="alert" hidden></div>
+      <div id="warnings" class="notice" role="status" hidden></div>
+    </section>
+
+    <section class="show" id="subtitle-panel" aria-labelledby="subtitle-heading">
+      <div class="show-title"><h2 id="subtitle-heading">{{ t("字幕") }}</h2></div>
+      <div id="subtitle-hint" class="notice" role="status" hidden></div>
+      <div id="subtitle-packs" role="radiogroup" aria-labelledby="subtitle-heading"></div>
+      <div id="subtitle-message" class="notice" role="status" hidden></div>
+      <div class="field">
+        <label class="label" for="subtitle-path">{{ t("导入字幕") }}</label>
+        <input id="subtitle-path" type="text" placeholder="{{ t('文件或文件夹的位置') }}" spellcheck="false" autocomplete="off">
+        {% if not in_overlay %}
+        <div class="segments">
+          <button class="button quiet" data-browse="file" type="button">{{ t("选择文件…") }}</button>
+          <button class="button quiet" data-browse="folder" type="button">{{ t("选择文件夹…") }}</button>
+        </div>
+        {% endif %}
+        <div id="subtitle-import-message" class="notice" role="status" hidden></div>
+      </div>
+      <details class="more">
+        <summary>{{ t("字幕文件要求") }}</summary>
+        <div class="more-body">
+          <dl class="rows">
+            <div>
+              <dt>{{ t("格式") }}</dt>
+              <dd>{{ t(".ass、.ssa、.srt 或 .vtt，每个文件最大 64 MB。编码用 UTF-8，或带 BOM 的 UTF-16。") }}</dd>
+            </div>
+            <div>
+              <dt>{{ t("时间") }}</dt>
+              <dd>
+                <p>{{ t("演出从 0:00:00 开始，或与官方直播录像一致（演出从 0:29:52 开始）。两种都会自动对准。") }}</p>
+                <p>{{ t("按其他方式计时，或只有一部分演出的字幕，要和 subtitles.json 放进同一个文件夹，再导入这个文件夹。time_base 写演出开始时字幕文件里是第几秒，例如 10:00:00 写成 36000：") }}</p>
+                <code>{"title": "Live", "file": "live.ass", "time_base": 36000}</code>
+              </dd>
+            </div>
+            <div>
+              <dt>{{ t("字体") }}</dt>
+              <dd>
+                <p>{{ t("字体文件要和字幕放进同一个文件夹，再导入这个文件夹。.ass 和 .ssa 也可以嵌入字体。有 subtitles.json 时，还要在里面列出字体文件：") }}</p>
+                <code>"fonts": ["title.ttf"]</code>
+                <p>{{ t(".srt 和 .vtt 使用第一个字体文件，不能是 .woff2。没有带的字体，使用电脑的默认字体。") }}</p>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </details>
+    </section>
+
+    <details class="more" id="advanced-settings">
+      <summary>{{ t("高级设置") }}</summary>
+      <div class="more-body">
+        <div id="steamvr-settings" hidden>
+          <label class="check-row"><input type="checkbox" id="steamvr-autolaunch"><span>{{ t("随 SteamVR 自动启动“感谢祭字幕渲染器！”") }}</span></label>
+          <p id="steamvr-hint" class="small" hidden>{{ t("请先启动 SteamVR，再重新打开“高级设置”。") }}</p>
+          <p class="small">{{ t("移动或删除工具的文件夹前，请先取消勾选。") }}</p>
+          <div id="steamvr-message" class="notice" role="status" hidden></div>
+        </div>
+        <div id="cache-location" class="field">
+          <label class="label" for="cache-path">{{ t("VRChat 缓存位置") }}</label>
+          <div class="field-row">
+            <input id="cache-path" type="text" placeholder="{{ t('正在检测…') }}" spellcheck="false" autocomplete="off">
+            {% if not in_overlay %}
+            <button class="button quiet" id="cache-location-browse" type="button">{{ t("选择文件夹…") }}</button>
+            {% endif %}
+          </div>
+          <div id="cache-location-message" class="notice" role="status" hidden></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="more" id="status-details-panel">
+      <summary>{{ t("状态详情") }}</summary>
+      <div class="more-body">
+        <dl id="status-list" class="rows"></dl>
+      </div>
+    </details>
+  </main>
+{% endblock %}
+{% block footer_link %}<a href="/about">{{ t("关于此软件") }}</a>{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='subtitle-panel.js') }}" defer></script>
+{% endblock %}

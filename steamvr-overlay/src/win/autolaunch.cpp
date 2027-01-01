@@ -10,7 +10,9 @@ namespace ksub {
 
 namespace {
 
-constexpr const char* application_key = "tsukuyomi.kanshasai_subtitles";  // 和 kanshasai-subtitles.vrmanifest 里的相同
+// 和 kanshasai-subtitles.vrmanifest 里的相同。标识和登记文件的名字都和程序的名字不同：SteamVR 按标识保存
+// 自动启动设置，另一个文件夹里的登记要按同一个文件名才找得到，改了它们，已有的设置就不再对应。
+constexpr const char* application_key = "tsukuyomi.kanshasai_subtitles";
 
 void require(vr::IVRApplications& applications, vr::EVRApplicationError error, const char* step) {
     if (error != vr::VRApplicationError_None) {

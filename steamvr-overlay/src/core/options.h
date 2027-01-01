@@ -1,4 +1,4 @@
-// kanshasai-subtitles-steamvr-overlay.exe 的启动参数。
+// kanshasai-subtitle-renderer-steamvr-overlay.exe 的启动参数。
 #pragma once
 
 #include <cstdint>

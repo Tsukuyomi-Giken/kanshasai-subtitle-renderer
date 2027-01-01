@@ -13,10 +13,10 @@ from unittest import mock
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE_ROOT))
 
-from kanshasai_subtitles.specs import BROADCAST_SHOW_START_SECONDS, LIVE_EVENT_DURATION_SECONDS  # noqa: E402
-from kanshasai_subtitles.subtitles import formats, packs  # noqa: E402
-from kanshasai_subtitles.subtitles.formats import FORMATS, AssTrack, SubtitleError, inspect_ass  # noqa: E402
-from kanshasai_subtitles.subtitles.packs import PackLibrary, detect_time_base, load_pack  # noqa: E402
+from kanshasai_subtitle_renderer.specs import BROADCAST_SHOW_START_SECONDS, LIVE_EVENT_DURATION_SECONDS  # noqa: E402
+from kanshasai_subtitle_renderer.subtitles import formats, packs  # noqa: E402
+from kanshasai_subtitle_renderer.subtitles.formats import FORMATS, AssTrack, SubtitleError, inspect_ass  # noqa: E402
+from kanshasai_subtitle_renderer.subtitles.packs import PackLibrary, detect_time_base, load_pack  # noqa: E402
 from tests.font_files import font_bytes, name_record  # noqa: E402
 
 SCRIPT = """[Script Info]

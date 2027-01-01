@@ -1,5 +1,5 @@
 [project]
-name = "kanshasai-subtitles"
+name = "kanshasai-subtitle-renderer"
 version = "1.0.0"
 description = "在 VRChat 的月读感谢祭 Live 里显示自己的字幕，并自动对准演出时间"
 readme = "README.md"
@@ -28,7 +28,7 @@ package = false
 [tool.ruff]
 line-length = 120
 target-version = "py39"
-src = ["kanshasai_subtitles", "tests"]
+src = ["kanshasai_subtitle_renderer", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "ANN"]

@@ -1,7 +1,8 @@
-Subtitle renderer for Kanshasai Subtitles: components and licences
+Components and licences of the subtitle-renderer folder
 
-This folder holds JASSUB 2.5.42 and the parts it is built from. Kanshasai Subtitles
-uses it to draw subtitles. Without this folder, everything else still works.
+This folder holds JASSUB 2.5.42 and the parts it is built from.
+Kanshasai Subtitle Renderer uses it to draw subtitles. Without this folder,
+everything else still works.
 
 Component          Used in                      Licence
 -----------------  ---------------------------  --------------------------------
@@ -20,7 +21,7 @@ musl               wasm/jassub-worker.wasm      MIT
 This software is based in part of the work of the FreeType Team.
 
 FriBidi is covered by the GNU Lesser General Public License. You may change it
-and build the renderer again. JASSUB's source, build instructions and the exact
+and build JASSUB again. JASSUB's source, build instructions and the exact
 versions of all libraries are at:
 
   https://github.com/ThaUnknown/jassub/tree/5c719db61e1aaebb793a9bda3063c09bbaa65152
@@ -34,12 +35,12 @@ versions of all libraries are at:
 abslink: https://github.com/ThaUnknown/abslink
 
 Changes to the published npm packages, made by
-https://github.com/Tsukuyomi-Giken/kanshasai-subtitles/blob/main/packaging/build_renderer.py
+https://github.com/Tsukuyomi-Giken/kanshasai-subtitle-renderer/blob/main/packaging/build_renderer.py
 
   - Import paths are relative, so that browsers load the files directly.
   - jassub.js does not import rvfc-polyfill (GPL-3.0) or debug.js.
   - worker/worker.js does not import lfa-ponyfill, which downloads fonts.
-  - Files that the renderer does not need are left out.
+  - Files that are not needed to draw subtitles are left out.
 
 Everything else, including the WebAssembly file, is unchanged.
 

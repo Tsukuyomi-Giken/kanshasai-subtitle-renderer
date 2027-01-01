@@ -34,7 +34,7 @@ EMBED_STATIC_FILES = (
 
 
 def write_console_sources(package_root: pathlib.Path) -> pathlib.Path:
-    source = package_root / "kanshasai_subtitles"
+    source = package_root / "kanshasai_subtitle_renderer"
     (source / "templates").mkdir(parents=True)
     for name in embed_web.TEMPLATE_NAMES:
         (source / "templates" / name).write_text(f"<html>{name}</html>", encoding="utf-8")
@@ -94,8 +94,8 @@ class VersionAndNames(unittest.TestCase):
         self.assertEqual(version, release.read_package_version(release.PACKAGE_ROOT))
 
     def test_release_artifacts_use_package_tag(self) -> None:
-        self.assertEqual(release.release_tag("1.2.3"), "kanshasai-subtitles@1.2.3")
-        self.assertEqual(release.main_archive_name("1.2.3"), "kanshasai-subtitles@1.2.3-windows-x64.7z")
+        self.assertEqual(release.release_tag("1.2.3"), "kanshasai-subtitle-renderer@1.2.3")
+        self.assertEqual(release.main_archive_name("1.2.3"), "kanshasai-subtitle-renderer@1.2.3-windows-x64.7z")
 
     def test_sevenzip_uses_maximum_compression_and_is_available(self) -> None:
         self.assertIn("-mx=9", release.SEVENZIP_COMPRESSION_ARGS)
@@ -106,15 +106,19 @@ class VersionAndNames(unittest.TestCase):
 
     def test_tag_must_match_version(self) -> None:
         version = release.read_project_version(release.PACKAGE_ROOT)
-        release.validate_release_tag(f"kanshasai-subtitles@{version}", version)
-        for tag in (f"v{version}", f"kanshasai-subtitles@{version}.1", f"kanshasai-subtitles@{version}-windows-x64"):
+        release.validate_release_tag(f"kanshasai-subtitle-renderer@{version}", version)
+        for tag in (
+            f"v{version}",
+            f"kanshasai-subtitle-renderer@{version}.1",
+            f"kanshasai-subtitle-renderer@{version}-windows-x64",
+        ):
             with self.assertRaises(release.ReleaseError):
                 release.validate_release_tag(tag, version)
 
 
 class EmbeddedWebTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.root = pathlib.Path(tempfile.mkdtemp(prefix="kanshasai-subtitles-release-"))
+        self.root = pathlib.Path(tempfile.mkdtemp(prefix="kanshasai-subtitle-renderer-release-"))
         self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
 
     def test_embedded_web_module_must_match_console_sources(self) -> None:
@@ -170,7 +174,7 @@ class EmbeddedWebTests(unittest.TestCase):
 
 class ArchiveTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.root = pathlib.Path(tempfile.mkdtemp(prefix="kanshasai-subtitles-release-"))
+        self.root = pathlib.Path(tempfile.mkdtemp(prefix="kanshasai-subtitle-renderer-release-"))
         self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
         specs = mock.patch.object(build_renderer, "RENDERER_SPECS", build_renderer.file_specs(RENDERER_FILES))
         specs.start()
@@ -186,25 +190,25 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(
             {entry.name for entry in entries if not entry.is_dir},
             {
-                "kanshasai-subtitles/kanshasai-subtitles.exe",
-                "kanshasai-subtitles/README.txt",
-                "kanshasai-subtitles/LICENSE.txt",
+                "kanshasai-subtitle-renderer/kanshasai-subtitle-renderer.exe",
+                "kanshasai-subtitle-renderer/README.txt",
+                "kanshasai-subtitle-renderer/LICENSE.txt",
                 *(
-                    f"kanshasai-subtitles/subtitle-renderer/{name}"
+                    f"kanshasai-subtitle-renderer/subtitle-renderer/{name}"
                     for name in (*RENDERER_FILES, *build_renderer.NOTICE_FILES)
                 ),
             },
         )
-        self.assertIn("kanshasai-subtitles/subtitles", {entry.name for entry in entries if entry.is_dir})
+        self.assertIn("kanshasai-subtitle-renderer/subtitles", {entry.name for entry in entries if entry.is_dir})
 
     def test_dist_validation_requires_the_program_files(self) -> None:
         shutil.rmtree(self.run_dir / "_internal")
         (self.run_dir / release.EXECUTABLE_NAME).unlink()
-        with self.assertRaisesRegex(release.ReleaseError, "missing: kanshasai-subtitles.exe, _internal"):
+        with self.assertRaisesRegex(release.ReleaseError, "missing: kanshasai-subtitle-renderer.exe, _internal"):
             release.validate_dist(self.run_dir)
 
     def test_dist_validation_rejects_anything_else_at_the_top_level(self) -> None:
-        for relative in ("README.md", "docs/README.md", "assets/extra.txt", "kanshasai-subtitles.config.json"):
+        for relative in ("README.md", "docs/README.md", "assets/extra.txt", "kanshasai-subtitle-renderer.config.json"):
             with self.subTest(relative=relative):
                 path = self.run_dir / relative
                 path.parent.mkdir(exist_ok=True)
@@ -270,7 +274,7 @@ class ArchiveTests(unittest.TestCase):
                 release.validate_dist(self.run_dir, require_overlay=require_overlay)
 
     def test_dist_validation_rejects_extra_overlay_entries(self) -> None:
-        for relative in ("kanshasai-subtitles-steamvr-overlay.pdb", "WebView2Loader.dll", "nested/file.txt"):
+        for relative in ("kanshasai-subtitle-renderer-steamvr-overlay.pdb", "WebView2Loader.dll", "nested/file.txt"):
             with self.subTest(relative=relative):
                 overlay = write_overlay(self.run_dir / "steamvr-overlay")
                 self.addCleanup(shutil.rmtree, overlay, ignore_errors=True)
@@ -288,7 +292,7 @@ class ArchiveTests(unittest.TestCase):
         release.validate_main_archive(archive, require_overlay=True)
         names = {entry.name for entry in release._list_7zip_entries(archive) if not entry.is_dir}
         self.assertLessEqual(
-            {f"kanshasai-subtitles/steamvr-overlay/{name}" for name in build_overlay.OVERLAY_FILES}, names
+            {f"kanshasai-subtitle-renderer/steamvr-overlay/{name}" for name in build_overlay.OVERLAY_FILES}, names
         )
 
     def test_main_archive_validator_rejects_files_outside_the_folder(self) -> None:
@@ -302,9 +306,9 @@ class ArchiveTests(unittest.TestCase):
 
     def test_dist_validation_rejects_loose_web_assets(self) -> None:
         for relative in (
-            "_internal/kanshasai_subtitles/templates/index.html",
-            "_internal/kanshasai_subtitles/static/app.js",
-            "_internal/kanshasai_subtitles/locale/ja/LC_MESSAGES/messages.mo",
+            "_internal/kanshasai_subtitle_renderer/templates/index.html",
+            "_internal/kanshasai_subtitle_renderer/static/app.js",
+            "_internal/kanshasai_subtitle_renderer/locale/ja/LC_MESSAGES/messages.mo",
         ):
             with self.subTest(relative=relative):
                 run_dir = self.root / f"loose-{relative.replace('/', '-')}"
@@ -345,8 +349,8 @@ class ArchiveTests(unittest.TestCase):
         output = self.root / "release"
         output.mkdir()
         for name in (
-            "kanshasai-subtitles@1.0.0-windows-x64.7z",
-            "kanshasai-subtitles@1.0.0-windows-x64.7z.tmp",
+            "kanshasai-subtitle-renderer@1.0.0-windows-x64.7z",
+            "kanshasai-subtitle-renderer@1.0.0-windows-x64.7z.tmp",
             "SHA256SUMS.txt",
             "keep.txt",
         ):
@@ -360,9 +364,9 @@ class ServerCheckTests(unittest.TestCase):
     """用源码启动真实的控制台，代替只能在 Windows 上运行的 exe。"""
 
     def setUp(self) -> None:
-        self.root = pathlib.Path(tempfile.mkdtemp(prefix="kanshasai-subtitles-server-"))
+        self.root = pathlib.Path(tempfile.mkdtemp(prefix="kanshasai-subtitle-renderer-server-"))
         self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
-        shutil.copytree(ROOT / "kanshasai_subtitles", self.root / "kanshasai_subtitles")
+        shutil.copytree(ROOT / "kanshasai_subtitle_renderer", self.root / "kanshasai_subtitle_renderer")
 
     def check(self, *arguments: str) -> None:
         with mock.patch("builtins.print"):
@@ -370,19 +374,19 @@ class ServerCheckTests(unittest.TestCase):
 
     def test_server_check_needs_a_running_console_with_its_renderer(self) -> None:
         with self.assertRaisesRegex(release.ReleaseError, "/api/subtitles.*'renderer': 'missing'"):
-            self.check("-m", "kanshasai_subtitles")
+            self.check("-m", "kanshasai_subtitle_renderer")
         with self.assertRaisesRegex(release.ReleaseError, "stopped during startup with exit code 3"):
             self.check("-c", "raise SystemExit(3)")
 
     def test_server_check_accepts_a_complete_console(self) -> None:
-        specs = self.root / "kanshasai_subtitles" / "specs.py"
+        specs = self.root / "kanshasai_subtitle_renderer" / "specs.py"
         with open(specs, "a", encoding="utf-8") as stream:
             stream.write(f"RENDERER_SPECS = {build_renderer.file_specs(RENDERER_FILES)!r}\n")
         for name, data in RENDERER_FILES.items():
             path = self.root / "subtitle-renderer" / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
-        self.check("-m", "kanshasai_subtitles")
+        self.check("-m", "kanshasai_subtitle_renderer")
 
 
 def npm_package(files: Mapping[str, bytes]) -> bytes:
@@ -399,7 +403,7 @@ class SubtitleRendererTests(unittest.TestCase):
     """用虚构的包生成一个很小的渲染器，不联网下载。"""
 
     def setUp(self) -> None:
-        self.root = pathlib.Path(tempfile.mkdtemp(prefix="kanshasai-subtitles-renderer-"))
+        self.root = pathlib.Path(tempfile.mkdtemp(prefix="kanshasai-subtitle-renderer-jassub-"))
         self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
         self.output = self.root / "subtitle-renderer"
         self.use_package({"dist/main.js": b"import 'other';\nrun();\n", "dist/a.wasm": b"\0asm", "extra.js": b"unused"})
@@ -482,7 +486,7 @@ class SubtitleRendererPinTests(unittest.TestCase):
 
 class OverlayBuildTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.root = pathlib.Path(tempfile.mkdtemp(prefix="kanshasai-subtitles-overlay-"))
+        self.root = pathlib.Path(tempfile.mkdtemp(prefix="kanshasai-subtitle-renderer-overlay-"))
         self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
         self.source = self.root / "steamvr-overlay"
         self.source.mkdir()
@@ -535,7 +539,7 @@ class OverlayBuildTests(unittest.TestCase):
         with self.assertRaisesRegex(build_overlay.OverlayBuildError, "exit code 1"):
             self.build(install=[], returncode=1)
         with self.assertRaisesRegex(build_overlay.OverlayBuildError, "missing.*openvr_api.dll"):
-            self.build(install=["kanshasai-subtitles-steamvr-overlay.exe"])
+            self.build(install=["kanshasai-subtitle-renderer-steamvr-overlay.exe"])
         with self.assertRaisesRegex(build_overlay.OverlayBuildError, "unexpected.*extra.lib"):
             self.build(install=[*build_overlay.OVERLAY_FILES, "extra.lib"])
 
@@ -557,15 +561,15 @@ class SpecOverlayTests(unittest.TestCase):
     """用替身代替 PyInstaller 的类，运行 spec 文件。"""
 
     def setUp(self) -> None:
-        self.root = pathlib.Path(tempfile.mkdtemp(prefix="kanshasai-subtitles-spec-"))
+        self.root = pathlib.Path(tempfile.mkdtemp(prefix="kanshasai-subtitle-renderer-spec-"))
         self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
         self.package = self.root / "package"
         (self.package / "packaging").mkdir(parents=True)
-        for name in ("kanshasai-subtitles.spec", "README.txt"):
+        for name in ("kanshasai-subtitle-renderer.spec", "README.txt"):
             shutil.copy2(PACKAGING_ROOT / name, self.package / "packaging" / name)
         shutil.copy2(release.LICENSE_SOURCE, self.package / "LICENSE")
-        (self.package / "kanshasai_subtitles" / "static").mkdir(parents=True)
-        (self.package / "kanshasai_subtitles" / "static" / "favicon.ico").write_bytes(b"icon")
+        (self.package / "kanshasai_subtitle_renderer" / "static").mkdir(parents=True)
+        (self.package / "kanshasai_subtitle_renderer" / "static" / "favicon.ico").write_bytes(b"icon")
         (self.package / "subtitle-renderer").mkdir()
         (self.package / "subtitle-renderer" / "main.js").write_bytes(b"run();")
         self.overlay_dist = self.package / "steamvr-overlay" / "dist"
@@ -584,7 +588,7 @@ class SpecOverlayTests(unittest.TestCase):
             "EXE": mock.Mock(),
             "COLLECT": collect,
         }
-        spec = self.package / "packaging" / "kanshasai-subtitles.spec"
+        spec = self.package / "packaging" / "kanshasai-subtitle-renderer.spec"
         with mock.patch.object(sys, "path", list(sys.path)):
             exec(compile(spec.read_text(encoding="utf-8"), str(spec), "exec"), names)
 
@@ -624,12 +628,12 @@ class SpecOverlayTests(unittest.TestCase):
 
 
 @unittest.skipUnless(importlib.util.find_spec("flask"), "Flask is not installed")
-class SelfCheckOverlayTests(unittest.TestCase):
+class SelfCheckTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.root = pathlib.Path(tempfile.mkdtemp(prefix="kanshasai-subtitles-self-check-"))
+        self.root = pathlib.Path(tempfile.mkdtemp(prefix="kanshasai-subtitle-renderer-self-check-"))
         self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
 
-    def overlay_check(self) -> dict[str, Any]:
+    def self_check(self) -> list[dict[str, Any]]:
         entrypoint = runpy.run_path(str(PACKAGING_ROOT / "entrypoint.py"))
         output = io.StringIO()
         with (
@@ -640,7 +644,14 @@ class SelfCheckOverlayTests(unittest.TestCase):
         ):
             entrypoint["_self_check"]()
         summary, _end = json.JSONDecoder().raw_decode(output.getvalue())
-        return next(check for check in summary["checks"] if "SteamVR overlay" in check["name"])
+        return summary["checks"]
+
+    def overlay_check(self) -> dict[str, Any]:
+        return next(check for check in self.self_check() if "SteamVR overlay" in check["name"])
+
+    def test_self_check_renders_the_pages(self) -> None:
+        rendered = [check["ok"] for check in self.self_check() if check["name"].startswith("Flask renders")]
+        self.assertEqual(rendered, [True, True, True])
 
     def test_self_check_reports_the_overlay_folder(self) -> None:
         check = self.overlay_check()
@@ -663,7 +674,7 @@ class SelfCheckOverlayTests(unittest.TestCase):
 
 class RepositoryContractTests(unittest.TestCase):
     def test_spec_embeds_web_assets_and_runtime_dependencies(self) -> None:
-        text = (PACKAGING_ROOT / "kanshasai-subtitles.spec").read_text(encoding="utf-8")
+        text = (PACKAGING_ROOT / "kanshasai-subtitle-renderer.spec").read_text(encoding="utf-8")
         for token in (
             "embedded_web.py",
             "datas=[]",
@@ -696,8 +707,8 @@ class RepositoryContractTests(unittest.TestCase):
             '"libssl-3-x64.dll"',
         ):
             self.assertIn(token, text)
-        self.assertNotIn("kanshasai_subtitles/templates", text)
-        self.assertNotIn("kanshasai_subtitles/static", text)
+        self.assertNotIn("kanshasai_subtitle_renderer/templates", text)
+        self.assertNotIn("kanshasai_subtitle_renderer/static", text)
 
     def test_entrypoint_self_check_uses_flask_test_client(self) -> None:
         text = (PACKAGING_ROOT / "entrypoint.py").read_text(encoding="utf-8")
@@ -720,7 +731,7 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertTrue(path.is_file(), f"missing {path}")
         text = path.read_text(encoding="utf-8")
         for token in (
-            "name: Release Kanshasai Subtitles",
+            "name: Release Kanshasai Subtitle Renderer",
             "workflow_dispatch:",
             "runs-on: ubuntu-latest",
             "runs-on: windows-latest",
@@ -775,11 +786,11 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertEqual(positions, sorted(positions))
 
     def test_overlay_workflow_contract(self) -> None:
-        text = (ROOT / ".github" / "workflows" / "kanshasai-subtitles-overlay.yml").read_text(encoding="utf-8")
+        text = (ROOT / ".github" / "workflows" / "kanshasai-subtitle-renderer-overlay.yml").read_text(encoding="utf-8")
         for path in (
             "steamvr-overlay/**",
             "packaging/build_overlay.py",
-            ".github/workflows/kanshasai-subtitles-overlay.yml",
+            ".github/workflows/kanshasai-subtitle-renderer-overlay.yml",
         ):
             self.assertEqual(text.count(f"      - '{path}'\n"), 2, path)
         for token in (

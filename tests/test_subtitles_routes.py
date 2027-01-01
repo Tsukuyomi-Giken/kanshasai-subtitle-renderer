@@ -15,11 +15,11 @@ from flask.testing import FlaskClient
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE_ROOT))
 
-from kanshasai_subtitles.service import ConsoleService  # noqa: E402
-from kanshasai_subtitles.subtitles import SubtitleState, create_subtitle_blueprint, renderer, routes  # noqa: E402
-from kanshasai_subtitles.subtitles.packs import MAX_PACKS  # noqa: E402
-from kanshasai_subtitles.subtitles.system_font import SystemFont  # noqa: E402
-from kanshasai_subtitles.webapp import create_app  # noqa: E402
+from kanshasai_subtitle_renderer.service import ConsoleService  # noqa: E402
+from kanshasai_subtitle_renderer.subtitles import SubtitleState, create_subtitle_blueprint, renderer, routes  # noqa: E402
+from kanshasai_subtitle_renderer.subtitles.packs import MAX_PACKS  # noqa: E402
+from kanshasai_subtitle_renderer.subtitles.system_font import SystemFont  # noqa: E402
+from kanshasai_subtitle_renderer.webapp import create_app  # noqa: E402
 
 SCRIPT = """[Script Info]
 PlayResX: 1280
@@ -139,7 +139,7 @@ class SubtitleRoutesTest(unittest.TestCase):
         (folder / "a.ttf").write_bytes(b"font")
         self.write_file("broken.ass", "text")
         client = self.client()
-        with self.assertLogs("kanshasai_subtitles.subtitles.state", "WARNING") as logs:
+        with self.assertLogs("kanshasai_subtitle_renderer.subtitles.state", "WARNING") as logs:
             broken, pack = client.get("/api/subtitles").get_json()["packs"]
             client.get("/api/subtitles")
         self.assertEqual((broken["id"], broken["ok"]), ("broken.ass", False))
@@ -260,7 +260,7 @@ class SubtitleRoutesTest(unittest.TestCase):
         for end in "ab":
             self.write_file("x" * 60 + end + ".ass", "text")
         client = self.client()
-        with self.assertLogs("kanshasai_subtitles.subtitles.state", "WARNING") as logs:
+        with self.assertLogs("kanshasai_subtitle_renderer.subtitles.state", "WARNING") as logs:
             client.get("/api/subtitles")
             client.get("/api/subtitles")
         self.assertEqual(len(logs.output), 2)
@@ -361,8 +361,9 @@ class SubtitleRoutesTest(unittest.TestCase):
         self.assertIn("data-off", response.text)
         self.assertIn('data-missing="缺少字幕组件"', response.text)
         # 再次启动控制台时，按这个名称查找已打开的窗口。
-        self.assertNotIn("Kanshasai Subtitles", response.text.partition("</title>")[0])
-        overlay = client.get("/subtitles", headers={"User-Agent": "Edge Kanshasai-Subtitles-Overlay"})
+        for title in ("感谢祭字幕渲染器！", "感謝祭字幕渲染器！", "Kanshasai Subtitle Renderer"):
+            self.assertNotIn(title, response.text.partition("</title>")[0])
+        overlay = client.get("/subtitles", headers={"User-Agent": "Edge Kanshasai-Subtitle-Renderer-Overlay"})
         for page in (overlay.text, client.get("/subtitles?transparent=1").text):
             self.assertIn("data-transparent", page)
             self.assertIn("data-error", page)
@@ -429,7 +430,7 @@ class SubtitleRoutesTest(unittest.TestCase):
         client = self.console_client()
         with mock.patch.object(routes, "pick_file") as picker:
             status, answer = self.import_file(
-                client, {"path": None, "browse": "file"}, **{"User-Agent": "Edge Kanshasai-Subtitles-Overlay"}
+                client, {"path": None, "browse": "file"}, **{"User-Agent": "Edge Kanshasai-Subtitle-Renderer-Overlay"}
             )
         self.assertEqual((status, answer["ok"]), (400, False))
         picker.assert_not_called()
@@ -441,7 +442,7 @@ class SubtitleRoutesTest(unittest.TestCase):
             "The reason is shown in the console's command window.\n"
             "Check the path and “Subtitle file requirements”, then try again."
         )
-        with self.assertLogs("kanshasai_subtitles.subtitles", "WARNING") as logs:
+        with self.assertLogs("kanshasai_subtitle_renderer.subtitles", "WARNING") as logs:
             self.assertEqual(
                 self.import_file(client, {"path": str(self.run_dir / "missing.ass")}),
                 (400, {"ok": False, "error": shown}),
@@ -467,7 +468,7 @@ class SubtitleRoutesTest(unittest.TestCase):
 
     def test_import_buttons_are_hidden_in_the_overlay(self) -> None:
         client = self.console_client()
-        for user_agent, buttons in (("Mozilla/5.0", 2), ("Edge Kanshasai-Subtitles-Overlay", 0)):
+        for user_agent, buttons in (("Mozilla/5.0", 2), ("Edge Kanshasai-Subtitle-Renderer-Overlay", 0)):
             text = client.get("/", headers={"User-Agent": user_agent}).text
             self.assertEqual(text.count("data-browse="), buttons)
             self.assertIn('id="subtitle-path"', text)

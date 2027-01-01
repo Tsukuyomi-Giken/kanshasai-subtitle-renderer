@@ -9,8 +9,8 @@ from unittest import mock
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE_ROOT))
 
-from kanshasai_subtitles.subtitles import system_font  # noqa: E402
-from kanshasai_subtitles.subtitles.system_font import SystemFont, find_system_font  # noqa: E402
+from kanshasai_subtitle_renderer.subtitles import system_font  # noqa: E402
+from kanshasai_subtitle_renderer.subtitles.system_font import SystemFont, find_system_font  # noqa: E402
 
 INSTALLED = {
     "Segoe UI Bold (TrueType)": "segoeuib.ttf",

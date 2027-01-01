@@ -6,7 +6,7 @@ from pathlib import Path
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE_ROOT))
 
-from kanshasai_subtitles.subtitles.font_name import MAX_FAMILY_LENGTH, font_family  # noqa: E402
+from kanshasai_subtitle_renderer.subtitles.font_name import MAX_FAMILY_LENGTH, font_family  # noqa: E402
 from tests.font_files import (  # noqa: E402
     MAC_ENGLISH,
     WINDOWS_ENGLISH,

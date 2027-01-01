@@ -887,7 +887,7 @@ wheels = [
 ]
 
 [[package]]
-name = "kanshasai-subtitles"
+name = "kanshasai-subtitle-renderer"
 version = "1.0.0"
 source = { virtual = "." }
 dependencies = [

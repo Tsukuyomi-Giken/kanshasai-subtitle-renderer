@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract, update, and compile gettext catalogs for Kanshasai Subtitles."""
+"""Extract, update, and compile gettext catalogs for Kanshasai Subtitle Renderer."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from babel.messages.pofile import read_po, write_po
 
 PACKAGING_ROOT = Path(__file__).resolve().parent
 PACKAGE_ROOT = PACKAGING_ROOT.parent
-SOURCE_ROOT = PACKAGE_ROOT / "kanshasai_subtitles"
+SOURCE_ROOT = PACKAGE_ROOT / "kanshasai_subtitle_renderer"
 LOCALE_ROOT = SOURCE_ROOT / "locale"
 POT_PATH = LOCALE_ROOT / "messages.pot"
 CONFIG_PATH = PACKAGE_ROOT / "babel.cfg"
@@ -26,8 +26,8 @@ CATALOG_LOCALES = ("zh_TW", "ja", "en", "ko", "vi")
 # 固定输出时间，保证 CI 可以逐字节检查生成结果。
 FIXED_DATE = datetime(1970, 1, 1, tzinfo=timezone.utc)
 HEADER_COMMENT = (
-    "# Kanshasai Subtitles translation catalog.\n"
-    "# This file is distributed under the same license as the kanshasai-subtitles project.\n"
+    "# Kanshasai Subtitle Renderer translation catalog.\n"
+    "# This file is distributed under the same license as the kanshasai-subtitle-renderer project.\n"
     "#\n"
 )
 KEYWORDS = {**DEFAULT_KEYWORDS, "t": None}
@@ -57,9 +57,9 @@ def _build_template() -> Catalog:
     with CONFIG_PATH.open(encoding="utf-8") as stream:
         method_map, options_map = parse_mapping_cfg(stream, str(CONFIG_PATH))
     catalog = Catalog(
-        project="kanshasai-subtitles",
+        project="kanshasai-subtitle-renderer",
         copyright_holder="Tsukuyomi Giken",
-        msgid_bugs_address="https://github.com/Tsukuyomi-Giken/kanshasai-subtitles/issues",
+        msgid_bugs_address="https://github.com/Tsukuyomi-Giken/kanshasai-subtitle-renderer/issues",
         creation_date=FIXED_DATE,
         revision_date=FIXED_DATE,
         charset="utf-8",
@@ -89,7 +89,8 @@ def _target_catalog(template: Catalog, locale: str, existing: bytes | None) -> C
         catalog.fuzzy = False
         return catalog
     catalog = _read_catalog(existing, locale, ignore_obsolete=True)
-    catalog.update(template, keep_user_comments=True)
+    # 文件头的注释也按模板重写，各语言的 .po 和 HEADER_COMMENT 保持一致。
+    catalog.update(template, update_header_comment=True, keep_user_comments=True)
     return catalog
 
 

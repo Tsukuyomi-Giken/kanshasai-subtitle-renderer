@@ -1,6 +1,6 @@
 # SteamVR 组件
 
-SteamVR 组件是 Windows 小程序 `kanshasai-subtitles-steamvr-overlay.exe`，在 SteamVR 底部栏显示控制台，也负责把字幕显示在头显视野里或 VRChat 窗口上。本页说明它怎样工作、怎样构建和修改；使用方法见[在 VR 里使用](../reference/web-console.md#在-vr-里使用)。
+SteamVR 组件是 Windows 小程序 `kanshasai-subtitle-renderer-steamvr-overlay.exe`，在 SteamVR 底部栏显示控制台，也负责把字幕显示在头显视野里或 VRChat 窗口上。本页说明它怎样工作、怎样构建和修改；使用方法见[在 VR 里使用](../reference/web-console.md#在-vr-里使用)。
 
 组件是可选的：没有它，控制台只在桌面打开，字幕只能在 OBS 或浏览器里显示，不会报错。
 
@@ -13,7 +13,7 @@ SteamVR 组件是 Windows 小程序 `kanshasai-subtitles-steamvr-overlay.exe`，
 - 头显里只看得到页面本身。日历、下拉列表（`<select>`）和选择文件夹会另开一个窗口，在头显里看不到，所以给页面添加控件时不要用它们，或者在组件里隐藏。
 - 组件要显示网页，不能用管理员权限运行，所以控制台以管理员身份运行时不启动组件。
 
-SteamVR 用应用标识 `tsukuyomi.kanshasai_subtitles` 记住“随 SteamVR 自动启动 Kanshasai Subtitles”。它写在 `steamvr-overlay/kanshasai-subtitles.vrmanifest` 和 `steamvr-overlay/src/win/autolaunch.cpp`，两处要相同；改动后，已经勾选的用户要重新勾选。
+SteamVR 用应用标识 `tsukuyomi.kanshasai_subtitles` 记住“随 SteamVR 自动启动‘感谢祭字幕渲染器！’”。它写在 `steamvr-overlay/kanshasai-subtitles.vrmanifest`、`steamvr-overlay/src/win/autolaunch.cpp` 和 `overlay_target.cpp`，要相同。标识和登记文件的名字都和程序的名字不同；改动其中一个后，已经勾选的用户要重新勾选。
 
 各项做法的原因写在对应代码的注释里。
 
@@ -43,10 +43,10 @@ uv run python packaging/build_overlay.py
 
 | 文件 | 内容 |
 | --- | --- |
-| `kanshasai-subtitles-steamvr-overlay.exe` | 组件程序 |
+| `kanshasai-subtitle-renderer-steamvr-overlay.exe` | 组件程序 |
 | `openvr_api.dll` | SteamVR 的接口库 |
-| `kanshasai-subtitles.vrmanifest` | “随 SteamVR 自动启动 Kanshasai Subtitles”的登记文件 |
-| `icon.png` | 底部栏图标，取自 `kanshasai_subtitles/static/favicon.ico` |
+| `kanshasai-subtitles.vrmanifest` | “随 SteamVR 自动启动‘感谢祭字幕渲染器！’”的登记文件 |
+| `icon.png` | 底部栏图标，取自 `kanshasai_subtitle_renderer/static/favicon.ico` |
 | `LICENSES.txt` | OpenVR 和 WebView2 的许可 |
 
 从源码启动控制台时，会直接使用 `steamvr-overlay/dist/` 里的组件。打包时，这个文件夹会复制成发布包里的 `steamvr-overlay/`，见[制作与发布](releasing.md#本地构建)。
@@ -57,8 +57,8 @@ uv run python packaging/build_overlay.py
 
 没有 Visual Studio 时，可以下载 CI 构建好的组件来测试：
 
-1. 在 GitHub Actions 打开 [SteamVR 组件检查](https://github.com/Tsukuyomi-Giken/kanshasai-subtitles/actions/workflows/kanshasai-subtitles-overlay.yml) 的一次运行，下载构建产物 `kanshasai-subtitles-overlay`。构建产物保留 7 天。
-2. 关闭控制台，把里面的 5 个文件解压到 `kanshasai-subtitles.exe` 旁边的 `steamvr-overlay` 文件夹；从源码运行时解压到 `steamvr-overlay/dist/`。
+1. 在 GitHub Actions 打开 [SteamVR 组件检查](https://github.com/Tsukuyomi-Giken/kanshasai-subtitle-renderer/actions/workflows/kanshasai-subtitle-renderer-overlay.yml) 的一次运行，下载构建产物 `kanshasai-subtitle-renderer-overlay`。构建产物保留 7 天。
+2. 关闭控制台，把里面的 5 个文件解压到 `kanshasai-subtitle-renderer.exe` 旁边的 `steamvr-overlay` 文件夹；从源码运行时解压到 `steamvr-overlay/dist/`。
 3. 重新启动控制台。
 
 ## 测试
@@ -79,19 +79,19 @@ ctest --test-dir steamvr-overlay/build --output-on-failure
 
 ```text
 steamvr-overlay/
-├── CMakeLists.txt                   构建配置；程序版本取自 pyproject.toml
-├── kanshasai-subtitles.vrmanifest   “随 SteamVR 自动启动 Kanshasai Subtitles”的登记文件
+├── CMakeLists.txt                           构建配置；程序版本取自 pyproject.toml
+├── kanshasai-subtitles.vrmanifest   “随 SteamVR 自动启动‘感谢祭字幕渲染器！’”的登记文件
 ├── src/
-│   ├── core/                        不依赖 Windows 的部分：启动参数、尺寸、窗口的位置和层次、输入换算、刷新节奏、键盘消息、状态文件
-│   └── win/                         Windows 部分：WebView2 页面、画面传递、SteamVR 面板、VRChat 窗口上的字幕和自动启动
-├── tests/                           src/core/ 的测试
+│   ├── core/                                不依赖 Windows 的部分：启动参数、尺寸、窗口的位置和层次、输入换算、刷新节奏、键盘消息、状态文件
+│   └── win/                                 Windows 部分：WebView2 页面、画面传递、SteamVR 面板、VRChat 窗口上的字幕和自动启动
+├── tests/                                   src/core/ 的测试
 ├── third_party/
-│   └── dependencies.cmake           OpenVR 和 WebView2 的版本、校验值和下载
-├── build/                           编译中间文件（不进入 Git）
-└── dist/                            构建结果（不进入 Git）
+│   └── dependencies.cmake                   OpenVR 和 WebView2 的版本、校验值和下载
+├── build/                                   编译中间文件（不进入 Git）
+└── dist/                                    构建结果（不进入 Git）
 ```
 
-控制台一侧的代码在 [`kanshasai_subtitles/steamvr_overlay.py`](../../kanshasai_subtitles/steamvr_overlay.py)，桌面字幕的部分在 [`kanshasai_subtitles/desktop_subtitles.py`](../../kanshasai_subtitles/desktop_subtitles.py)。
+控制台一侧的代码在 [`kanshasai_subtitle_renderer/steamvr_overlay.py`](../../kanshasai_subtitle_renderer/steamvr_overlay.py)，桌面字幕的部分在 [`kanshasai_subtitle_renderer/desktop_subtitles.py`](../../kanshasai_subtitle_renderer/desktop_subtitles.py)。
 
 ## 启动参数
 
@@ -105,7 +105,7 @@ steamvr-overlay/
 | `--subtitles-url` | 可选。在视野里再显示一个透明的[字幕页面](subtitles.md#字幕页面)，必须和 `--url` 同源 |
 | `--desktop` | 不连接 SteamVR，只把字幕显示在 VRChat 窗口上。要同时写 `--subtitles-url` 和 `--parent-pid`，不能写 `--url`、`--icon`、`--autolaunch` 和 `--manifest` |
 | `--status-file` | 可选。写入运行状态的文件 |
-| `--autolaunch` | `on`、`off` 或 `query`：打开、关闭或读取“随 SteamVR 自动启动 Kanshasai Subtitles”，执行后立即退出；要同时写 `--manifest` |
+| `--autolaunch` | `on`、`off` 或 `query`：打开、关闭或读取“随 SteamVR 自动启动‘感谢祭字幕渲染器！’”，执行后立即退出；要同时写 `--manifest` |
 | `--manifest` | `kanshasai-subtitles.vrmanifest` 的完整路径 |
 
 退出代码和状态文件的内容见 [`steamvr-overlay/src/core/status_report.h`](../../steamvr-overlay/src/core/status_report.h)。修改时同步修改 `steamvr_overlay.py`。

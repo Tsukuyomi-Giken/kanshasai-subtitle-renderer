@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate and archive the Kanshasai Subtitles release."""
+"""Validate and archive the Kanshasai Subtitle Renderer release."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from build_renderer import RENDERER_DIR_NAME, wrong_renderer_files
 from embed_web import render_module as render_embedded_web
 
 PACKAGE_ROOT = Path(__file__).resolve().parent.parent
-APP_NAME = "kanshasai-subtitles"
+APP_NAME = "kanshasai-subtitle-renderer"
 EXECUTABLE_NAME = f"{APP_NAME}.exe"
 DIST_ROOT = PACKAGE_ROOT / "dist"
 ARCHIVE_DIR = DIST_ROOT / "release"
@@ -53,7 +53,7 @@ SERVER_START_TIMEOUT = 60
 # 不经过系统代理：代理访问不到本机的控制台。
 LOCAL_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 CHUNK_SIZE = 1024 * 1024
-SEVENZIP_ENV_VAR = "KANSHASAI_SUBTITLES_7Z"
+SEVENZIP_ENV_VAR = "KANSHASAI_SUBTITLE_RENDERER_7Z"
 SEVENZIP_COMPRESSION_ARGS = ("-t7z", "-mx=9", "-mfb=273", "-ms=on", "-mmt=2", "-bd", "-y")
 
 
@@ -80,7 +80,7 @@ def read_project_version(package_root: Path = PACKAGE_ROOT) -> str:
 
 
 def read_package_version(package_root: Path = PACKAGE_ROOT) -> str:
-    init_file = package_root / "kanshasai_subtitles" / "__init__.py"
+    init_file = package_root / "kanshasai_subtitle_renderer" / "__init__.py"
     try:
         tree = ast.parse(init_file.read_text(encoding="utf-8"), filename=str(init_file))
     except (OSError, SyntaxError) as exc:
@@ -271,7 +271,7 @@ def read_release_readme(package_root: Path = PACKAGE_ROOT) -> bytes:
 
 
 def validate_embedded_web(package_root: Path) -> None:
-    embedded_path = package_root / "kanshasai_subtitles" / "embedded_web.py"
+    embedded_path = package_root / "kanshasai_subtitle_renderer" / "embedded_web.py"
     if not embedded_path.is_file():
         raise ReleaseError(f"Missing embedded web module: {embedded_path}")
     try:
@@ -279,7 +279,9 @@ def validate_embedded_web(package_root: Path) -> None:
     except OSError as exc:
         raise ReleaseError(f"Could not read console web sources or compiled catalogs: {exc}") from exc
     if embedded_path.read_text(encoding="utf-8") != expected:
-        raise ReleaseError("kanshasai_subtitles/embedded_web.py is out of date; run: python packaging/embed_web.py")
+        raise ReleaseError(
+            "kanshasai_subtitle_renderer/embedded_web.py is out of date; run: python packaging/embed_web.py"
+        )
 
 
 def validate_overlay(run_dir: Path, *, required: bool = False) -> None:
@@ -340,9 +342,9 @@ def validate_dist(run_dir: Path, *, require_overlay: bool = False) -> None:
     if (run_dir / LICENSE_TXT_NAME).read_bytes() != LICENSE_SOURCE.read_bytes():
         raise ReleaseError(f"The main package {LICENSE_TXT_NAME} does not match LICENSE: {run_dir / LICENSE_TXT_NAME}")
     loose_web_assets = [
-        f"_internal/kanshasai_subtitles/{name}"
+        f"_internal/kanshasai_subtitle_renderer/{name}"
         for name in ("locale", "static", "templates")
-        if (run_dir / "_internal" / "kanshasai_subtitles" / name).exists()
+        if (run_dir / "_internal" / "kanshasai_subtitle_renderer" / name).exists()
     ]
     if loose_web_assets:
         raise ReleaseError(
@@ -356,7 +358,7 @@ def validate_dist(run_dir: Path, *, require_overlay: bool = False) -> None:
 def run_frozen_self_check(run_dir: Path) -> None:
     exe = run_dir / EXECUTABLE_NAME
     env = os.environ.copy()
-    env["KANSHASAI_SUBTITLES_NO_BROWSER"] = "1"
+    env["KANSHASAI_SUBTITLE_RENDERER_NO_BROWSER"] = "1"
     try:
         completed = subprocess.run(
             [str(exe), "--self-check"],
@@ -388,7 +390,7 @@ def check_server(command: Sequence[str], cwd: Path) -> None:
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
-    env = {**os.environ, "KANSHASAI_SUBTITLES_NO_BROWSER": "1", "KANSHASAI_SUBTITLES_PORT": str(port)}
+    env = {**os.environ, "KANSHASAI_SUBTITLE_RENDERER_NO_BROWSER": "1", "KANSHASAI_SUBTITLE_RENDERER_PORT": str(port)}
     # Windows 上和双击启动一样使用单独的命令窗口。输出到管道时，中文可能因为系统代码页而无法输出，程序会退出。
     flags = getattr(subprocess, "CREATE_NEW_CONSOLE", 0)
     process = subprocess.Popen(command, cwd=cwd, env=env, creationflags=flags)
@@ -421,7 +423,7 @@ def check_server(command: Sequence[str], cwd: Path) -> None:
 
 def run_frozen_server_check(run_dir: Path) -> None:
     # 在副本里运行，程序写出的文件不会进入压缩包。
-    with tempfile.TemporaryDirectory(prefix="kanshasai-subtitles-server-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="kanshasai-subtitle-renderer-server-") as temporary:
         copy = Path(temporary) / APP_NAME
         shutil.copytree(run_dir, copy)
         check_server([str(copy / EXECUTABLE_NAME)], copy)
@@ -442,7 +444,7 @@ def validate_main_archive(archive_path: Path, *, require_overlay: bool = False) 
     )
     if outside:
         raise ReleaseError(f"{archive_path.name} must have a single top-level {APP_NAME}/ directory; found: {outside}")
-    with tempfile.TemporaryDirectory(prefix="kanshasai-subtitles-main-7z-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="kanshasai-subtitle-renderer-main-7z-") as temporary:
         _extract_7zip(archive_path, Path(temporary))
         validate_dist(Path(temporary) / APP_NAME, require_overlay=require_overlay)
 
@@ -531,7 +533,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         package_version = read_package_version()
         if package_version != version:
             raise ReleaseError(
-                f"kanshasai_subtitles.__version__ {package_version!r} does not match pyproject.toml version {version!r}."
+                f"kanshasai_subtitle_renderer.__version__ {package_version!r} does not match pyproject.toml version {version!r}."
             )
         tag = args.tag
         if tag is not None:

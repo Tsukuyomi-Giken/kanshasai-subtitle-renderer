@@ -4,7 +4,7 @@
 
 ## 启动与停止
 
-- **启动**：运行 `kanshasai-subtitles.exe`。从源码运行时，在仓库根目录运行 `uv run python -m kanshasai_subtitles`。控制台会用默认浏览器打开，没有自动打开时手动访问上面的地址。
+- **启动**：运行 `kanshasai-subtitle-renderer.exe`。从源码运行时，在仓库根目录运行 `uv run python -m kanshasai_subtitle_renderer`。控制台会用默认浏览器打开，没有自动打开时手动访问上面的地址。
 - **停止**：关闭命令窗口，或在窗口里按 `Ctrl+C`。关闭浏览器页面不影响字幕。
 - **再次启动**：控制台已在运行时，只重新打开页面，不启动第二个。这次的命令窗口按 Enter 关闭。
 - **端口被占用**：自动改用后面的端口，命令窗口写出“端口 … 被占用，改用 …。”。实际地址在命令窗口和[状态详情](#状态详情)里。
@@ -17,11 +17,11 @@
 
 | 名称 | 默认 | 说明 |
 | --- | --- | --- |
-| `KANSHASAI_SUBTITLES_PORT` | `17842` | 从哪个端口开始尝试 |
-| `KANSHASAI_SUBTITLES_HOST` | `127.0.0.1` | 监听地址。设为具体地址时，自动允许用这个地址访问 |
-| `KANSHASAI_SUBTITLES_ALLOWED_HOSTS` | 未设置 | 另外允许用哪些主机名访问，用逗号或空格分隔。监听 `0.0.0.0` 时需要填写 |
-| `KANSHASAI_SUBTITLES_NO_BROWSER` | 未设置 | 设为 `1` 时不打开浏览器，也不启动 SteamVR 组件 |
-| `KANSHASAI_SUBTITLES_NO_OVERLAY` | 未设置 | 设为 `1` 时不启动 SteamVR 组件：没有 SteamVR 面板，头显和 VRChat 窗口上没有字幕 |
+| `KANSHASAI_SUBTITLE_RENDERER_PORT` | `17842` | 从哪个端口开始尝试 |
+| `KANSHASAI_SUBTITLE_RENDERER_HOST` | `127.0.0.1` | 监听地址。设为具体地址时，自动允许用这个地址访问 |
+| `KANSHASAI_SUBTITLE_RENDERER_ALLOWED_HOSTS` | 未设置 | 另外允许用哪些主机名访问，用逗号或空格分隔。监听 `0.0.0.0` 时需要填写 |
+| `KANSHASAI_SUBTITLE_RENDERER_NO_BROWSER` | 未设置 | 设为 `1` 时不打开浏览器，也不启动 SteamVR 组件 |
+| `KANSHASAI_SUBTITLE_RENDERER_NO_OVERLAY` | 未设置 | 设为 `1` 时不启动 SteamVR 组件：没有 SteamVR 面板，头显和 VRChat 窗口上没有字幕 |
 
 控制台没有密码。不要让它监听不可信的网络。
 
@@ -41,13 +41,13 @@
 
 ### SteamVR 面板
 
-SteamVR 运行时，底部栏会出现 Kanshasai Subtitles 的图标，点开就是控制台。它和浏览器里的是同一个控制台，可以同时打开。
+SteamVR 运行时，底部栏会出现 Kanshasai Subtitle Renderer 的图标，点开就是控制台。它和浏览器里的是同一个控制台，可以同时打开。
 
-1. 启动 SteamVR 和 `kanshasai-subtitles.exe`，先后不限。先打开控制台时，SteamVR 启动后几秒内出现图标。
-2. 戴上头显，打开 SteamVR 菜单，点底部栏里的 Kanshasai Subtitles 图标。
+1. 启动 SteamVR 和 `kanshasai-subtitle-renderer.exe`，先后不限。先打开控制台时，SteamVR 启动后几秒内出现图标。
+2. 戴上头显，打开 SteamVR 菜单，点底部栏里的 Kanshasai Subtitle Renderer 图标。
 3. 用手柄的激光点按和滚动。点输入框会弹出 SteamVR 的键盘。
 
-- 在一边改了字幕、语言、外观或主题，另一边会自动跟上。“随 SteamVR 自动启动 Kanshasai Subtitles”要重新载入页面才更新。
+- 在一边改了字幕、语言、外观或主题，另一边会自动跟上。“随 SteamVR 自动启动‘感谢祭字幕渲染器！’”要重新载入页面才更新。
 - 面板里没有“选择文件…”和“选择文件夹…”按钮，直接填写位置。
 - 关闭 SteamVR 菜单或切到别的面板，不影响字幕。
 - 退出 SteamVR 后图标消失，控制台继续运行；再次启动 SteamVR 会重新出现。
@@ -185,7 +185,7 @@ SteamVR 运行时，底部栏会出现 Kanshasai Subtitles 的图标，点开就
 
 默认折叠：
 
-- **随 SteamVR 自动启动 Kanshasai Subtitles**：见[随 SteamVR 自动启动](#随-steamvr-自动启动)。
+- **随 SteamVR 自动启动“感谢祭字幕渲染器！”**：见[随 SteamVR 自动启动](#随-steamvr-自动启动)。
 - **VRChat 缓存位置**：留空时自动检测，框内以浅色文字显示检测到的位置。填写后按 Enter 或离开输入框就会检查并保存，也可以点“选择文件夹…”。可以填写的内容见[Live 缓存的位置](files.md#live-缓存的位置)。保存的位置失效时，工具改用自动检测，这个输入框移到页面顶部的状态下方。
 
 ### 状态详情
@@ -223,7 +223,7 @@ SteamVR 运行时，底部栏会出现 Kanshasai Subtitles 的图标，点开就
 
 ## 保存的设置
 
-设置自动保存到运行目录的 `kanshasai-subtitles.config.json`，所有页面共用：
+设置自动保存到运行目录的 `kanshasai-subtitle-renderer.config.json`，所有页面共用：
 
 | 页面上的选项 | 字段 | 默认值 |
 | --- | --- | --- |
@@ -247,9 +247,9 @@ SteamVR 运行时，底部栏会出现 Kanshasai Subtitles 的图标，点开就
 | `GET /api/status` | VRChat、Live 缓存和缓存位置的状态 |
 | `GET /api/config`、`POST /api/config` | 读取或修改[保存的设置](#保存的设置) |
 | `POST /api/cache-location` | 设置 VRChat 缓存位置，或打开文件夹选择窗口 |
-| `GET /api/steamvr`、`POST /api/steamvr` | 读取或修改“随 SteamVR 自动启动 Kanshasai Subtitles” |
+| `GET /api/steamvr`、`POST /api/steamvr` | 读取或修改“随 SteamVR 自动启动‘感谢祭字幕渲染器！’” |
 | `/api/subtitles` 开头的路径 | 字幕、字体、渲染器和演出进度，见[字幕接口](../maintenance/subtitles.md#接口) |
-| `GET /api/health` | 返回固定文字 `kanshasai-subtitles`，用来认出已在运行的控制台 |
+| `GET /api/health` | 返回固定文字 `kanshasai-subtitle-renderer`，用来认出已在运行的控制台 |
 
 `POST` 的请求体是 JSON 对象。失败时返回 HTTP 4xx 或 5xx，以及 `{"ok": false, "error": "..."}`。
 

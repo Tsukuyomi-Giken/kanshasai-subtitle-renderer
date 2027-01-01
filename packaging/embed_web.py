@@ -1,4 +1,4 @@
-"""Regenerate kanshasai_subtitles/embedded_web.py from the console sources and compiled catalogs."""
+"""Regenerate kanshasai_subtitle_renderer/embedded_web.py from the console sources and compiled catalogs."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from typing import Optional
 
 PACKAGING_ROOT = Path(__file__).resolve().parent
 PACKAGE_ROOT = PACKAGING_ROOT.parent
-SOURCE_ROOT = PACKAGE_ROOT / "kanshasai_subtitles"
+SOURCE_ROOT = PACKAGE_ROOT / "kanshasai_subtitle_renderer"
 OUTPUT_PATH = SOURCE_ROOT / "embedded_web.py"
 TEMPLATE_NAMES = ("base.html", "index.html", "about.html", "subtitles.html")
 CATALOG_LOCALES = ("zh_TW", "ja", "en", "ko", "vi")
@@ -51,7 +51,7 @@ TEXT_MIMETYPES = frozenset(
 def static_names(package_root: Optional[Path] = None) -> list[str]:
     """Return every static asset path relative to ``static/`` except the favicon, in sorted order."""
     root = PACKAGE_ROOT if package_root is None else package_root
-    static_root = root / "kanshasai_subtitles" / "static"
+    static_root = root / "kanshasai_subtitle_renderer" / "static"
     names = [
         path.relative_to(static_root).as_posix()
         for path in static_root.rglob("*")
@@ -79,7 +79,7 @@ def _literal_map(name: str, entries: Mapping[str, str | bytes]) -> list[str]:
 
 def render_module(package_root: Optional[Path] = None) -> str:
     root = PACKAGE_ROOT if package_root is None else package_root
-    source_root = root / "kanshasai_subtitles"
+    source_root = root / "kanshasai_subtitle_renderer"
     templates = {name: (source_root / "templates" / name).read_text(encoding="utf-8") for name in TEMPLATE_NAMES}
     names = static_names(root)
     mimetypes = {name: static_mimetype(name) for name in names}
@@ -90,10 +90,10 @@ def render_module(package_root: Optional[Path] = None) -> str:
     }
     favicon_base64 = base64.b64encode((source_root / "static" / FAVICON_NAME).read_bytes()).decode("ascii")
     lines = [
-        '"""Embedded Flask templates and static files for the Kanshasai Subtitles console.',
+        '"""Embedded Flask templates and static files for the Kanshasai Subtitle Renderer console.',
         "",
-        "Generated from kanshasai_subtitles/templates/, kanshasai_subtitles/static/ and compiled",
-        "kanshasai_subtitles/locale/ catalogs by packaging/embed_web.py. Do not edit by hand;",
+        "Generated from kanshasai_subtitle_renderer/templates/, kanshasai_subtitle_renderer/static/ and compiled",
+        "kanshasai_subtitle_renderer/locale/ catalogs by packaging/embed_web.py. Do not edit by hand;",
         "change the source files and run: python packaging/embed_web.py",
         '"""',
         "",
@@ -117,14 +117,16 @@ def render_module(package_root: Optional[Path] = None) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate kanshasai_subtitles/embedded_web.py from page sources.")
+    parser = argparse.ArgumentParser(
+        description="Generate kanshasai_subtitle_renderer/embedded_web.py from page sources."
+    )
     parser.add_argument("--check", action="store_true", help="Check that embedded_web.py is up to date.")
     args = parser.parse_args()
     rendered = render_module()
     if args.check:
         current = OUTPUT_PATH.read_text(encoding="utf-8") if OUTPUT_PATH.is_file() else None
         if current != rendered:
-            print("kanshasai_subtitles/embedded_web.py is out of date; run: python packaging/embed_web.py")
+            print("kanshasai_subtitle_renderer/embedded_web.py is out of date; run: python packaging/embed_web.py")
             return 1
         return 0
     OUTPUT_PATH.write_bytes(rendered.encode("utf-8"))

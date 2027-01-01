@@ -11,16 +11,16 @@
 
 ## 下载和解压
 
-从 [GitHub Releases](https://github.com/Tsukuyomi-Giken/kanshasai-subtitles/releases) 下载 `kanshasai-subtitles@<版本>-windows-x64.7z`，用 7-Zip 等支持 7z 的工具解压到普通文件夹，例如“下载”。不要放在 `C:\Program Files` 这类受保护的位置，在那里保存不了设置。
+从 [GitHub Releases](https://github.com/Tsukuyomi-Giken/kanshasai-subtitle-renderer/releases) 下载 `kanshasai-subtitle-renderer@<版本>-windows-x64.7z`，用 7-Zip 等支持 7z 的工具解压到普通文件夹，例如“下载”。不要放在 `C:\Program Files` 这类受保护的位置，在那里保存不了设置。
 
-解压后得到 `kanshasai-subtitles` 文件夹，里面的内容见[发布包里的文件](../reference/files.md#发布包里的文件)。
+解压后得到 `kanshasai-subtitle-renderer` 文件夹，里面的内容见[发布包里的文件](../reference/files.md#发布包里的文件)。
 
 ## 启动
 
-1. 双击 `kanshasai-subtitles.exe`。会出现一个命令窗口，然后浏览器打开控制台。没有自动打开时，手动访问 `http://127.0.0.1:17842/`。
+1. 双击 `kanshasai-subtitle-renderer.exe`。会出现一个命令窗口，然后浏览器打开控制台。没有自动打开时，手动访问 `http://127.0.0.1:17842/`。
 2. 演出结束前不要关闭命令窗口，关闭后字幕也会停止。控制台页面可以关闭。
 
-戴着头显时，也可以点 SteamVR 底部栏的 Kanshasai Subtitles 图标打开控制台，见[在 VR 里使用](../reference/web-console.md#在-vr-里使用)。
+戴着头显时，也可以点 SteamVR 底部栏的 Kanshasai Subtitle Renderer 图标打开控制台，见[在 VR 里使用](../reference/web-console.md#在-vr-里使用)。
 
 ## 导入字幕
 

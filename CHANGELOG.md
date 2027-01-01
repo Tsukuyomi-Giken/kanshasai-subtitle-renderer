@@ -11,7 +11,7 @@
 - 控制台有简体中文、繁體中文、日本語、English、한국어和 Tiếng Việt，其中韩语和越南语由机器翻译。
 - 不修改 VRChat 的文件。
 
-工具不附带字幕，需要 64 位 Windows。下载和使用方法见[快速开始](https://github.com/Tsukuyomi-Giken/kanshasai-subtitles/blob/main/docs/guide/getting-started.md)。
+工具不附带字幕，需要 64 位 Windows。下载和使用方法见[快速开始](https://github.com/Tsukuyomi-Giken/kanshasai-subtitle-renderer/blob/main/docs/guide/getting-started.md)。
 
 ## 1.0.0-RC2（2027-01-01）
 

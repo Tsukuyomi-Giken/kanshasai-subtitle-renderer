@@ -17,12 +17,12 @@ PACKAGE_ROOT = Path(__file__).resolve().parent.parent
 OVERLAY_ROOT = PACKAGE_ROOT / "steamvr-overlay"
 BUILD_DIR = OVERLAY_ROOT / "build"
 DIST_DIR = OVERLAY_ROOT / "dist"
-FAVICON_PATH = PACKAGE_ROOT / "kanshasai_subtitles" / "static" / "favicon.ico"
+FAVICON_PATH = PACKAGE_ROOT / "kanshasai_subtitle_renderer" / "static" / "favicon.ico"
 ICON_NAME = "icon.png"
 ICON_SIZE = 256
-# 组件文件夹的全部内容。kanshasai-subtitles.spec 和 package_release.py 也用这份清单。
+# 组件文件夹的全部内容。kanshasai-subtitle-renderer.spec 和 package_release.py 也用这份清单。
 OVERLAY_FILES = (
-    "kanshasai-subtitles-steamvr-overlay.exe",
+    "kanshasai-subtitle-renderer-steamvr-overlay.exe",
     "openvr_api.dll",
     "kanshasai-subtitles.vrmanifest",
     ICON_NAME,

@@ -7,7 +7,7 @@ import subprocess
 import unittest
 from unittest import mock
 
-from kanshasai_subtitles import folder_picker
+from kanshasai_subtitle_renderer import folder_picker
 
 
 class PickFolderTest(unittest.TestCase):
@@ -16,9 +16,9 @@ class PickFolderTest(unittest.TestCase):
             env = kwargs["env"]
             assert isinstance(env, dict)
             self.assertEqual(args[0], r"C:\Program Files\PowerShell\7\pwsh.exe")
-            self.assertEqual(env["KANSHASAI_SUBTITLES_PICK_INITIAL"], r"D:\VRChatCache")
-            self.assertIn("选择 VRChat 缓存文件夹", env["KANSHASAI_SUBTITLES_PICK_TITLE"])
-            self.assertIn("Cache-WindowsPlayer", env["KANSHASAI_SUBTITLES_PICK_TITLE"])
+            self.assertEqual(env["KANSHASAI_SUBTITLE_RENDERER_PICK_INITIAL"], r"D:\VRChatCache")
+            self.assertIn("选择 VRChat 缓存文件夹", env["KANSHASAI_SUBTITLE_RENDERER_PICK_TITLE"])
+            self.assertIn("Cache-WindowsPlayer", env["KANSHASAI_SUBTITLE_RENDERER_PICK_TITLE"])
             self.assertIn("-STA", args)
             script = args[-1]
             self.assertIn("FolderBrowserDialog", script)
@@ -44,13 +44,13 @@ class PickFolderTest(unittest.TestCase):
             env = kwargs["env"]
             assert isinstance(env, dict)
             self.assertEqual(args[0], "powershell.exe")
-            self.assertIn("选择 VRChat 缓存文件夹", env["KANSHASAI_SUBTITLES_PICK_TITLE"])
+            self.assertIn("选择 VRChat 缓存文件夹", env["KANSHASAI_SUBTITLE_RENDERER_PICK_TITLE"])
             script = args[-1]
             self.assertIn("OpenFileDialog", script)
             self.assertIn("选择此文件夹", script)
             steps = [script.index(step) for step in ("$owner.Show()", "$owner.TopMost = $true", "ShowDialog($owner)")]
             self.assertEqual(steps, sorted(steps))
-            self.assertIn("$env:KANSHASAI_SUBTITLES_PICK_TITLE", script)
+            self.assertIn("$env:KANSHASAI_SUBTITLE_RENDERER_PICK_TITLE", script)
             encoded = base64.b64encode(rb"D:\VRChatCache\Cache-WindowsPlayer").decode("ascii")
             return subprocess.CompletedProcess(args, 0, encoded + "\r\n", "")
 
@@ -97,12 +97,12 @@ class PickFileTest(unittest.TestCase):
             env = kwargs["env"]
             assert isinstance(env, dict)
             self.assertEqual(args[0], "powershell.exe")
-            self.assertEqual(env["KANSHASAI_SUBTITLES_PICK_TITLE"], "选择字幕文件")
-            self.assertEqual(env["KANSHASAI_SUBTITLES_PICK_FILTER"], "字幕文件|*.ass;*.srt")
-            self.assertEqual(env["KANSHASAI_SUBTITLES_PICK_INITIAL"], "D:\\字幕")
+            self.assertEqual(env["KANSHASAI_SUBTITLE_RENDERER_PICK_TITLE"], "选择字幕文件")
+            self.assertEqual(env["KANSHASAI_SUBTITLE_RENDERER_PICK_FILTER"], "字幕文件|*.ass;*.srt")
+            self.assertEqual(env["KANSHASAI_SUBTITLE_RENDERER_PICK_INITIAL"], "D:\\字幕")
             script = args[-1]
             self.assertIn("OpenFileDialog", script)
-            self.assertIn("$env:KANSHASAI_SUBTITLES_PICK_FILTER", script)
+            self.assertIn("$env:KANSHASAI_SUBTITLE_RENDERER_PICK_FILTER", script)
             steps = [script.index(step) for step in ("$owner.Show()", "$owner.TopMost = $true", "ShowDialog($owner)")]
             self.assertEqual(steps, sorted(steps))
             # 只有选文件夹时才允许不存在的文件名。

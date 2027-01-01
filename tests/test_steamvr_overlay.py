@@ -11,8 +11,8 @@ from pathlib import Path
 from typing import Any, Optional, cast
 from unittest import mock
 
-from kanshasai_subtitles import steamvr_overlay, webapp
-from kanshasai_subtitles.steamvr_overlay import (
+from kanshasai_subtitle_renderer import steamvr_overlay, webapp
+from kanshasai_subtitle_renderer.steamvr_overlay import (
     ALREADY_RUNNING_DELAY,
     AUTOLAUNCH_RETRY_DELAY,
     AUTOLAUNCH_TIMEOUT,
@@ -37,7 +37,7 @@ def create_helper(root: Path, folder: str = "steamvr-overlay") -> Path:
     target = root / folder
     target.mkdir(parents=True)
     for name in (
-        "kanshasai-subtitles-steamvr-overlay.exe",
+        "kanshasai-subtitle-renderer-steamvr-overlay.exe",
         "openvr_api.dll",
         "kanshasai-subtitles.vrmanifest",
         "icon.png",
@@ -111,13 +111,13 @@ class HelperFilesTest(unittest.TestCase):
             self.assertEqual(
                 helper,
                 HelperFiles(
-                    folder / "kanshasai-subtitles-steamvr-overlay.exe",
+                    folder / "kanshasai-subtitle-renderer-steamvr-overlay.exe",
                     folder / "icon.png",
                     folder / "kanshasai-subtitles.vrmanifest",
                 ),
             )
             for name in (
-                "kanshasai-subtitles-steamvr-overlay.exe",
+                "kanshasai-subtitle-renderer-steamvr-overlay.exe",
                 "openvr_api.dll",
                 "kanshasai-subtitles.vrmanifest",
                 "icon.png",
@@ -130,9 +130,9 @@ class HelperFilesTest(unittest.TestCase):
     def test_environment_variable_turns_off_the_panel_but_not_the_autostart_setting(self) -> None:
         with mock.patch.object(steamvr_overlay.sys, "frozen", True, create=True):
             create_helper(self.root)
-            with mock.patch.dict(os.environ, {"KANSHASAI_SUBTITLES_NO_OVERLAY": "1"}):
+            with mock.patch.dict(os.environ, {"KANSHASAI_SUBTITLE_RENDERER_NO_OVERLAY": "1"}):
                 self.assertIsNone(steamvr_overlay.create_supervisor(URL))
-                # 仍然要找得到组件，否则关不掉“随 SteamVR 自动启动 Kanshasai Subtitles”。
+                # 仍然要找得到组件，否则关不掉“随 SteamVR 自动启动‘感谢祭字幕渲染器！’”。
                 self.assertIsNotNone(steamvr_overlay.find_helper())
 
     def test_other_systems_have_no_helper(self) -> None:
@@ -272,7 +272,7 @@ class StartHelperTest(unittest.TestCase):
         self.assertEqual(self._folders(), [])
 
     def test_folders_left_by_a_closed_command_window_are_removed_at_the_next_start(self) -> None:
-        left = self.temp / "kanshasai-subtitles-overlay-0123"
+        left = self.temp / "kanshasai-subtitle-renderer-overlay-0123"
         left.mkdir()
         (left / "status.json").write_text(report(), encoding="utf-8")
         other = self.temp / "something-else"
@@ -521,7 +521,7 @@ class StartUpTest(unittest.TestCase):
             mock.patch.object(webapp.webbrowser, "open") as open_mock,
             mock.patch("builtins.print", side_effect=lambda *args: self.output.append(" ".join(map(str, args)))),
         ):
-            for name in ("KANSHASAI_SUBTITLES_NO_BROWSER", "KANSHASAI_SUBTITLES_NO_OVERLAY"):
+            for name in ("KANSHASAI_SUBTITLE_RENDERER_NO_BROWSER", "KANSHASAI_SUBTITLE_RENDERER_NO_OVERLAY"):
                 if name not in (env or {}):
                     os.environ.pop(name, None)
             self.assertEqual(webapp.main(argv), 0)
@@ -623,7 +623,7 @@ class StartUpTest(unittest.TestCase):
         for argv in ((), ("--from-steamvr",)):
             with self.subTest(argv=argv):
                 self.setUp()
-                self.assertEqual(self._main(*argv, env={"KANSHASAI_SUBTITLES_NO_BROWSER": "1"}), [])
+                self.assertEqual(self._main(*argv, env={"KANSHASAI_SUBTITLE_RENDERER_NO_BROWSER": "1"}), [])
                 self.create.assert_not_called()
                 self.supervisor.start.assert_not_called()
 
@@ -639,7 +639,7 @@ class StartUpTest(unittest.TestCase):
             mock.patch.object(webapp, "create_supervisor", return_value=self.supervisor),
             mock.patch.object(webapp, "create_desktop_subtitles", return_value=None),
             mock.patch.object(webapp.threading, "Timer", side_effect=self._timer),
-            mock.patch.dict(os.environ, {"KANSHASAI_SUBTITLES_NO_BROWSER": "0"}),
+            mock.patch.dict(os.environ, {"KANSHASAI_SUBTITLE_RENDERER_NO_BROWSER": "0"}),
             mock.patch("builtins.print"),
         ):
             self.assertEqual(webapp.main([]), 1)
@@ -647,7 +647,7 @@ class StartUpTest(unittest.TestCase):
 
     def test_arguments_come_from_the_command_line(self) -> None:
         self.console_running = True
-        with mock.patch.object(webapp.sys, "argv", ["kanshasai-subtitles.exe", "--from-steamvr"]):
+        with mock.patch.object(webapp.sys, "argv", ["kanshasai-subtitle-renderer.exe", "--from-steamvr"]):
             with (
                 mock.patch.object(webapp, "_can_bind", return_value=False),
                 mock.patch.object(webapp, "_existing_console", return_value=True),
@@ -666,11 +666,11 @@ class AutolaunchSettingTest(unittest.TestCase):
         self.root = Path(tmp.name)
         folder = create_helper(self.root)
         self.helper = HelperFiles(
-            folder / "kanshasai-subtitles-steamvr-overlay.exe",
+            folder / "kanshasai-subtitle-renderer-steamvr-overlay.exe",
             folder / "icon.png",
             folder / "kanshasai-subtitles.vrmanifest",
         )
-        (self.root / "kanshasai-subtitles.exe").write_bytes(b"")
+        (self.root / "kanshasai-subtitle-renderer.exe").write_bytes(b"")
         self.clock = FakeClock()
         self.steamvr = True
         self.helper_run = FakeRun("autolaunch_off", alive=False)
@@ -755,7 +755,7 @@ class AutolaunchSettingTest(unittest.TestCase):
         self.assertFalse(AutolaunchSetting(None).available)
         self.assertIsNone(AutolaunchSetting(None).read())
         # 从源码运行时没有 exe，SteamVR 启动不了控制台。
-        (self.root / "kanshasai-subtitles.exe").unlink()
+        (self.root / "kanshasai-subtitle-renderer.exe").unlink()
         self.assertFalse(self._setting().available)
         self.start.assert_not_called()
 

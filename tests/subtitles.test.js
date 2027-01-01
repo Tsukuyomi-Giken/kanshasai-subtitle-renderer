@@ -1,8 +1,8 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 
-const { createShowClock, createSubtitlePage, fontOptions, showIsNear, trackUrl, waitForRenderer } = require("../kanshasai_subtitles/static/subtitles.js");
-const { languageName } = require("../kanshasai_subtitles/static/subtitle-panel.js");
+const { createShowClock, createSubtitlePage, fontOptions, showIsNear, trackUrl, waitForRenderer } = require("../kanshasai_subtitle_renderer/static/subtitles.js");
+const { languageName } = require("../kanshasai_subtitle_renderer/static/subtitle-panel.js");
 
 test("the show clock runs between answers and ignores small differences", () => {
   const clock = createShowClock();

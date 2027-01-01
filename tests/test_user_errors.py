@@ -7,11 +7,11 @@ from typing import Any, Optional, cast
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE_ROOT))
 
-from kanshasai_subtitles import errors  # noqa: E402
-from kanshasai_subtitles.live_cache import ToolError  # noqa: E402
+from kanshasai_subtitle_renderer import errors  # noqa: E402
+from kanshasai_subtitle_renderer.live_cache import ToolError  # noqa: E402
 
 try:
-    from kanshasai_subtitles import webapp as _webapp
+    from kanshasai_subtitle_renderer import webapp as _webapp
 
     HAS_FLASK = True
 except ModuleNotFoundError:

@@ -10,7 +10,7 @@ from werkzeug.serving import WSGIRequestHandler
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE_ROOT))
 
-from kanshasai_subtitles.request_log import ConsoleRequestHandler  # noqa: E402
+from kanshasai_subtitle_renderer.request_log import ConsoleRequestHandler  # noqa: E402
 
 
 class RequestLogTest(unittest.TestCase):

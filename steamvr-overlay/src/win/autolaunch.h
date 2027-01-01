@@ -1,4 +1,4 @@
-// “随 SteamVR 自动启动 Kanshasai Subtitles”。这个设置由 SteamVR 保存。
+// 控制台的选项：随 SteamVR 自动启动“感谢祭字幕渲染器！”。这个设置由 SteamVR 保存。
 #pragma once
 
 #include <filesystem>

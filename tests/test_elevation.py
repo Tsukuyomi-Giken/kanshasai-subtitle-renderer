@@ -1,7 +1,7 @@
 import unittest
 from unittest import mock
 
-from kanshasai_subtitles import elevation
+from kanshasai_subtitle_renderer import elevation
 
 
 class IsAdminTest(unittest.TestCase):

@@ -26,7 +26,7 @@
 1. 还没有进入过感谢祭 Live 地图。进入一次，VRChat 就会下载。
 2. VRChat 的缓存不在默认位置。在“高级设置”里填写[VRChat 缓存位置](files.md#live-缓存的位置)。
 3. 有几份 Live 地图的缓存，工具不知道用哪一份。在“VRChat 缓存位置”里填写要用的那个 `__data` 文件的完整路径。
-4. Live 地图更新了。需要支持新地图的版本，到 [GitHub Releases](https://github.com/Tsukuyomi-Giken/kanshasai-subtitles/releases) 查看。
+4. Live 地图更新了。需要支持新地图的版本，到 [GitHub Releases](https://github.com/Tsukuyomi-Giken/kanshasai-subtitle-renderer/releases) 查看。
 
 显示“未识别版本”时，在 VRChat 里清除这张地图的缓存，再重新进入地图下载。
 
@@ -47,10 +47,10 @@
 可以先用浏览器里的控制台。然后依次检查：
 
 1. SteamVR 正在运行，命令窗口也没有关闭。SteamVR 刚启动时等几秒。
-2. `kanshasai-subtitles.exe` 旁边的 `steamvr-overlay` 文件夹是完整的。不完整时重新解压发布包；从源码运行时需要[自己构建](../maintenance/steamvr-overlay.md#构建)。
+2. `kanshasai-subtitle-renderer.exe` 旁边的 `steamvr-overlay` 文件夹是完整的。不完整时重新解压发布包；从源码运行时需要[自己构建](../maintenance/steamvr-overlay.md#构建)。
 3. 电脑装有 [WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。没有时从微软网站下载，选择 Evergreen（常青）安装程序。
 4. 没有设置关闭组件的[环境变量](web-console.md#环境变量)。
-5. 没有以管理员身份运行控制台。关闭命令窗口，直接双击 `kanshasai-subtitles.exe` 重新运行。
+5. 没有以管理员身份运行控制台。关闭命令窗口，直接双击 `kanshasai-subtitle-renderer.exe` 重新运行。
 
 ### 需要以管理员身份运行吗
 
