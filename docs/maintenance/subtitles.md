@@ -173,7 +173,7 @@ VRChat 进入地图时才读缓存，所以进度按进入时的缓存计算。�
 | --- | --- |
 | `templates/subtitles.html`、`static/subtitles.css` | 页面和样式 |
 | `static/subtitles.js` | 计时、载入字幕和绘制 |
-| `static/subtitle-panel.js` | 控制台里的“字幕”一栏 |
+| `static/panel/` | “字幕”一栏，见[页面组件](plugin.md#页面组件) |
 
 ## 字幕渲染器
 

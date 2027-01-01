@@ -2,7 +2,6 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 
 const { createShowClock, createSubtitlePage, fontOptions, showIsNear, trackUrl, waitForRenderer } = require("../kanshasai_subtitle_renderer/static/subtitles.js");
-const { languageName } = require("../kanshasai_subtitle_renderer/static/subtitle-panel.js");
 
 test("the show clock runs between answers and ignores small differences", () => {
   const clock = createShowClock();
@@ -320,10 +319,4 @@ test("a missing pack or renderer is not an error", async () => {
       assert.deepEqual([state.opened.length, message.textContent], [0, transparent ? "" : text]);
     }
   }
-});
-
-test("languageName writes a code in the page language", () => {
-  assert.equal(languageName("zh-CN", "zh-CN"), "简体中文");
-  assert.equal(languageName("ja", "en"), "Japanese");
-  assert.equal(languageName("not a code", "en"), "not a code");
 });

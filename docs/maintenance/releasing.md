@@ -18,6 +18,8 @@
 | `steamvr-overlay/` | [SteamVR 组件](steamvr-overlay.md) |
 | `subtitle-renderer/` | [字幕渲染器](subtitles.md#字幕渲染器)和它的许可说明 |
 | `subtitles/` | 空文件夹，用户把自己的字幕放在这里 |
+| `plugin.json` | 给[加载本工具的其他程序](plugin.md)看的说明，打包时生成 |
+| `panel/` | “字幕”一栏的页面组件：`panel.js`、`panel.css` 和 `messages.js`，和内嵌在 exe 里的是同一份 |
 | `README.txt` | 使用说明，来自 `packaging/README.txt` |
 | `LICENSE.txt` | 许可全文，来自仓库根目录的 `LICENSE` |
 
@@ -70,6 +72,7 @@ uv run python packaging/package_release.py package --require-overlay
 - `kanshasai_subtitle_renderer/embedded_web.py` 与页面源文件一致；
 - 顶层没有[上表](#发布内容)以外的文件，`README.txt` 与源文件相同；
 - `steamvr-overlay/` 正好是规定的 5 个文件，`subtitle-renderer/` 正好是核对过的文件，`subtitles/` 是空的；
+- `plugin.json` 里的版本是程序的版本，`panel/` 正好是 `static/panel/` 里的文件；
 - `_internal/` 里没有单独存放的页面、静态资源或翻译；
 - `kanshasai-subtitle-renderer.exe --self-check` 通过；
 - exe 能启动控制台，`/api/status` 和 `/api/subtitles` 有正确的回答，并且能结束。
@@ -82,5 +85,6 @@ uv run python packaging/package_release.py package --require-overlay
 
 - [开发与测试](development.md)
 - [SteamVR 组件](steamvr-overlay.md)
+- [被其他程序加载](plugin.md)
 - [版本规范](versioning.md)
 - [发布片段](../../.changeset/README.md)

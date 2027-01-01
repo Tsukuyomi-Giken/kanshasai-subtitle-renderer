@@ -75,6 +75,7 @@ node --test tests/frontend.test.js tests/subtitles.test.js
 | `paths.py` | 运行目录里各个文件的位置 |
 | `specs.py` | 默认端口、署名、演出时长和字幕渲染器的文件清单 |
 | `templates/`、`static/`、`locale/` | 页面、样式、脚本、标题字体和翻译 |
+| `static/panel/` | “字幕”一栏的页面组件，控制台和[加载本工具的其他程序](plugin.md)共用 |
 | `embedded_web.py` | 由脚本生成，内容是上面三个文件夹 |
 
 `packaging/`：
@@ -86,6 +87,7 @@ node --test tests/frontend.test.js tests/subtitles.test.js
 | `build_renderer.py` | 生成字幕渲染器 |
 | `build_overlay.py` | 编译 SteamVR 组件 |
 | `entrypoint.py`、`kanshasai-subtitle-renderer.spec` | 发布包里 exe 的入口和自检、PyInstaller 配置 |
+| `plugin_files.py` | 生成发布包里的 `plugin.json`，并放入页面组件 |
 | `package_release.py` | 检查并压缩发布包 |
 | `README.txt` | 发布包附带的说明 |
 | `subtitle-renderer/` | 字幕渲染器附带的说明和许可 |
@@ -103,6 +105,7 @@ node --test tests/frontend.test.js tests/subtitles.test.js
 
 - `static/` 里的新文件会自动收录。新的模板要加进 `packaging/embed_web.py` 的 `TEMPLATE_NAMES`。
 - 页面有严格的内容安全策略（CSP），不能写内联脚本和 `style` 属性，也不能加载外部资源。
+- “字幕”一栏是自定义元素 `kanshasai-subtitle-renderer-panel`，源文件在 `static/panel/`。它也放在其他程序的页面里，修改前先看[页面组件](plugin.md#页面组件)。
 - 语言、外观和主题的按钮放在带 `data-preference` 的容器里，属性值是设置的字段名，按钮的 `value` 是保存的值。
 - 新增设置时，在 `settings.py` 的 `DEFAULT_CONFIG` 和 `sanitize_config()` 里加上字段；只能选固定几个值的，还要加进 `PREFERENCE_CHOICES`。然后更新[保存的设置](../reference/web-console.md#保存的设置)。
 
@@ -124,7 +127,9 @@ node --test tests/frontend.test.js tests/subtitles.test.js
 2. 在 `locale/zh_TW`、`ja`、`en`、`ko` 和 `vi` 的 `messages.po` 里填写译文，删除 `#, fuzzy` 标记。
 3. 再运行一次 `translations.py`，然后运行 `uv run python packaging/embed_web.py`。
 
-只手动修改 `messages.po`。`messages.pot`、`messages.mo` 和 `embedded_web.py` 由脚本生成。缺少译文时页面显示原文，测试会报错。
+只手动修改 `messages.po`。`messages.pot`、`messages.mo`、`static/panel/messages.js` 和 `embedded_web.py` 由脚本生成。缺少译文时页面显示原文，测试会报错。
+
+`static/panel/messages.js` 是“字幕”一栏自带的译文，只含 `static/panel/panel.js` 里写成 `t("原文")` 的文字。在 `panel.js` 里，`t("原文")` 不能写在模板字符串的 `${}` 里，否则这条文字不会进入 `messages.js`。
 
 ## 标题字体
 

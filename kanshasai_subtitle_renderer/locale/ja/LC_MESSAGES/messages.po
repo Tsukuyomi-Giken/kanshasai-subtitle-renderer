@@ -18,11 +18,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: kanshasai_subtitle_renderer/templates/index.html:40
+#: kanshasai_subtitle_renderer/static/panel/panel.js:120
 msgid ".ass、.ssa、.srt 或 .vtt，每个文件最大 64 MB。编码用 UTF-8，或带 BOM 的 UTF-16。"
 msgstr ".ass、.ssa、.srt、.vtt。1 ファイル 64 MB まで。文字コードは UTF-8 または BOM 付き UTF-16。"
 
-#: kanshasai_subtitle_renderer/templates/index.html:55
+#: kanshasai_subtitle_renderer/static/panel/panel.js:131
 msgid ".srt 和 .vtt 使用第一个字体文件，不能是 .woff2。没有带的字体，使用电脑的默认字体。"
 msgstr ""
 ".srt と .vtt は、最初のフォントファイルで表示します（.woff2 "
@@ -32,7 +32,7 @@ msgstr ""
 msgid "Host 不在允许列表内。"
 msgstr "このホストは許可リストにありません。"
 
-#: kanshasai_subtitle_renderer/static/app.js:296
+#: kanshasai_subtitle_renderer/static/app.js:267
 msgid "Live 缓存"
 msgstr "ライブキャッシュ"
 
@@ -52,7 +52,7 @@ msgstr ""
 msgid "SteamVR 面板里不能选择文件夹，请直接填写缓存位置。"
 msgstr "SteamVR のパネルではフォルダーを選択できません。キャッシュの場所を直接入力してください。"
 
-#: kanshasai_subtitle_renderer/templates/index.html:73
+#: kanshasai_subtitle_renderer/templates/index.html:34
 msgid "VRChat 缓存位置"
 msgstr "VRChat キャッシュの場所"
 
@@ -65,32 +65,37 @@ msgstr ""
 "config.json でキャッシュのフォルダーが指定されていません。\n"
 "Cache-WindowsPlayer フォルダーを選んでください。"
 
+#: kanshasai_subtitle_renderer/static/panel/panel.js:41
 #: kanshasai_subtitle_renderer/static/ui-helpers.js:31
 #, python-brace-format
 msgid "{0} 分 {1} 秒"
 msgstr "{0} 分 {1} 秒"
 
+#: kanshasai_subtitle_renderer/static/panel/panel.js:37
 #: kanshasai_subtitle_renderer/static/ui-helpers.js:27
 #, python-brace-format
 msgid "{0} 天 {1} 小时"
 msgstr "{0} 日 {1} 時間"
 
+#: kanshasai_subtitle_renderer/static/panel/panel.js:40
 #: kanshasai_subtitle_renderer/static/ui-helpers.js:30
 #, python-brace-format
 msgid "{0} 小时 {1} 分"
 msgstr "{0} 時間 {1} 分"
 
+#: kanshasai_subtitle_renderer/static/panel/panel.js:42
 #: kanshasai_subtitle_renderer/static/ui-helpers.js:32
 #, python-brace-format
 msgid "{0} 秒"
 msgstr "{0} 秒"
 
-#: kanshasai_subtitle_renderer/static/app.js:58
+#: kanshasai_subtitle_renderer/static/app.js:55
+#: kanshasai_subtitle_renderer/static/panel/panel.js:190
 #, python-brace-format
 msgid "{0}{1}"
 msgstr "{0}{1}"
 
-#: kanshasai_subtitle_renderer/templates/base.html:21
+#: kanshasai_subtitle_renderer/templates/base.html:22
 #, python-brace-format
 msgid "{0}：{1}"
 msgstr "{0}：{1}"
@@ -107,12 +112,12 @@ msgstr ""
 "保存したキャッシュの場所が使えないため、自動検出に切り替えました。\n"
 "「VRChat キャッシュの場所」を空にするか、有効なパスを入力してください。"
 
-#: kanshasai_subtitle_renderer/static/app.js:204
+#: kanshasai_subtitle_renderer/static/app.js:176
 msgid "下次启动不会使用这个位置。"
 msgstr "次回の起動時には、この場所は使われません。"
 
-#: kanshasai_subtitle_renderer/static/app.js:109
-#: kanshasai_subtitle_renderer/static/subtitle-panel.js:140
+#: kanshasai_subtitle_renderer/static/panel/panel.js:201
+#: kanshasai_subtitle_renderer/static/panel/panel.js:333
 msgid "不显示字幕"
 msgstr "字幕を表示しない"
 
@@ -120,12 +125,13 @@ msgstr "字幕を表示しない"
 msgid "主题设计"
 msgstr "テーマデザイン"
 
-#: kanshasai_subtitle_renderer/static/subtitle-panel.js:81
+#: kanshasai_subtitle_renderer/static/panel/panel.js:281
 #, python-brace-format
 msgid "作者：{0}"
 msgstr "作者：{0}"
 
-#: kanshasai_subtitle_renderer/static/app.js:269
+#: kanshasai_subtitle_renderer/static/app.js:241
+#: kanshasai_subtitle_renderer/static/panel/panel.js:188
 msgid "修改不会保存。"
 msgstr "変更は保存されません。"
 
@@ -133,17 +139,17 @@ msgstr "変更は保存されません。"
 msgid "借用讨论组"
 msgstr "間借り中のグループ"
 
-#: kanshasai_subtitle_renderer/static/subtitle-panel.js:91
+#: kanshasai_subtitle_renderer/static/panel/panel.js:291
 msgid "全部语言"
 msgstr "すべての言語"
 
 #: kanshasai_subtitle_renderer/templates/about.html:2
 #: kanshasai_subtitle_renderer/templates/about.html:7
-#: kanshasai_subtitle_renderer/templates/index.html:93
+#: kanshasai_subtitle_renderer/templates/index.html:54
 msgid "关于此软件"
 msgstr "このソフトについて"
 
-#: kanshasai_subtitle_renderer/subtitles/routes.py:113
+#: kanshasai_subtitle_renderer/subtitles/routes.py:37
 msgid ""
 "具体原因写在控制台命令行窗口里。\n"
 "请检查路径和“字幕文件要求”，然后重试。"
@@ -151,7 +157,7 @@ msgstr ""
 "詳しい理由は、コンソールのコマンドウィンドウに表示されています。\n"
 "場所と「字幕ファイルの条件」を確認してから、もう一度お試しください。"
 
-#: kanshasai_subtitle_renderer/static/app.js:146
+#: kanshasai_subtitle_renderer/static/app.js:118
 #: kanshasai_subtitle_renderer/templates/index.html:12
 msgid "刷新状态"
 msgstr "状態を更新"
@@ -164,15 +170,15 @@ msgstr "コンソールに戻る"
 msgid "图标绘制"
 msgstr "アイコン制作"
 
-#: kanshasai_subtitle_renderer/templates/base.html:34
+#: kanshasai_subtitle_renderer/templates/base.html:35
 msgid "外观"
 msgstr "外観"
 
-#: kanshasai_subtitle_renderer/templates/index.html:51
+#: kanshasai_subtitle_renderer/static/panel/panel.js:128
 msgid "字体"
 msgstr "フォント"
 
-#: kanshasai_subtitle_renderer/templates/index.html:53
+#: kanshasai_subtitle_renderer/static/panel/panel.js:129
 msgid ""
 "字体文件要和字幕放进同一个文件夹，再导入这个文件夹。.ass 和 .ssa 也可以嵌入字体。有 subtitles.json "
 "时，还要在里面列出字体文件："
@@ -180,7 +186,8 @@ msgstr ""
 "フォントファイルは字幕と同じフォルダーに入れて、そのフォルダーを取り込んでください。.ass と .ssa "
 "には、フォントを埋め込むこともできます。subtitles.json があるときは、フォントファイル名も書いてください："
 
-#: kanshasai_subtitle_renderer/templates/index.html:19
+#: kanshasai_subtitle_renderer/static/panel/panel.js:99
+#: kanshasai_subtitle_renderer/templates/index.html:20
 #: kanshasai_subtitle_renderer/templates/subtitles.html:7
 msgid "字幕"
 msgstr "字幕"
@@ -189,20 +196,20 @@ msgstr "字幕"
 msgid "字幕加载失败"
 msgstr "字幕を読み込めませんでした"
 
-#: kanshasai_subtitle_renderer/static/subtitle-panel.js:157
+#: kanshasai_subtitle_renderer/static/panel/panel.js:350
 #, python-brace-format
 msgid "字幕太多，有 {0} 份没有列出"
 msgstr "字幕が多すぎるため、{0} 件が表示されていません"
 
-#: kanshasai_subtitle_renderer/static/subtitle-panel.js:211
+#: kanshasai_subtitle_renderer/static/panel/panel.js:404
 msgid "字幕导入失败"
 msgstr "字幕を取り込めませんでした"
 
-#: kanshasai_subtitle_renderer/templates/index.html:35
+#: kanshasai_subtitle_renderer/static/panel/panel.js:116
 msgid "字幕文件要求"
 msgstr "字幕ファイルの条件"
 
-#: kanshasai_subtitle_renderer/static/subtitle-panel.js:64
+#: kanshasai_subtitle_renderer/static/panel/panel.js:264
 msgid "字幕设置没有更改"
 msgstr "字幕の設定は変更されていません"
 
@@ -214,11 +221,11 @@ msgstr "公式オリジナル"
 msgid "官方场次"
 msgstr "公式の公演"
 
-#: kanshasai_subtitle_renderer/templates/index.html:24
+#: kanshasai_subtitle_renderer/static/panel/panel.js:101
 msgid "导入字幕"
 msgstr "字幕を取り込む"
 
-#: kanshasai_subtitle_renderer/static/app.js:208
+#: kanshasai_subtitle_renderer/static/app.js:180
 msgid "已使用这个缓存位置"
 msgstr "このキャッシュの場所を使用します"
 
@@ -226,12 +233,12 @@ msgstr "このキャッシュの場所を使用します"
 msgid "已修补"
 msgstr "パッチ適用済み"
 
-#: kanshasai_subtitle_renderer/static/subtitle-panel.js:206
+#: kanshasai_subtitle_renderer/static/panel/panel.js:399
 #, python-brace-format
 msgid "已导入 {0} 份字幕"
 msgstr "字幕を {0} 件取り込みました"
 
-#: kanshasai_subtitle_renderer/static/app.js:208
+#: kanshasai_subtitle_renderer/static/app.js:180
 msgid "已恢复自动检测"
 msgstr "自動検出に戻しました"
 
@@ -304,7 +311,7 @@ msgstr ""
 "指定したキャッシュファイルは感謝祭ライブワールドのものではありません。\n"
 "VRChat キャッシュの場所を確認してから、もう一度お試しください。"
 
-#: kanshasai_subtitle_renderer/templates/index.html:46
+#: kanshasai_subtitle_renderer/static/panel/panel.js:124
 msgid ""
 "按其他方式计时，或只有一部分演出的字幕，要和 subtitles.json 放进同一个文件夹，再导入这个文件夹。time_base "
 "写演出开始时字幕文件里是第几秒，例如 10:00:00 写成 36000："
@@ -313,7 +320,7 @@ msgstr ""
 "と同じフォルダーに入れて、そのフォルダーを取り込んでください。time_base には、公演開始時の字幕ファイル内の時間を秒で書きます。例えば "
 "10:00:00 なら 36000 です："
 
-#: kanshasai_subtitle_renderer/static/app.js:297
+#: kanshasai_subtitle_renderer/static/app.js:268
 msgid "控制台地址"
 msgstr "コンソール URL"
 
@@ -333,11 +340,11 @@ msgstr ""
 "フォルダーが読み取り専用のため、書き込めません。\n"
 "書き込みできるフォルダーにツールを移動してから、もう一度お試しください。"
 
-#: kanshasai_subtitle_renderer/templates/index.html:25
+#: kanshasai_subtitle_renderer/static/panel/panel.js:104
 msgid "文件或文件夹的位置"
 msgstr "ファイルまたはフォルダーの場所"
 
-#: kanshasai_subtitle_renderer/static/subtitle-panel.js:82
+#: kanshasai_subtitle_renderer/static/panel/panel.js:282
 #: kanshasai_subtitle_renderer/subtitles/state.py:99
 msgid "文件无法使用"
 msgstr "このファイルは使用できません。"
@@ -366,37 +373,38 @@ msgstr ""
 "このキャッシュのパスは使えません。\n"
 "パスが正しいか確認してください。"
 
-#: kanshasai_subtitle_renderer/folder_picker.py:145
-#: kanshasai_subtitle_renderer/folder_picker.py:149
+#: kanshasai_subtitle_renderer/folder_picker.py:158
+#: kanshasai_subtitle_renderer/folder_picker.py:162
 #, python-brace-format
 msgid "无法打开选择窗口：{0}"
 msgstr "選択画面を開けません：{0}"
 
-#: kanshasai_subtitle_renderer/static/app.js:104
+#: kanshasai_subtitle_renderer/static/app.js:100
+#: kanshasai_subtitle_renderer/static/panel/panel.js:196
 msgid "无法检查服务状态"
 msgstr "状態を確認できません"
 
-#: kanshasai_subtitle_renderer/static/app.js:113
+#: kanshasai_subtitle_renderer/static/panel/panel.js:205
 msgid "无法读取 Live 缓存"
 msgstr "ライブキャッシュを読み取れません"
 
-#: kanshasai_subtitle_renderer/folder_picker.py:156
+#: kanshasai_subtitle_renderer/folder_picker.py:169
 #, python-brace-format
 msgid "无法读取选择结果：{0}"
 msgstr "選択した場所を読み取れません：{0}"
 
-#: kanshasai_subtitle_renderer/static/app.js:78
+#: kanshasai_subtitle_renderer/static/app.js:75
+#: kanshasai_subtitle_renderer/static/panel/panel.js:158
 #: kanshasai_subtitle_renderer/static/preferences.js:19
-#: kanshasai_subtitle_renderer/static/subtitle-panel.js:56
 msgid "无法连接控制台。"
 msgstr "コンソールに接続できません。"
 
-#: kanshasai_subtitle_renderer/templates/index.html:43
+#: kanshasai_subtitle_renderer/static/panel/panel.js:122
 msgid "时间"
 msgstr "時間"
 
-#: kanshasai_subtitle_renderer/templates/base.html:47
-#: kanshasai_subtitle_renderer/templates/base.html:49
+#: kanshasai_subtitle_renderer/templates/base.html:48
+#: kanshasai_subtitle_renderer/templates/base.html:50
 msgid "月读技研"
 msgstr "月読技研"
 
@@ -408,12 +416,12 @@ msgstr "開演前"
 msgid "未找到"
 msgstr "見つかりません"
 
-#: kanshasai_subtitle_renderer/static/app.js:167
+#: kanshasai_subtitle_renderer/static/app.js:139
 msgid "未检测到 VRChat 缓存"
 msgstr "VRChat キャッシュが見つかりません"
 
 #: kanshasai_subtitle_renderer/errors.py:44
-#: kanshasai_subtitle_renderer/folder_picker.py:148
+#: kanshasai_subtitle_renderer/folder_picker.py:161
 msgid "未知错误"
 msgstr "不明なエラー"
 
@@ -421,7 +429,7 @@ msgstr "不明なエラー"
 msgid "未识别版本"
 msgstr "認識できないバージョン"
 
-#: kanshasai_subtitle_renderer/static/app.js:295
+#: kanshasai_subtitle_renderer/static/app.js:266
 msgid "未运行"
 msgstr "起動していません"
 
@@ -441,7 +449,7 @@ msgstr ""
 msgid "标题字体"
 msgstr "タイトルのフォント"
 
-#: kanshasai_subtitle_renderer/templates/index.html:39
+#: kanshasai_subtitle_renderer/static/panel/panel.js:120
 msgid "格式"
 msgstr "形式"
 
@@ -449,23 +457,25 @@ msgstr "形式"
 msgid "正在加载字幕…"
 msgstr "字幕を読み込んでいます…"
 
-#: kanshasai_subtitle_renderer/static/app.js:105
-#: kanshasai_subtitle_renderer/static/app.js:146
+#: kanshasai_subtitle_renderer/static/app.js:101
+#: kanshasai_subtitle_renderer/static/app.js:118
+#: kanshasai_subtitle_renderer/static/panel/panel.js:88
+#: kanshasai_subtitle_renderer/static/panel/panel.js:197
 #: kanshasai_subtitle_renderer/templates/index.html:11
 msgid "正在检查…"
 msgstr "確認中…"
 
-#: kanshasai_subtitle_renderer/static/app.js:166
-#: kanshasai_subtitle_renderer/templates/index.html:75
+#: kanshasai_subtitle_renderer/static/app.js:138
+#: kanshasai_subtitle_renderer/templates/index.html:36
 msgid "正在检测…"
 msgstr "検出しています…"
 
-#: kanshasai_subtitle_renderer/static/app.js:108
+#: kanshasai_subtitle_renderer/static/panel/panel.js:200
 #: kanshasai_subtitle_renderer/templates/subtitles.html:15
 msgid "没有可显示的字幕"
 msgstr "表示できる字幕がありません"
 
-#: kanshasai_subtitle_renderer/static/app.js:107
+#: kanshasai_subtitle_renderer/static/panel/panel.js:199
 msgid "没有字幕文件"
 msgstr "字幕ファイルがありません"
 
@@ -477,15 +487,15 @@ msgstr "ライト"
 msgid "深色"
 msgstr "ダーク"
 
-#: kanshasai_subtitle_renderer/templates/index.html:45
+#: kanshasai_subtitle_renderer/static/panel/panel.js:123
 msgid "演出从 0:00:00 开始，或与官方直播录像一致（演出从 0:29:52 开始）。两种都会自动对准。"
 msgstr "公演の開始が 0:00:00、または公式配信の録画と同じ 0:29:52 のもの。どちらも自動で合わせます。"
 
-#: kanshasai_subtitle_renderer/static/app.js:111
+#: kanshasai_subtitle_renderer/static/panel/panel.js:203
 msgid "演出已结束"
 msgstr "公演は終了しました"
 
-#: kanshasai_subtitle_renderer/static/app.js:110
+#: kanshasai_subtitle_renderer/static/panel/panel.js:202
 msgid "演出进行中"
 msgstr "公演中"
 
@@ -493,7 +503,7 @@ msgstr "公演中"
 msgid "版本"
 msgstr "バージョン"
 
-#: kanshasai_subtitle_renderer/templates/index.html:86
+#: kanshasai_subtitle_renderer/templates/index.html:47
 msgid "状态详情"
 msgstr "状態の詳細"
 
@@ -501,7 +511,7 @@ msgstr "状態の詳細"
 msgid "用于在观看官方感谢祭 Live 时显示你自己的字幕，并自动对准演出进度。"
 msgstr "は、公式の感謝祭ライブを見るときに自分の字幕を表示し、公演の進行に自動で合わせるソフトです。"
 
-#: kanshasai_subtitle_renderer/static/app.js:165
+#: kanshasai_subtitle_renderer/static/app.js:137
 msgid "留空后自动检测"
 msgstr "空欄にすると自動検出します"
 
@@ -521,7 +531,7 @@ msgstr ""
 "ディスクの空き容量が不足しています。\n"
 "空き容量を増やしてから、もう一度お試しください。"
 
-#: kanshasai_subtitle_renderer/templates/index.html:69
+#: kanshasai_subtitle_renderer/templates/index.html:30
 msgid "移动或删除工具的文件夹前，请先取消勾选。"
 msgstr "ツールのフォルダーを移動または削除する前に、チェックを外してください。"
 
@@ -537,34 +547,34 @@ msgstr ""
 msgid "端口被占用"
 msgstr "ポートが使用中です"
 
-#: kanshasai_subtitle_renderer/static/app.js:114
+#: kanshasai_subtitle_renderer/static/panel/panel.js:206
 #: kanshasai_subtitle_renderer/templates/subtitles.html:15
 msgid "等待开演"
 msgstr "開演待ち"
 
-#: kanshasai_subtitle_renderer/static/app.js:112
+#: kanshasai_subtitle_renderer/static/panel/panel.js:204
 #, python-brace-format
 msgid "等待开演，还有 {0}"
 msgstr "開演まであと {0}"
 
-#: kanshasai_subtitle_renderer/static/app.js:114
+#: kanshasai_subtitle_renderer/static/panel/panel.js:206
 msgid "等待进入 Live 地图"
 msgstr "ライブワールドへの入場待ち"
 
-#: kanshasai_subtitle_renderer/static/app.js:203
+#: kanshasai_subtitle_renderer/static/app.js:175
 msgid "缓存位置已切换"
 msgstr "キャッシュの場所を変更しました"
 
-#: kanshasai_subtitle_renderer/static/app.js:212
+#: kanshasai_subtitle_renderer/static/app.js:184
 msgid "缓存位置设置失败"
 msgstr "キャッシュの場所を設定できませんでした"
 
-#: kanshasai_subtitle_renderer/static/app.js:106
+#: kanshasai_subtitle_renderer/static/panel/panel.js:198
 #: kanshasai_subtitle_renderer/templates/subtitles.html:15
 msgid "缺少字幕组件"
 msgstr "字幕表示用のコンポーネントがありません"
 
-#: kanshasai_subtitle_renderer/static/app.js:259
+#: kanshasai_subtitle_renderer/static/app.js:231
 msgid "自动启动设置失败"
 msgstr "自動起動を設定できませんでした"
 
@@ -581,15 +591,15 @@ msgstr ""
 "設定 {0} の値が正しくないため、この変更は保存されませんでした。\n"
 "ページを再読み込みしてから、選び直してください。"
 
-#: kanshasai_subtitle_renderer/templates/base.html:26
+#: kanshasai_subtitle_renderer/templates/base.html:27
 msgid "语言"
 msgstr "言語"
 
-#: kanshasai_subtitle_renderer/templates/base.html:21
+#: kanshasai_subtitle_renderer/templates/base.html:22
 msgid "语言与外观"
 msgstr "言語と外観"
 
-#: kanshasai_subtitle_renderer/static/subtitle-panel.js:149
+#: kanshasai_subtitle_renderer/static/panel/panel.js:342
 msgid ""
 "请从发布包重新解压 subtitle-renderer 文件夹到 kanshasai-subtitle-renderer.exe "
 "所在的文件夹，然后重新打开控制台。"
@@ -597,11 +607,11 @@ msgstr ""
 "配布パッケージから subtitle-renderer フォルダーを kanshasai-subtitle-renderer.exe "
 "のあるフォルダーにもう一度展開してから、コンソールを開き直してください。"
 
-#: kanshasai_subtitle_renderer/templates/index.html:68
+#: kanshasai_subtitle_renderer/templates/index.html:29
 msgid "请先启动 SteamVR，再重新打开“高级设置”。"
 msgstr "先に SteamVR を起動してから、「詳細設定」を開き直してください。"
 
-#: kanshasai_subtitle_renderer/static/subtitle-panel.js:151
+#: kanshasai_subtitle_renderer/static/panel/panel.js:344
 msgid "请在下面导入字幕。"
 msgstr "下の欄から字幕を取り込んでください。"
 
@@ -609,31 +619,32 @@ msgstr "下の欄から字幕を取り込んでください。"
 msgid "请填写完整的缓存路径。"
 msgstr "キャッシュのパスを省略せずに入力してください。"
 
-#: kanshasai_subtitle_renderer/static/subtitle-panel.js:158
+#: kanshasai_subtitle_renderer/static/panel/panel.js:351
 #, python-brace-format
 msgid "请把不需要的字幕移出 subtitles 文件夹，最多留 {0} 份。"
 msgstr "不要な字幕を subtitles フォルダーの外に移動し、{0} 件以下にしてください。"
 
-#: kanshasai_subtitle_renderer/static/app.js:270
+#: kanshasai_subtitle_renderer/static/app.js:242
+#: kanshasai_subtitle_renderer/static/panel/panel.js:189
 msgid "请检查或删除运行目录下的 kanshasai-subtitle-renderer.config.json，然后刷新页面。"
 msgstr ""
 "ツールのフォルダーにある kanshasai-subtitle-renderer.config.json "
 "を確認または削除してから、ページを再読み込みしてください。"
 
-#: kanshasai_subtitle_renderer/static/subtitle-panel.js:264
+#: kanshasai_subtitle_renderer/static/panel/panel.js:152
 #, python-brace-format
 msgid "请求失败（{0}）。"
 msgstr "リクエストに失敗しました（{0}）。"
 
-#: kanshasai_subtitle_renderer/static/app.js:79
+#: kanshasai_subtitle_renderer/static/app.js:76
+#: kanshasai_subtitle_renderer/static/panel/panel.js:158
+#: kanshasai_subtitle_renderer/static/panel/panel.js:404
 #: kanshasai_subtitle_renderer/static/preferences.js:20
-#: kanshasai_subtitle_renderer/static/subtitle-panel.js:56
-#: kanshasai_subtitle_renderer/static/subtitle-panel.js:211
 msgid "请确认控制台命令行窗口仍在运行，然后重试。"
 msgstr "コンソールのコマンドウィンドウが動作していることを確認してから、もう一度お試しください。"
 
-#: kanshasai_subtitle_renderer/static/app.js:204
-#: kanshasai_subtitle_renderer/static/subtitle-panel.js:62
+#: kanshasai_subtitle_renderer/static/app.js:176
+#: kanshasai_subtitle_renderer/static/panel/panel.js:262
 msgid "请确认运行目录可写且配置文件未被占用，然后重试。"
 msgstr "実行フォルダーに書き込めること、設定ファイルが使用中でないことを確認してから、もう一度お試しください。"
 
@@ -641,7 +652,7 @@ msgstr "実行フォルダーに書き込めること、設定ファイルが使
 msgid "请选择 Cache-WindowsPlayer 目录或其中的 __data 文件。"
 msgstr "Cache-WindowsPlayer フォルダーか、その中の __data ファイルを選んでください。"
 
-#: kanshasai_subtitle_renderer/static/subtitle-panel.js:63
+#: kanshasai_subtitle_renderer/static/panel/panel.js:263
 msgid "请重新选择字幕或语言。"
 msgstr "字幕または言語を選び直してください。"
 
@@ -649,7 +660,7 @@ msgstr "字幕または言語を選び直してください。"
 msgid "跟随系统"
 msgstr "システム"
 
-#: kanshasai_subtitle_renderer/static/app.js:295
+#: kanshasai_subtitle_renderer/static/app.js:266
 msgid "运行中"
 msgstr "起動中"
 
@@ -683,16 +694,16 @@ msgstr ""
 msgid "进行中"
 msgstr "公演中"
 
-#: kanshasai_subtitle_renderer/templates/index.html:28
+#: kanshasai_subtitle_renderer/static/panel/panel.js:105
 msgid "选择文件…"
 msgstr "ファイルを選択…"
 
-#: kanshasai_subtitle_renderer/templates/index.html:29
-#: kanshasai_subtitle_renderer/templates/index.html:77
+#: kanshasai_subtitle_renderer/static/panel/panel.js:105
+#: kanshasai_subtitle_renderer/templates/index.html:38
 msgid "选择文件夹…"
 msgstr "フォルダーを選択…"
 
-#: kanshasai_subtitle_renderer/folder_picker.py:126
+#: kanshasai_subtitle_renderer/folder_picker.py:139
 msgid "选择窗口只支持 Windows。"
 msgstr "選択画面は Windows でのみ使えます。"
 
@@ -739,7 +750,7 @@ msgstr ""
 msgid "配置读取失败：{0}。"
 msgstr "設定を読み込めません：{0}。"
 
-#: kanshasai_subtitle_renderer/templates/index.html:67
+#: kanshasai_subtitle_renderer/templates/index.html:28
 msgid "随 SteamVR 自动启动“感谢祭字幕渲染器！”"
 msgstr "SteamVR と同時に Kanshasai Subtitle Renderer を起動する"
 
@@ -747,7 +758,7 @@ msgstr "SteamVR と同時に Kanshasai Subtitle Renderer を起動する"
 msgid "页面主题"
 msgstr "ページのテーマ"
 
-#: kanshasai_subtitle_renderer/templates/index.html:64
+#: kanshasai_subtitle_renderer/templates/index.html:25
 msgid "高级设置"
 msgstr "詳細設定"
 

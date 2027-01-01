@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import json
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -23,6 +24,8 @@ LOCALE_ROOT = SOURCE_ROOT / "locale"
 POT_PATH = LOCALE_ROOT / "messages.pot"
 CONFIG_PATH = PACKAGE_ROOT / "babel.cfg"
 CATALOG_LOCALES = ("zh_TW", "ja", "en", "ko", "vi")
+PANEL_SCRIPT = "kanshasai_subtitle_renderer/static/panel/panel.js"
+PANEL_MESSAGES_PATH = SOURCE_ROOT / "static" / "panel" / "messages.js"
 # 固定输出时间，保证 CI 可以逐字节检查生成结果。
 FIXED_DATE = datetime(1970, 1, 1, tzinfo=timezone.utc)
 HEADER_COMMENT = (
@@ -100,11 +103,30 @@ def _compile(catalog: Catalog) -> bytes:
     return buffer.getvalue()
 
 
+def _panel_messages(catalogs: dict[str, Catalog]) -> bytes:
+    """“字幕”一栏的元素自带的译文。
+
+    元素也放在其他程序的页面里，那里没有本工具的翻译，所以把 panel.js 用到的文字单独写成一个模块。
+    """
+    messages = {
+        locale.replace("_", "-"): {
+            message.id: message.string
+            for message in catalog
+            if message.id and message.string and not message.fuzzy
+            if any(path == PANEL_SCRIPT for path, _line in message.locations)
+        }
+        for locale, catalog in catalogs.items()
+    }
+    content = json.dumps(messages, ensure_ascii=False, indent=2, sort_keys=True)
+    return f"// 由 packaging/translations.py 生成，不要手动修改。\nexport default {content};\n".encode()
+
+
 def _build_outputs() -> dict[Path, bytes]:
     template = _build_template()
     pot_bytes = _serialize(template)
     outputs = {POT_PATH: pot_bytes}
     update_template = _read_catalog(pot_bytes)
+    catalogs = {}
     for locale in CATALOG_LOCALES:
         po_path = LOCALE_ROOT / locale / "LC_MESSAGES" / "messages.po"
         mo_path = po_path.with_suffix(".mo")
@@ -112,7 +134,9 @@ def _build_outputs() -> dict[Path, bytes]:
         catalog = _target_catalog(update_template, locale, existing)
         po_bytes = _serialize(catalog, ignore_obsolete=True)
         outputs[po_path] = po_bytes
-        outputs[mo_path] = _compile(_read_catalog(po_bytes, locale))
+        catalogs[locale] = _read_catalog(po_bytes, locale)
+        outputs[mo_path] = _compile(catalogs[locale])
+    outputs[PANEL_MESSAGES_PATH] = _panel_messages(catalogs)
     return outputs
 
 
