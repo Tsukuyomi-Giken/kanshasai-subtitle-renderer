@@ -69,7 +69,7 @@ node --test tests/frontend.test.js tests/subtitles.test.js
 | `settings.py` | 读写设置 |
 | `errors.py` | 把系统错误换成用户能看懂的短句 |
 | `i18n.py` | 选择页面语言，翻译文字、错误和警告 |
-| `folder_picker.py` | Windows 的文件和文件夹选择窗口 |
+| `folder_picker.py` | Windows 的文件和文件夹选择窗口，以及在资源管理器里打开文件夹 |
 | `command_window.py`、`request_log.py` | 随 SteamVR 启动时最小化命令窗口；命令窗口只显示出错的请求 |
 | `elevation.py` | 检查是否以管理员身份运行 |
 | `paths.py` | 运行目录里各个文件的位置 |
