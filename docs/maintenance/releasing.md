@@ -30,6 +30,7 @@
 1. 确认 `main` 的检查全部通过，要发布的改动都有[发布片段](../../.changeset/README.md)。
 2. 在 Actions 里运行 **Release Kanshasai Subtitles**，分支选择 `main`，填写 `version`：
    - 填 `alpha` 生成[快照版](versioning.md#快照版)；
+   - 填稳定候选版的版本号，例如 `1.0.0-RC1`；
    - 填版本号（例如 `1.0.0`）就发布这个版本。它必须高于当前版本。工作流不看片段的升位，所以填写前先按片段的最高升位算出版本号。
 3. 工作流更新三处版本号和 `CHANGELOG.md`，删除用过的片段，提交 `chore(release): kanshasai-subtitles@<版本>`，打上标签，把提交和标签一起推送到 `main`。标签已经存在时停止，不会覆盖。
 4. 工作流检出这个标签，在 `windows-latest` 上构建、检查并打包，然后创建 GitHub Release。说明取自 `CHANGELOG.md` 里这个版本的段落。

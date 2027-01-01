@@ -1,12 +1,12 @@
 name: Release Kanshasai Subtitles
 
-# 发布只能由维护者手动触发：填写语义化版本或 alpha（按当前版本生成 alpha 快照）后自动更新版本号、提交、打 tag 并发布。
+# 发布只能由维护者手动触发：填写版本号（稳定版 1.0.0、稳定候选版 1.0.0-RC1）或 alpha（按当前版本生成 alpha 快照）后自动更新版本号、提交、打 tag 并发布。
 # 不监听 push/tag 事件；普通合并、提交和 tag 推送都不会发布。
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: '要发布的版本：alpha（按当前版本自动生成 alpha 快照）或语义化版本，例如 1.0.0 或 1.0.0-alpha.20261230014012345'
+        description: '要发布的版本：稳定候选版如 1.0.0-RC1，稳定版如 1.0.0，或 alpha（按当前版本自动生成 alpha 快照）'
         required: true
         type: string
 

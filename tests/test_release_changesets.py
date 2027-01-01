@@ -506,6 +506,13 @@ class ExplicitVersionTests(unittest.TestCase):
         self.assertEqual(promoted["prerelease"], "false")
         self.assertEqual(rc.read_current_version(self.repo.root), "1.1.0")
 
+    def test_release_candidates_lead_to_the_stable_version(self) -> None:
+        for version in ("1.1.0-RC1", "1.1.0-RC2", "1.1.0"):
+            result = rc.release_version(self.repo.root, version, now=NOW)
+            self.assertEqual(result["tag"], f"kanshasai-subtitles@{version}")
+            self.assertEqual(result["prerelease"], "true" if "-" in version else "false")
+        self.assertEqual(rc.read_current_version(self.repo.root), "1.1.0")
+
     def test_release_version_must_be_higher_than_current(self) -> None:
         self.repo.add_fragment("add-feature.md", "minor", "新增功能。")
         before = tree(self.repo.root)
