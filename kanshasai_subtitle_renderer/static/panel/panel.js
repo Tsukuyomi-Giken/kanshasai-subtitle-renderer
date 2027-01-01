@@ -123,8 +123,9 @@ const createPanel = (host) => {
   status.hidden = !showsStatus;
   // 列表的提示随列表更新，选择失败的消息要留到下次选择成功，所以分开显示。
   const hint = notice("status");
-  const listTitle = el("p", "label", t("检测到这些字幕文件"));
-  listTitle.id = LIST_TITLE_ID;
+  const listHeading = el("h2", "", t("检测到以下字幕"));
+  listHeading.id = LIST_TITLE_ID;
+  const listTitle = el("div", "list-title", listHeading);
   listTitle.hidden = true;
   const list = el("div", "packs");
   list.setAttribute("role", "radiogroup");

@@ -9,6 +9,7 @@ kanshasai-subtitle-renderer-panel .status-summary[data-state="idle"] { color: va
 kanshasai-subtitle-renderer-panel .status-summary[data-state="error"] { color: var(--error); }
 kanshasai-subtitle-renderer-panel .status-summary[data-state="warning"] { color: var(--warn); }
 
+kanshasai-subtitle-renderer-panel .list-title { margin-bottom: .5rem; }
 kanshasai-subtitle-renderer-panel .packs:empty { display: none; }
 kanshasai-subtitle-renderer-panel .packs .steps { margin-block: .5rem; }
 kanshasai-subtitle-renderer-panel .packs .check-row { padding-block: .25rem; }

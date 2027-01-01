@@ -78,7 +78,7 @@
 元素从上到下显示：
 
 1. 一行状态，以及错误和警告，内容和控制台顶部的[运行状态](../reference/web-console.md#运行状态)相同；
-2. [字幕](../reference/web-console.md#字幕)列表：选择哪一份、哪种语言，或不显示字幕；
+2. 标题“检测到以下字幕”和[字幕](../reference/web-console.md#字幕)列表：选择哪一份、哪种语言，或不显示字幕。没有字幕时标题不出现；
 3. 折叠的“字幕文件要求”；
 4. [导入字幕](../reference/web-console.md#导入字幕)：填写位置、选择文件或文件夹、拖入文件，以及“打开字幕文件夹”。
 
@@ -117,7 +117,7 @@
 
 - 样式类：`status`、`status-summary`、`num`、`notice`（配合 `is-error`、`is-warning`、`is-success`）、`next`、`check-row`、`names`、`small`、`bad`、`steps`、`step`、`field`、`label`、`button`、`quiet`、`more`、`more-body`、`rows`；
 - 变量：`--muted`、`--error`、`--warn`、`--off`、`--off-text`；
-- 输入框、按钮、`<details>`、`<code>` 和列表的基本样式，以及选中的按钮（`aria-pressed="true"`）的样式。
+- `<h2>`、输入框、按钮、`<details>`、`<code>` 和列表的基本样式，以及选中的按钮（`aria-pressed="true"`）的样式。
 
 其余的样式在 `panel/panel.css` 里，每条规则都以元素的标签名开头，不影响页面的其他部分。
 

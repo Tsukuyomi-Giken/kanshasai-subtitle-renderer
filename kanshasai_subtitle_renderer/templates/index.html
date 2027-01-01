@@ -16,8 +16,8 @@
     </section>
 
     {# 状态已经在上面，字幕一栏的元素带 no-status，不再显示一次。 #}
-    <section class="show" aria-labelledby="subtitle-heading">
-      <div class="show-title"><h2 id="subtitle-heading">{{ t("字幕") }}</h2></div>
+    {# 这一栏的标题由元素显示，没有字幕时不出现。 #}
+    <section class="show" aria-label="{{ t("字幕") }}">
       <kanshasai-subtitle-renderer-panel lang="{{ language }}" api-base="/api/" no-status{% if in_overlay %} overlay{% endif %}></kanshasai-subtitle-renderer-panel>
     </section>
 

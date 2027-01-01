@@ -18,13 +18,13 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:161
+#: kanshasai_subtitle_renderer/static/panel/panel.js:162
 msgid ".ass、.ssa、.srt 或 .vtt，每个文件最大 64 MB。编码用 UTF-8，或带 BOM 的 UTF-16。"
 msgstr ""
 ".ass, .ssa, .srt hoặc .vtt, mỗi tệp tối đa 64 MB. Lưu bằng mã hóa UTF-8, "
 "hoặc UTF-16 có BOM."
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:174
+#: kanshasai_subtitle_renderer/static/panel/panel.js:175
 msgid ".srt 和 .vtt 使用第一个字体文件，不能是 .woff2。没有带的字体，使用电脑的默认字体。"
 msgstr ""
 ".srt và .vtt dùng tệp phông chữ đầu tiên, không được là .woff2. Phông chữ"
@@ -94,7 +94,7 @@ msgid "{0} 秒"
 msgstr "{0} giây"
 
 #: kanshasai_subtitle_renderer/static/app.js:55
-#: kanshasai_subtitle_renderer/static/panel/panel.js:236
+#: kanshasai_subtitle_renderer/static/panel/panel.js:237
 #, python-brace-format
 msgid "{0}{1}"
 msgstr "{0} {1}"
@@ -121,8 +121,8 @@ msgstr ""
 msgid "下次启动不会使用这个位置。"
 msgstr "Lần khởi động sau sẽ không dùng vị trí này."
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:247
-#: kanshasai_subtitle_renderer/static/panel/panel.js:384
+#: kanshasai_subtitle_renderer/static/panel/panel.js:248
+#: kanshasai_subtitle_renderer/static/panel/panel.js:385
 msgid "不显示字幕"
 msgstr "Không hiển thị phụ đề"
 
@@ -130,19 +130,19 @@ msgstr "Không hiển thị phụ đề"
 msgid "主题设计"
 msgstr "Thiết kế chủ đề"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:149
+#: kanshasai_subtitle_renderer/static/panel/panel.js:150
 msgid "也可以把文件或文件夹拖到这里，或打开字幕文件夹自己放进去。"
 msgstr ""
 "Cũng có thể kéo tệp hoặc thư mục vào đây, hoặc mở thư mục phụ đề rồi tự "
 "đặt vào."
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:327
+#: kanshasai_subtitle_renderer/static/panel/panel.js:328
 #, python-brace-format
 msgid "作者：{0}"
 msgstr "Tác giả: {0}"
 
 #: kanshasai_subtitle_renderer/static/app.js:241
-#: kanshasai_subtitle_renderer/static/panel/panel.js:234
+#: kanshasai_subtitle_renderer/static/panel/panel.js:235
 msgid "修改不会保存。"
 msgstr "Thay đổi sẽ không được lưu."
 
@@ -150,7 +150,7 @@ msgstr "Thay đổi sẽ không được lưu."
 msgid "借用讨论组"
 msgstr "Nhóm thảo luận (dùng chung)"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:340
+#: kanshasai_subtitle_renderer/static/panel/panel.js:341
 msgid "全部语言"
 msgstr "Tất cả ngôn ngữ"
 
@@ -173,7 +173,7 @@ msgstr ""
 msgid "刷新状态"
 msgstr "Làm mới trạng thái"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:162
+#: kanshasai_subtitle_renderer/static/panel/panel.js:163
 msgid "压缩包只支持 .zip。"
 msgstr "Tệp nén chỉ hỗ trợ .zip."
 
@@ -189,11 +189,11 @@ msgstr "Thiết kế biểu tượng"
 msgid "外观"
 msgstr "Giao diện"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:171
+#: kanshasai_subtitle_renderer/static/panel/panel.js:172
 msgid "字体"
 msgstr "Phông chữ"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:172
+#: kanshasai_subtitle_renderer/static/panel/panel.js:173
 msgid ""
 "字体文件要和字幕放进同一个文件夹，再导入这个文件夹。.ass 和 .ssa 也可以嵌入字体。有 subtitles.json "
 "时，还要在里面列出字体文件："
@@ -211,21 +211,21 @@ msgstr "Phụ đề"
 msgid "字幕加载失败"
 msgstr "Không tải được phụ đề"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:401
+#: kanshasai_subtitle_renderer/static/panel/panel.js:402
 #, python-brace-format
 msgid "字幕太多，有 {0} 份没有列出"
 msgstr "Có quá nhiều phụ đề, {0} bản không được liệt kê"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:448
-#: kanshasai_subtitle_renderer/static/panel/panel.js:480
+#: kanshasai_subtitle_renderer/static/panel/panel.js:449
+#: kanshasai_subtitle_renderer/static/panel/panel.js:481
 msgid "字幕导入失败"
 msgstr "Không nhập được phụ đề"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:155
+#: kanshasai_subtitle_renderer/static/panel/panel.js:156
 msgid "字幕文件要求"
 msgstr "Yêu cầu về tệp phụ đề"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:310
+#: kanshasai_subtitle_renderer/static/panel/panel.js:311
 msgid "字幕设置没有更改"
 msgstr "Cài đặt phụ đề không thay đổi"
 
@@ -237,7 +237,7 @@ msgstr "Bản gốc chính thức"
 msgid "官方场次"
 msgstr "Suất diễn chính thức"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:133
+#: kanshasai_subtitle_renderer/static/panel/panel.js:134
 msgid "导入字幕"
 msgstr "Nhập phụ đề"
 
@@ -249,7 +249,7 @@ msgstr "Đang dùng vị trí cache này"
 msgid "已修补"
 msgstr "Đã vá"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:441
+#: kanshasai_subtitle_renderer/static/panel/panel.js:442
 #, python-brace-format
 msgid "已导入 {0} 份字幕"
 msgstr "Đã nhập {0} bản phụ đề"
@@ -278,7 +278,7 @@ msgstr ""
 "Vị trí đã chọn không phải thư mục Cache-WindowsPlayer.\n"
 "Hãy chọn đúng thư mục cache."
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:147
+#: kanshasai_subtitle_renderer/static/panel/panel.js:148
 msgid "打开字幕文件夹"
 msgstr "Mở thư mục phụ đề"
 
@@ -331,7 +331,7 @@ msgstr ""
 "Tệp cache được chỉ định không phải cache của world Live Kanshasai.\n"
 "Hãy kiểm tra vị trí cache VRChat rồi thử lại."
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:167
+#: kanshasai_subtitle_renderer/static/panel/panel.js:168
 msgid ""
 "按其他方式计时，或只有一部分演出的字幕，要和 subtitles.json 放进同一个文件夹，再导入这个文件夹。time_base "
 "写演出开始时字幕文件里是第几秒，例如 10:00:00 写成 36000："
@@ -361,11 +361,11 @@ msgstr ""
 "Thư mục chỉ cho phép đọc nên không ghi được.\n"
 "Hãy chuyển công cụ sang thư mục có thể ghi rồi thử lại."
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:136
+#: kanshasai_subtitle_renderer/static/panel/panel.js:137
 msgid "文件或文件夹的位置"
 msgstr "Vị trí của tệp hoặc thư mục"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:326
+#: kanshasai_subtitle_renderer/static/panel/panel.js:327
 #: kanshasai_subtitle_renderer/subtitles/state.py:99
 msgid "文件无法使用"
 msgstr "Không dùng được tệp này"
@@ -401,11 +401,11 @@ msgid "无法打开选择窗口：{0}"
 msgstr "Không mở được cửa sổ chọn: {0}"
 
 #: kanshasai_subtitle_renderer/static/app.js:100
-#: kanshasai_subtitle_renderer/static/panel/panel.js:242
+#: kanshasai_subtitle_renderer/static/panel/panel.js:243
 msgid "无法检查服务状态"
 msgstr "Không kiểm tra được trạng thái"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:251
+#: kanshasai_subtitle_renderer/static/panel/panel.js:252
 msgid "无法读取 Live 缓存"
 msgstr "Không đọc được cache Live"
 
@@ -415,12 +415,12 @@ msgid "无法读取选择结果：{0}"
 msgstr "Không đọc được kết quả chọn: {0}"
 
 #: kanshasai_subtitle_renderer/static/app.js:75
-#: kanshasai_subtitle_renderer/static/panel/panel.js:204
+#: kanshasai_subtitle_renderer/static/panel/panel.js:205
 #: kanshasai_subtitle_renderer/static/preferences.js:19
 msgid "无法连接控制台。"
 msgstr "Không kết nối được với bảng điều khiển."
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:165
+#: kanshasai_subtitle_renderer/static/panel/panel.js:166
 msgid "时间"
 msgstr "Thời gian"
 
@@ -470,13 +470,13 @@ msgstr ""
 msgid "标题字体"
 msgstr "Phông chữ tiêu đề"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:160
+#: kanshasai_subtitle_renderer/static/panel/panel.js:161
 msgid "格式"
 msgstr "Định dạng"
 
 #: kanshasai_subtitle_renderer/static/panel/panel.js:126
-msgid "检测到这些字幕文件"
-msgstr "Đã phát hiện các tệp phụ đề này"
+msgid "检测到以下字幕"
+msgstr "Đã phát hiện các phụ đề sau"
 
 #: kanshasai_subtitle_renderer/templates/subtitles.html:15
 msgid "正在加载字幕…"
@@ -485,7 +485,7 @@ msgstr "Đang tải phụ đề…"
 #: kanshasai_subtitle_renderer/static/app.js:101
 #: kanshasai_subtitle_renderer/static/app.js:118
 #: kanshasai_subtitle_renderer/static/panel/panel.js:117
-#: kanshasai_subtitle_renderer/static/panel/panel.js:243
+#: kanshasai_subtitle_renderer/static/panel/panel.js:244
 #: kanshasai_subtitle_renderer/templates/index.html:11
 msgid "正在检查…"
 msgstr "Đang kiểm tra…"
@@ -495,12 +495,12 @@ msgstr "Đang kiểm tra…"
 msgid "正在检测…"
 msgstr "Đang phát hiện…"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:246
+#: kanshasai_subtitle_renderer/static/panel/panel.js:247
 #: kanshasai_subtitle_renderer/templates/subtitles.html:15
 msgid "没有可显示的字幕"
 msgstr "Không có phụ đề để hiển thị"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:245
+#: kanshasai_subtitle_renderer/static/panel/panel.js:246
 msgid "没有字幕文件"
 msgstr "Chưa có tệp phụ đề"
 
@@ -512,17 +512,17 @@ msgstr "Sáng"
 msgid "深色"
 msgstr "Tối"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:166
+#: kanshasai_subtitle_renderer/static/panel/panel.js:167
 msgid "演出从 0:00:00 开始，或与官方直播录像一致（演出从 0:29:52 开始）。两种都会自动对准。"
 msgstr ""
 "Buổi diễn bắt đầu từ 0:00:00, hoặc khớp với bản ghi phát sóng chính thức "
 "(buổi diễn bắt đầu từ 0:29:52). Cả hai đều được tự động căn khớp."
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:249
+#: kanshasai_subtitle_renderer/static/panel/panel.js:250
 msgid "演出已结束"
 msgstr "Buổi diễn đã kết thúc"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:248
+#: kanshasai_subtitle_renderer/static/panel/panel.js:249
 msgid "演出进行中"
 msgstr "Buổi diễn đang diễn ra"
 
@@ -576,17 +576,17 @@ msgstr ""
 msgid "端口被占用"
 msgstr "cổng đang được sử dụng"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:252
+#: kanshasai_subtitle_renderer/static/panel/panel.js:253
 #: kanshasai_subtitle_renderer/templates/subtitles.html:15
 msgid "等待开演"
 msgstr "Đang chờ buổi diễn bắt đầu"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:250
+#: kanshasai_subtitle_renderer/static/panel/panel.js:251
 #, python-brace-format
 msgid "等待开演，还有 {0}"
 msgstr "Buổi diễn bắt đầu sau {0}"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:252
+#: kanshasai_subtitle_renderer/static/panel/panel.js:253
 msgid "等待进入 Live 地图"
 msgstr "Đang chờ bạn vào world Live"
 
@@ -598,7 +598,7 @@ msgstr "Đã đổi vị trí cache"
 msgid "缓存位置设置失败"
 msgstr "Không đặt được vị trí cache"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:244
+#: kanshasai_subtitle_renderer/static/panel/panel.js:245
 #: kanshasai_subtitle_renderer/templates/subtitles.html:15
 msgid "缺少字幕组件"
 msgstr "Thiếu thành phần phụ đề"
@@ -628,7 +628,7 @@ msgstr "Ngôn ngữ"
 msgid "语言与外观"
 msgstr "Ngôn ngữ và giao diện"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:393
+#: kanshasai_subtitle_renderer/static/panel/panel.js:394
 msgid ""
 "请从发布包重新解压 subtitle-renderer 文件夹到 kanshasai-subtitle-renderer.exe "
 "所在的文件夹，然后重新打开控制台。"
@@ -640,7 +640,7 @@ msgstr ""
 msgid "请先启动 SteamVR，再重新打开“高级设置”。"
 msgstr "Hãy khởi động SteamVR trước rồi mở lại “Cài đặt nâng cao”."
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:395
+#: kanshasai_subtitle_renderer/static/panel/panel.js:396
 msgid "请在下面导入字幕。"
 msgstr "Hãy nhập phụ đề ở bên dưới."
 
@@ -648,38 +648,38 @@ msgstr "Hãy nhập phụ đề ở bên dưới."
 msgid "请填写完整的缓存路径。"
 msgstr "Hãy nhập đầy đủ đường dẫn cache."
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:402
+#: kanshasai_subtitle_renderer/static/panel/panel.js:403
 #, python-brace-format
 msgid "请把不需要的字幕移出 subtitles 文件夹，最多留 {0} 份。"
 msgstr ""
 "Hãy chuyển các phụ đề không cần ra khỏi thư mục subtitles, giữ lại tối đa"
 " {0} bản."
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:480
+#: kanshasai_subtitle_renderer/static/panel/panel.js:481
 msgid "请检查“字幕文件要求”，然后重试。"
 msgstr "Hãy kiểm tra “Yêu cầu về tệp phụ đề” rồi thử lại."
 
 #: kanshasai_subtitle_renderer/static/app.js:242
-#: kanshasai_subtitle_renderer/static/panel/panel.js:235
+#: kanshasai_subtitle_renderer/static/panel/panel.js:236
 msgid "请检查或删除运行目录下的 kanshasai-subtitle-renderer.config.json，然后刷新页面。"
 msgstr ""
 "Hãy kiểm tra hoặc xóa kanshasai-subtitle-renderer.config.json trong thư "
 "mục chạy, rồi làm mới trang."
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:198
+#: kanshasai_subtitle_renderer/static/panel/panel.js:199
 #, python-brace-format
 msgid "请求失败（{0}）。"
 msgstr "Yêu cầu thất bại ({0})."
 
 #: kanshasai_subtitle_renderer/static/app.js:76
-#: kanshasai_subtitle_renderer/static/panel/panel.js:204
-#: kanshasai_subtitle_renderer/static/panel/panel.js:448
+#: kanshasai_subtitle_renderer/static/panel/panel.js:205
+#: kanshasai_subtitle_renderer/static/panel/panel.js:449
 #: kanshasai_subtitle_renderer/static/preferences.js:20
 msgid "请确认控制台命令行窗口仍在运行，然后重试。"
 msgstr "Hãy kiểm tra cửa sổ lệnh của bảng điều khiển vẫn đang chạy, rồi thử lại."
 
 #: kanshasai_subtitle_renderer/static/app.js:176
-#: kanshasai_subtitle_renderer/static/panel/panel.js:308
+#: kanshasai_subtitle_renderer/static/panel/panel.js:309
 msgid "请确认运行目录可写且配置文件未被占用，然后重试。"
 msgstr ""
 "Hãy kiểm tra thư mục chạy có thể ghi và tệp cài đặt không bị chương trình"
@@ -689,7 +689,7 @@ msgstr ""
 msgid "请选择 Cache-WindowsPlayer 目录或其中的 __data 文件。"
 msgstr "Hãy chọn thư mục Cache-WindowsPlayer hoặc tệp __data bên trong."
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:309
+#: kanshasai_subtitle_renderer/static/panel/panel.js:310
 msgid "请重新选择字幕或语言。"
 msgstr "Hãy chọn lại phụ đề hoặc ngôn ngữ."
 
@@ -731,11 +731,11 @@ msgstr ""
 msgid "进行中"
 msgstr "Đang diễn ra"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:142
+#: kanshasai_subtitle_renderer/static/panel/panel.js:143
 msgid "选择文件…"
 msgstr "Chọn tệp…"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:142
+#: kanshasai_subtitle_renderer/static/panel/panel.js:143
 #: kanshasai_subtitle_renderer/templates/index.html:38
 msgid "选择文件夹…"
 msgstr "Chọn thư mục…"

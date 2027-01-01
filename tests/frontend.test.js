@@ -945,12 +945,13 @@ test("the element has the status, the list, the folded requirements and the impo
   // 要求在导入的上面。
   assert.deepEqual(
     page.host.children.map((node) => [node.tagName, node.className.split(" ")[0]]),
-    [["DIV", "panel-status"], ["DIV", "notice"], ["P", "label"], ["DIV", "packs"], ["DIV", "notice"], ["DETAILS", "more"], ["DIV", "field"]],
+    [["DIV", "panel-status"], ["DIV", "notice"], ["DIV", "list-title"], ["DIV", "packs"], ["DIV", "notice"], ["DETAILS", "more"], ["DIV", "field"]],
   );
   assert.equal(status.hidden, false);
   assert.deepEqual([summary.className, issues.attributes.role, warnings.attributes.role], ["status-summary num", "alert", "status"]);
-  assert.deepEqual([listTitle.textContent, listTitle.hidden], ["检测到这些字幕文件", false]);
-  assert.deepEqual([list.attributes.role, list.attributes["aria-labelledby"]], ["radiogroup", listTitle.id]);
+  const [listHeading] = listTitle.children;
+  assert.deepEqual([listHeading.tagName, listHeading.textContent, listTitle.hidden], ["H2", "检测到以下字幕", false]);
+  assert.deepEqual([list.attributes.role, list.attributes["aria-labelledby"]], ["radiogroup", listHeading.id]);
   assert.deepEqual([label.textContent, label.htmlFor, input.id, input.type], ["导入字幕", input.id, label.htmlFor, "text"]);
   assert.deepEqual(
     actions.children.map((button) => [button.tagName, button.type, button.textContent]),
@@ -1152,11 +1153,11 @@ test("the text follows the lang attribute and falls back to English", async () =
     const { listTitle, label, input, actions, dropHint, requirements } = page.part();
     assert.deepEqual(
       [
-        listTitle.textContent, label.textContent, input.placeholder, ...actions.children.map((button) => button.textContent),
+        listTitle.children[0].textContent, label.textContent, input.placeholder, ...actions.children.map((button) => button.textContent),
         dropHint.textContent, requirements.children[0].textContent, page.summary()[1],
       ],
       [
-        "检测到这些字幕文件", "导入字幕", "文件或文件夹的位置", "选择文件…", "选择文件夹…", "打开字幕文件夹",
+        "检测到以下字幕", "导入字幕", "文件或文件夹的位置", "选择文件…", "选择文件夹…", "打开字幕文件夹",
         "也可以把文件或文件夹拖到这里，或打开字幕文件夹自己放进去。", "字幕文件要求", "等待进入 Live 地图",
       ].map(text),
       lang,
