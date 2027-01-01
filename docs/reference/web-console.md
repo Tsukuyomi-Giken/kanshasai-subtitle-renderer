@@ -35,7 +35,7 @@
 | `--parent-pid <进程编号>` | 这个进程结束时，本工具也结束。已有控制台在运行，或这个进程已经不在时，直接退出，不等按键。SteamVR 底部栏没有本工具的图标和[面板](#steamvr-面板)，头显里的字幕照常显示 |
 | `--status-file <路径>` | 控制台可以访问后，把地址写进这个文件，例如 `{"url": "http://127.0.0.1:17842/", "pid": 1234}`。已有控制台在运行时，写的是那个控制台的地址，`pid` 是 `null` |
 
-要确认一个地址是本工具的控制台，请求 `/api/health`，见[接口](#接口)。
+要确认一个地址是本工具的控制台，请求 `/api/health`，见[接口](#接口)。发布包里的 `plugin.json` 写着这条启动命令，用法见[被其他程序加载](../maintenance/plugin.md)。
 
 ## 在 VR 里使用
 
@@ -253,6 +253,8 @@ SteamVR 运行时，底部栏会出现 Kanshasai Subtitle Renderer 的图标，�
 | `GET /api/health` | 返回固定文字 `kanshasai-subtitle-renderer`，用来认出已在运行的控制台 |
 
 `POST` 的请求体是 JSON 对象。失败时返回 HTTP 4xx 或 5xx，以及 `{"ok": false, "error": "..."}`。
+
+错误和警告的文字使用[页面的语言](#语言与外观)。请求带有 `X-Page-Language` 请求头时，改用它写的语言，例如 `X-Page-Language: ja`；“字幕”一栏的每个请求都带它。
 
 `GET /api/status` 返回：
 

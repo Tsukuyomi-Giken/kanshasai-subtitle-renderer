@@ -4,6 +4,7 @@ import importlib.util
 import io
 import json
 import pathlib
+import re
 import runpy
 import shutil
 import struct
@@ -23,6 +24,7 @@ import build_overlay  # noqa: E402
 import build_renderer  # noqa: E402
 import embed_web  # noqa: E402
 import package_release as release  # noqa: E402
+import plugin_files  # noqa: E402
 
 EMBED_STATIC_FILES = (
     "app.js",
@@ -64,6 +66,7 @@ def make_run_dir(root: pathlib.Path) -> pathlib.Path:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
     (run_dir / "subtitles").mkdir()
+    plugin_files.stage_plugin_files(run_dir, release.read_package_version())
     return run_dir
 
 
@@ -193,6 +196,10 @@ class ArchiveTests(unittest.TestCase):
                 "kanshasai-subtitle-renderer/kanshasai-subtitle-renderer.exe",
                 "kanshasai-subtitle-renderer/README.txt",
                 "kanshasai-subtitle-renderer/LICENSE.txt",
+                "kanshasai-subtitle-renderer/plugin.json",
+                "kanshasai-subtitle-renderer/panel/panel.js",
+                "kanshasai-subtitle-renderer/panel/panel.css",
+                "kanshasai-subtitle-renderer/panel/messages.js",
                 *(
                     f"kanshasai-subtitle-renderer/subtitle-renderer/{name}"
                     for name in (*RENDERER_FILES, *build_renderer.NOTICE_FILES)
@@ -254,6 +261,30 @@ class ArchiveTests(unittest.TestCase):
         shutil.rmtree(folder)
         with self.assertRaisesRegex(release.ReleaseError, "LICENSES.txt, README.txt, main.js, wasm/a.wasm"):
             release.validate_dist(self.run_dir)
+
+    def test_dist_validation_requires_the_plugin_files_of_this_version(self) -> None:
+        version = release.read_package_version()
+        manifest = self.run_dir / "plugin.json"
+        panel = self.run_dir / "panel"
+
+        def add_extra_file() -> None:
+            (panel / "extra").mkdir()
+            (panel / "extra" / "notes.txt").write_bytes(b"extra")
+
+        for name, change in (
+            ("plugin.json", lambda: manifest.write_bytes(plugin_files.plugin_manifest(f"{version}-RC1"))),
+            ("plugin.json", manifest.unlink),
+            ("panel/panel.js", lambda: (panel / "panel.js").write_bytes(b"changed")),
+            ("panel/messages.js", (panel / "messages.js").unlink),
+            ("panel/extra, panel/extra/notes.txt", add_extra_file),
+            ("panel/messages.js, panel/panel.css, panel/panel.js", lambda: shutil.rmtree(panel)),
+        ):
+            with self.subTest(name=name):
+                change()
+                with self.assertRaisesRegex(release.ReleaseError, f"plugin files.*extra: {name}\\. .*PyInstaller"):
+                    release.validate_dist(self.run_dir)
+                plugin_files.stage_plugin_files(self.run_dir, version)
+                release.validate_dist(self.run_dir)
 
     def test_main_archive_validator_rejects_subtitles(self) -> None:
         (self.run_dir / "subtitles" / "show.ass").write_text("subtitles", encoding="utf-8")
@@ -360,6 +391,68 @@ class ArchiveTests(unittest.TestCase):
 
 
 @unittest.skipUnless(importlib.util.find_spec("flask"), "Flask is not installed")
+class PluginFilesTests(unittest.TestCase):
+    """其他程序靠 plugin.json 和 panel/ 把本工具当作插件加载。"""
+
+    def test_manifest_names_the_program_the_element_and_its_files(self) -> None:
+        manifest = json.loads(plugin_files.plugin_manifest("1.2.3"))
+        self.assertEqual(
+            manifest,
+            {
+                "api": 1,
+                "id": "kanshasai-subtitle-renderer",
+                "name": "Kanshasai Subtitle Renderer",
+                "version": "1.2.3",
+                "process": {
+                    "command": [
+                        "kanshasai-subtitle-renderer.exe",
+                        "--parent-pid",
+                        "{host_pid}",
+                        "--status-file",
+                        "{status_file}",
+                        "--no-browser",
+                    ]
+                },
+                "panel": {
+                    "title": {
+                        "zh-CN": "字幕",
+                        "zh-TW": "字幕",
+                        "ja": "字幕",
+                        "en": "Subtitles",
+                        "ko": "자막",
+                        "vi": "Phụ đề",
+                    },
+                    "element": "kanshasai-subtitle-renderer-panel",
+                    "module": "panel/panel.js",
+                    "style": "panel/panel.css",
+                },
+            },
+        )
+        # 程序靠这个回答让对方认出自己，元素的名字也写在组件里。
+        webapp = (ROOT / "kanshasai_subtitle_renderer" / "webapp.py").read_text(encoding="utf-8")
+        self.assertIn(f'HEALTH_BODY = b"{manifest["id"]}\\n"', webapp)
+        for option in manifest["process"]["command"][1::2]:
+            self.assertIn(f'"{option}"', webapp)
+        panel = plugin_files.PANEL_SOURCE / "panel.js"
+        self.assertIn(f'const TAG = "{manifest["panel"]["element"]}";', panel.read_text(encoding="utf-8"))
+
+    def test_the_package_gets_the_same_element_files_the_console_serves(self) -> None:
+        files = plugin_files.plugin_files("1.2.3")
+        self.assertEqual(set(files), {"plugin.json", "panel/panel.js", "panel/panel.css", "panel/messages.js"})
+        namespace = runpy.run_path(str(ROOT / "kanshasai_subtitle_renderer" / "embedded_web.py"))
+        for name in ("panel/panel.js", "panel/panel.css", "panel/messages.js"):
+            with self.subTest(name=name):
+                self.assertEqual(files[name].decode("utf-8"), namespace["STATIC_FILES"][name])
+        # 样式表的每条规则都以元素的标签名开头，放进别的页面时不影响那个页面。
+        rules = re.sub(r"/\*.*?\*/", "", files["panel/panel.css"].decode("utf-8"), flags=re.S)
+        selectors = [selector.strip() for rule in re.findall(r"([^{}]+)\{", rules) for selector in rule.split(",")]
+        self.assertTrue(selectors)
+        for selector in selectors:
+            self.assertRegex(selector, r"^kanshasai-subtitle-renderer-panel(\s|$)")
+        # 页面的安全策略不允许内联样式和拼出来的标记。
+        self.assertNotRegex(files["panel/panel.js"].decode("utf-8"), r"innerHTML|\.style\b|setAttribute\(\"style\"")
+
+
 class ServerCheckTests(unittest.TestCase):
     """用源码启动真实的控制台，代替只能在 Windows 上运行的 exe。"""
 
@@ -570,6 +663,7 @@ class SpecOverlayTests(unittest.TestCase):
         shutil.copy2(release.LICENSE_SOURCE, self.package / "LICENSE")
         (self.package / "kanshasai_subtitle_renderer" / "static").mkdir(parents=True)
         (self.package / "kanshasai_subtitle_renderer" / "static" / "favicon.ico").write_bytes(b"icon")
+        (self.package / "kanshasai_subtitle_renderer" / "__init__.py").write_text('__version__ = "7.8.9-RC1"\n')
         (self.package / "subtitle-renderer").mkdir()
         (self.package / "subtitle-renderer" / "main.js").write_bytes(b"run();")
         self.overlay_dist = self.package / "steamvr-overlay" / "dist"
@@ -613,10 +707,19 @@ class SpecOverlayTests(unittest.TestCase):
                 "steamvr-overlay",
                 "subtitle-renderer",
                 "subtitles",
+                "plugin.json",
+                "panel",
             },
         )
         self.assertTrue((self.run_dir / "subtitle-renderer" / "main.js").is_file())
         self.assertEqual(list((self.run_dir / "subtitles").iterdir()), [])
+
+    def test_spec_adds_the_plugin_files_with_the_version_being_built(self) -> None:
+        (self.run_dir / "panel").mkdir(parents=True)
+        (self.run_dir / "panel" / "stale.js").write_bytes(b"stale")
+        self.run_spec()
+        self.assertEqual(plugin_files.wrong_plugin_files(self.run_dir, "7.8.9-RC1"), [])
+        self.assertEqual(json.loads((self.run_dir / "plugin.json").read_text(encoding="utf-8"))["version"], "7.8.9-RC1")
 
     def test_spec_stops_when_the_overlay_is_incomplete(self) -> None:
         write_overlay(self.overlay_dist)
@@ -692,6 +795,7 @@ class RepositoryContractTests(unittest.TestCase):
             "missing release README",
             "missing subtitle renderer",
             "shutil.copytree(RENDERER_DIR, RUN_DIR / RENDERER_DIR.name)",
+            "stage_plugin_files(RUN_DIR, read_package_version(PACKAGE_ROOT))",
             '(RUN_DIR / "subtitles").mkdir()',
             "shutil.copy2(RELEASE_README, RUN_DIR / RELEASE_README.name)",
             'shutil.copy2(LICENSE_FILE, RUN_DIR / "LICENSE.txt")',

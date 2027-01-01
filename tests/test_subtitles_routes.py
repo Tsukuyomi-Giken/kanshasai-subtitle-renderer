@@ -1,5 +1,4 @@
 import hashlib
-import html
 import json
 import re
 import sys
@@ -468,15 +467,16 @@ class SubtitleRoutesTest(unittest.TestCase):
 
     def test_import_buttons_are_hidden_in_the_overlay(self) -> None:
         client = self.console_client()
-        for user_agent, buttons in (("Mozilla/5.0", 2), ("Edge Kanshasai-Subtitle-Renderer-Overlay", 0)):
+        # “字幕”一栏的元素带 overlay 属性时不显示导入的按钮，只留输入框。
+        for user_agent, overlay in (("Mozilla/5.0", 0), ("Edge Kanshasai-Subtitle-Renderer-Overlay", 1)):
             text = client.get("/", headers={"User-Agent": user_agent}).text
-            self.assertEqual(text.count("data-browse="), buttons)
-            self.assertIn('id="subtitle-path"', text)
+            self.assertEqual(text.count(" no-status overlay>"), overlay)
+            self.assertEqual(text.count("<kanshasai-subtitle-renderer-panel "), 1)
 
     def test_the_manifest_example_on_the_page_works(self) -> None:
-        text = html.unescape(self.console_client().get("/").text)
-        example = re.search(r"<code>(\{.*?\})</code>", text)
-        fonts = re.search(r'<code>("fonts".*?)</code>', text)
+        text = self.console_client().get("/static/panel/panel.js").text
+        example = re.search(r"""el\("code", "", '(\{.*?\})'\)""", text)
+        fonts = re.search(r"""el\("code", "", '("fonts".*?)'\)""", text)
         assert example is not None and fonts is not None
         folder = self.run_dir / "subtitles" / "pack"
         folder.mkdir(parents=True)

@@ -19,6 +19,8 @@ LANGUAGES = {
     "vi": "Tiếng Việt",
 }
 CATALOG_LANGUAGES = {"zh-TW": "zh_TW", "ja": "ja", "en": "en", "ko": "ko", "vi": "vi"}
+# “字幕”一栏的元素用这个请求头写明它所在页面的语言。
+LANGUAGE_HEADER = "X-Page-Language"
 
 
 def N_(message: str) -> str:
@@ -110,9 +112,19 @@ def page_language(saved_language: Optional[str]) -> str:
     return saved_language if saved_language in LANGUAGES else browser_language()
 
 
+def request_language() -> Optional[str]:
+    """返回请求写明的页面语言，没有写或不认识时为 None。
+
+    元素放在其他程序的页面里时，那个页面的语言和这里保存的语言无关；
+    浏览器自己发的 Accept-Language 是浏览器的偏好，也不一定是页面的语言。
+    """
+    language = request.headers.get(LANGUAGE_HEADER)
+    return language if language in LANGUAGES else None
+
+
 def localize(message: str, saved_language: Optional[str]) -> str:
     """Translate an error or warning for the page that sent the current request."""
-    gettext = catalog_for(page_language(saved_language)).gettext
+    gettext = catalog_for(request_language() or page_language(saved_language)).gettext
     if isinstance(message, Message):
         return gettext(message.source).format(*map(gettext, message.values))
     return gettext(message)
