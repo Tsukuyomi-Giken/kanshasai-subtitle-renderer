@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Optional
 from unittest import mock
 
-from kanshasai_subtitles import live_cache
+from kanshasai_subtitle_renderer import live_cache
 
 BLOCK_SIZE = 65536
 # 测试缓存里各项数据的偏移，代替真实缓存的偏移。

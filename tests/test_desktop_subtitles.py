@@ -10,9 +10,9 @@ from pathlib import Path
 from typing import Optional
 from unittest import mock
 
-from kanshasai_subtitles import processes, steamvr_overlay
-from kanshasai_subtitles.desktop_subtitles import create_desktop_subtitles, desktop_command
-from kanshasai_subtitles.steamvr_overlay import (
+from kanshasai_subtitle_renderer import processes, steamvr_overlay
+from kanshasai_subtitle_renderer.desktop_subtitles import create_desktop_subtitles, desktop_command
+from kanshasai_subtitle_renderer.steamvr_overlay import (
     ALREADY_RUNNING_DELAY,
     CHECK_INTERVAL,
     RETRY_DELAYS,
@@ -55,7 +55,10 @@ class DesktopSubtitlesTest(unittest.TestCase):
     def _snapshot(self) -> list[tuple[int, str]]:
         programs = [(self.vrchat, "vrchat.exe"), (self.steamvr, "vrserver.exe")]
         found = [(process_id, name) for process_id, name in programs if process_id is not None]
-        return [*found, *((9000 + number, "kanshasai-subtitles-steamvr-overlay.exe") for number in self.running)]
+        return [
+            *found,
+            *((9000 + number, "kanshasai-subtitle-renderer-steamvr-overlay.exe") for number in self.running),
+        ]
 
     def _popen(self, command: list[str], **_options: object) -> mock.Mock:
         number = len(self.commands)
@@ -98,7 +101,7 @@ class DesktopSubtitlesTest(unittest.TestCase):
     def test_missing_or_disabled_helper_means_no_subtitles(self) -> None:
         with mock.patch.object(steamvr_overlay, "find_helper", return_value=None):
             self.assertIsNone(create_desktop_subtitles(URL, wanted=lambda: True))
-        with mock.patch.dict(os.environ, {"KANSHASAI_SUBTITLES_NO_OVERLAY": "1"}):
+        with mock.patch.dict(os.environ, {"KANSHASAI_SUBTITLE_RENDERER_NO_OVERLAY": "1"}):
             self.assertIsNone(create_desktop_subtitles(URL, wanted=lambda: True))
 
     def test_helper_runs_once_while_vrchat_runs_without_steamvr(self) -> None:

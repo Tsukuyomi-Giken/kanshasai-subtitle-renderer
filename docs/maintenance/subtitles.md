@@ -114,10 +114,10 @@ subtitles/
 
 控制台从两处得出演出进行到第几秒：
 
-- **Live 缓存**：全部场次的开演时间。由 [`live_cache.py`](../../kanshasai_subtitles/live_cache.py) 读取。
-- **VRChat 的日志**：用户在哪个地图里，以及 Live 地图写出的演出阶段。由 [`vrchat_log.py`](../../kanshasai_subtitles/subtitles/vrchat_log.py) 读取。
+- **Live 缓存**：全部场次的开演时间。由 [`live_cache.py`](../../kanshasai_subtitle_renderer/live_cache.py) 读取。
+- **VRChat 的日志**：用户在哪个地图里，以及 Live 地图写出的演出阶段。由 [`vrchat_log.py`](../../kanshasai_subtitle_renderer/subtitles/vrchat_log.py) 读取。
 
-计算方法写在 [`clock.py`](../../kanshasai_subtitles/subtitles/clock.py) 的注释里。
+计算方法写在 [`clock.py`](../../kanshasai_subtitle_renderer/subtitles/clock.py) 的注释里。
 
 演出到第 2306.567 秒（Ray 开始的时间）时，地图会写出一行固定的记录，工具用它改正进度，最多改正 1 秒。差得更多时不改，字幕仍按开演时间显示，命令窗口会写出相差多少秒，原因可能是地图更新后这个秒数变了。
 
@@ -161,7 +161,7 @@ uv run python packaging/build_renderer.py
 更新版本时：
 
 1. 修改 [`packaging/build_renderer.py`](../../packaging/build_renderer.py) 里的版本号和 SHA-256。
-2. 运行 `uv run python packaging/build_renderer.py --print-files`，用输出替换 `kanshasai_subtitles/specs.py` 里 `RENDERER_SPECS` 的内容。
+2. 运行 `uv run python packaging/build_renderer.py --print-files`，用输出替换 `kanshasai_subtitle_renderer/specs.py` 里 `RENDERER_SPECS` 的内容。
 3. 更新 [`packaging/subtitle-renderer/LICENSES.txt`](../../packaging/subtitle-renderer/LICENSES.txt) 里的版本、源代码地址和许可全文。
 4. 重新生成渲染器，用真实的字幕包检查页面。
 
@@ -169,7 +169,7 @@ uv run python packaging/build_renderer.py
 
 除了 SSA，所有格式都先转换成 ASS，后面的步骤只处理 ASS。渲染器能直接读 SSA，所以它只检查，不转换。
 
-增加一种格式只需要改 [`kanshasai_subtitles/subtitles/formats.py`](../../kanshasai_subtitles/subtitles/formats.py)：
+增加一种格式只需要改 [`kanshasai_subtitle_renderer/subtitles/formats.py`](../../kanshasai_subtitle_renderer/subtitles/formats.py)：
 
 1. 写一个类，提供 `name`（格式名）、`suffixes`（扩展名，小写并带点）、`has_styles`（文件里有没有样式）和 `to_ass(data)`。没有样式的格式用字幕带的第一个字体绘制，见 `with_font()`。
 2. `to_ass` 接收文件的原始字节，转换成 UTF-8 的 ASS，再用 `inspect_ass()` 检查并返回结果。
@@ -179,7 +179,7 @@ uv run python packaging/build_renderer.py
 
 字幕包的查找、`subtitles.json` 的检查和接口不需要改动。
 
-`kanshasai_subtitles/subtitles/` 里的文件：
+`kanshasai_subtitle_renderer/subtitles/` 里的文件：
 
 | 文件 | 内容 |
 | --- | --- |

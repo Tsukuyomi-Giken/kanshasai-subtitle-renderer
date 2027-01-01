@@ -4,8 +4,8 @@
 
 | 数值 | 位置 | 怎样取得 |
 | --- | --- | --- |
-| 缓存里开演设置的位置和官方场次 | [`live_cache.py`](../../kanshasai_subtitles/live_cache.py) 开头的常量 | [用命令从新缓存取得](#更新缓存的常量) |
-| 演出阶段和时长 | [`vrchat_log.py`](../../kanshasai_subtitles/subtitles/vrchat_log.py) 开头和 [`specs.py`](../../kanshasai_subtitles/specs.py) | [看一场演出，用日志核对](#核对演出时间) |
+| 缓存里开演设置的位置和官方场次 | [`live_cache.py`](../../kanshasai_subtitle_renderer/live_cache.py) 开头的常量 | [用命令从新缓存取得](#更新缓存的常量) |
+| 演出阶段和时长 | [`vrchat_log.py`](../../kanshasai_subtitle_renderer/subtitles/vrchat_log.py) 开头和 [`specs.py`](../../kanshasai_subtitle_renderer/specs.py) | [看一场演出，用日志核对](#核对演出时间) |
 
 当前支持的世界版本写在 `live_cache.py` 常量上方的注释里。
 
@@ -22,7 +22,7 @@
 1. 在仓库根目录运行：
 
    ```powershell
-   uv run python -m kanshasai_subtitles.live_cache "<复制出来的缓存文件>"
+   uv run python -m kanshasai_subtitle_renderer.live_cache "<复制出来的缓存文件>"
    ```
 
    命令只读取这个文件，输出这些常量：

@@ -22,8 +22,8 @@ PACKAGE_ROOT = Path(__file__).resolve().parent.parent
 if str(PACKAGE_ROOT) not in sys.path:
     sys.path.insert(0, str(PACKAGE_ROOT))
 
-from kanshasai_subtitles.paths import RENDERER_DIR_NAME  # noqa: E402
-from kanshasai_subtitles.specs import RENDERER_SPECS  # noqa: E402
+from kanshasai_subtitle_renderer.paths import RENDERER_DIR_NAME  # noqa: E402
+from kanshasai_subtitle_renderer.specs import RENDERER_SPECS  # noqa: E402
 
 NOTICE_DIR = PACKAGE_ROOT / "packaging" / RENDERER_DIR_NAME
 OUTPUT_DIR = PACKAGE_ROOT / RENDERER_DIR_NAME
@@ -163,7 +163,7 @@ def build_renderer(output: Path = OUTPUT_DIR, fetch: Fetch = download) -> Path:
     files = render_files(fetch)
     if file_specs(files) != RENDERER_SPECS:
         raise RendererBuildError(
-            "The renderer files do not match RENDERER_SPECS in kanshasai_subtitles/specs.py. "
+            "The renderer files do not match RENDERER_SPECS in kanshasai_subtitle_renderer/specs.py. "
             "After changing a pinned version, run: python packaging/build_renderer.py --print-files"
         )
     if output.exists():

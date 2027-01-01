@@ -10,8 +10,8 @@ from unittest import mock
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE_ROOT))
-from kanshasai_subtitles import live_cache  # noqa: E402
-from kanshasai_subtitles.live_cache import InstalledShow, ToolError  # noqa: E402
+from kanshasai_subtitle_renderer import live_cache  # noqa: E402
+from kanshasai_subtitle_renderer.live_cache import InstalledShow, ToolError  # noqa: E402
 from tests.live_cache_files import (  # noqa: E402
     BLOCK_SIZE,
     EVENT_TABLE_OFFSET,

@@ -12,7 +12,7 @@ from types import SimpleNamespace
 from typing import Optional
 from unittest import mock
 
-from kanshasai_subtitles import processes
+from kanshasai_subtitle_renderer import processes
 
 
 class VrchatRunningTest(unittest.TestCase):
@@ -88,8 +88,8 @@ class VrchatRunningTest(unittest.TestCase):
 
     def test_overlay_running_detects_the_helper(self) -> None:
         for names, expected in (
-            ({"kanshasai-subtitles-steamvr-overlay.exe"}, True),
-            ({"kanshasai-subtitles.exe", "vrserver.exe"}, False),
+            ({"kanshasai-subtitle-renderer-steamvr-overlay.exe"}, True),
+            ({"kanshasai-subtitle-renderer.exe", "vrserver.exe"}, False),
         ):
             with self.subTest(names=names):
                 with mock.patch.object(processes, "_running_processes", return_value=[(1, name) for name in names]):
@@ -99,7 +99,7 @@ class VrchatRunningTest(unittest.TestCase):
         snapshot = [
             (4, "system"),
             (812, "vrserver.exe"),
-            (90, "kanshasai-subtitles-steamvr-overlay.exe"),
+            (90, "kanshasai-subtitle-renderer-steamvr-overlay.exe"),
             (700, "vrserver.exe"),
         ]
         with mock.patch.object(processes, "_running_processes", return_value=snapshot):

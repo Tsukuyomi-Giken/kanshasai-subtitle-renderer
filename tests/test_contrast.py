@@ -3,7 +3,7 @@ import re
 import unittest
 from pathlib import Path
 
-STATIC = Path(__file__).resolve().parents[1] / "kanshasai_subtitles" / "static"
+STATIC = Path(__file__).resolve().parents[1] / "kanshasai_subtitle_renderer" / "static"
 SCHEMES = ("light", "dark")
 
 # 页面上会叠在一起的文字和底色。

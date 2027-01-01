@@ -8,10 +8,12 @@ namespace ksub {
 
 namespace {
 
+// 面板的标识和 autolaunch.cpp 的应用标识相同，和程序的名字不同：SteamVR 按应用标识保存自动启动设置，
+// 改了它设置就不再对应。
 constexpr const char* dashboard_key = "tsukuyomi.kanshasai_subtitles";
-constexpr const char* dashboard_name = "Kanshasai Subtitles";
+constexpr const char* dashboard_name = "Kanshasai Subtitle Renderer";
 constexpr const char* headset_key = "tsukuyomi.kanshasai_subtitles.headset";
-constexpr const char* headset_name = "Kanshasai Subtitles (headset)";
+constexpr const char* headset_name = "Kanshasai Subtitle Renderer (headset)";
 
 constexpr float headset_distance = 2.0F;  // 米
 constexpr float headset_drop = 0.3F;

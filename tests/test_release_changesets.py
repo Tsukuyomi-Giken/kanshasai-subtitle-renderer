@@ -19,7 +19,7 @@ NOW = "2026-12-30T01:40:12.345+08:00"
 NOW_TS = "20261230014012345"
 
 PYPROJECT_TEMPLATE = """[project]
-name = "kanshasai-subtitles"
+name = "kanshasai-subtitle-renderer"
 version = "{version}"
 description = "测试用"
 requires-python = ">=3.9"
@@ -28,7 +28,7 @@ requires-python = ">=3.9"
 version = "9.9.9"
 """
 
-INIT_TEMPLATE = '"""Kanshasai Subtitles."""\n\n__version__ = "{version}"\n'
+INIT_TEMPLATE = '"""Kanshasai Subtitle Renderer."""\n\n__version__ = "{version}"\n'
 
 LOCK_TEMPLATE = """version = 1
 requires-python = ">=3.9"
@@ -39,7 +39,7 @@ version = "0.1.0"
 source = {{ registry = "https://pypi.org/simple" }}
 
 [[package]]
-name = "kanshasai-subtitles"
+name = "kanshasai-subtitle-renderer"
 version = "{version}"
 source = {{ virtual = "." }}
 dependencies = [
@@ -99,9 +99,9 @@ def run_cli(args: Sequence[str], env: Optional[Mapping[str, str]] = None) -> tup
 
 class RepoFixture:
     def __init__(self, test: unittest.TestCase, version: str = "1.0.0") -> None:
-        self.root = make_temp_dir(test, "kanshasai-subtitles-changesets-")
+        self.root = make_temp_dir(test, "kanshasai-subtitle-renderer-changesets-")
         self.pyproject = self.root / "pyproject.toml"
-        self.init = self.root / "kanshasai_subtitles" / "__init__.py"
+        self.init = self.root / "kanshasai_subtitle_renderer" / "__init__.py"
         self.lock = self.root / "uv.lock"
         self.changelog = self.root / "CHANGELOG.md"
         self.changeset = self.root / ".changeset"
@@ -111,7 +111,7 @@ class RepoFixture:
         write_lf(self.changeset / "README.md", "# Changesets\n\n只读说明，不是片段。\n")
 
     def add_fragment(self, name: str, bump: str, notes: str) -> None:
-        write_lf(self.changeset / name, f'---\n"kanshasai-subtitles": {bump}\n---\n{notes}\n')
+        write_lf(self.changeset / name, f'---\n"kanshasai-subtitle-renderer": {bump}\n---\n{notes}\n')
 
     def add_changelog(self, text: str) -> None:
         write_lf(self.changelog, text)
@@ -135,8 +135,8 @@ class ChangesetParsingTests(unittest.TestCase):
         self.assertEqual(fragments[0].notes, "新增功能。\n\n- 条目一")
 
     def test_quoted_and_unquoted_frontmatter_are_accepted(self) -> None:
-        write_lf(self.repo.changeset / "a.md", "---\nkanshasai-subtitles: patch\n---\n说明\n")
-        write_lf(self.repo.changeset / "b.md", "---\n'kanshasai-subtitles': major\n---\n说明\n")
+        write_lf(self.repo.changeset / "a.md", "---\nkanshasai-subtitle-renderer: patch\n---\n说明\n")
+        write_lf(self.repo.changeset / "b.md", "---\n'kanshasai-subtitle-renderer': major\n---\n说明\n")
         fragments = rc.read_changesets(self.repo.root)
         self.assertEqual([fragment.bump for fragment in fragments], ["patch", "major"])
 
@@ -146,19 +146,19 @@ class ChangesetParsingTests(unittest.TestCase):
             rc.read_changesets(self.repo.root)
 
     def test_invalid_bump_is_rejected(self) -> None:
-        write_lf(self.repo.changeset / "bad.md", '---\n"kanshasai-subtitles": huge\n---\n说明\n')
+        write_lf(self.repo.changeset / "bad.md", '---\n"kanshasai-subtitle-renderer": huge\n---\n说明\n')
         with self.assertRaisesRegex(rc.ReleaseError, "无效的 bump"):
             rc.read_changesets(self.repo.root)
 
     def test_empty_notes_are_rejected(self) -> None:
-        write_lf(self.repo.changeset / "empty.md", '---\n"kanshasai-subtitles": patch\n---\n  \n\t\n')
+        write_lf(self.repo.changeset / "empty.md", '---\n"kanshasai-subtitle-renderer": patch\n---\n  \n\t\n')
         with self.assertRaisesRegex(rc.ReleaseError, "发布说明不能为空"):
             rc.read_changesets(self.repo.root)
 
     def test_multiple_packages_in_one_fragment_are_rejected(self) -> None:
         write_lf(
             self.repo.changeset / "multi.md",
-            '---\n"kanshasai-subtitles": patch\n"other": minor\n---\n说明\n',
+            '---\n"kanshasai-subtitle-renderer": patch\n"other": minor\n---\n说明\n',
         )
         with self.assertRaisesRegex(rc.ReleaseError, "只能包含一个包"):
             rc.read_changesets(self.repo.root)
@@ -168,7 +168,7 @@ class ChangesetParsingTests(unittest.TestCase):
         with self.assertRaisesRegex(rc.ReleaseError, "frontmatter"):
             rc.read_changesets(self.repo.root)
         (self.repo.changeset / "plain.md").unlink()
-        write_lf(self.repo.changeset / "open.md", '---\n"kanshasai-subtitles": patch\n说明\n')
+        write_lf(self.repo.changeset / "open.md", '---\n"kanshasai-subtitle-renderer": patch\n说明\n')
         with self.assertRaisesRegex(rc.ReleaseError, "frontmatter"):
             rc.read_changesets(self.repo.root)
 
@@ -263,7 +263,7 @@ class SnapshotTests(unittest.TestCase):
             {
                 "released": "true",
                 "version": version,
-                "tag": "kanshasai-subtitles@" + version,
+                "tag": "kanshasai-subtitle-renderer@" + version,
                 "prerelease": "true",
                 "channel": "snapshot",
             },
@@ -277,8 +277,8 @@ class SnapshotTests(unittest.TestCase):
         self.assertIn('__version__ = "' + version + '"', self.repo.read(self.repo.init))
         lock = self.repo.read(self.repo.lock)
         expected_lock = old_lock.replace(
-            'name = "kanshasai-subtitles"\nversion = "1.0.0"',
-            'name = "kanshasai-subtitles"\nversion = "' + version + '"',
+            'name = "kanshasai-subtitle-renderer"\nversion = "1.0.0"',
+            'name = "kanshasai-subtitle-renderer"\nversion = "' + version + '"',
         )
         self.assertEqual(lock, expected_lock)
         self.assertIn('name = "alpha"\nversion = "0.1.0"', lock)
@@ -365,7 +365,7 @@ class SnapshotTests(unittest.TestCase):
 
     def test_invalid_fragment_leaves_every_file_untouched(self) -> None:
         self.repo.add_fragment("good.md", "minor", "有效说明。")
-        write_lf(self.repo.changeset / "bad.md", '---\n"kanshasai-subtitles": nope\n---\n说明\n')
+        write_lf(self.repo.changeset / "bad.md", '---\n"kanshasai-subtitle-renderer": nope\n---\n说明\n')
         before = tree(self.repo.root)
         with self.assertRaisesRegex(rc.ReleaseError, "无效的 bump"):
             rc.snapshot(self.repo.root, now=NOW)
@@ -383,7 +383,7 @@ class SnapshotTests(unittest.TestCase):
         self.repo.add_fragment("good.md", "minor", "有效说明。")
         write_lf(self.repo.lock, 'version = 1\n\n[[package]]\nname = "other"\nversion = "1.0.0"\n')
         before = tree(self.repo.root)
-        with self.assertRaisesRegex(rc.ReleaseError, "kanshasai-subtitles"):
+        with self.assertRaisesRegex(rc.ReleaseError, "kanshasai-subtitle-renderer"):
             rc.snapshot(self.repo.root, now=NOW)
         self.assertEqual(tree(self.repo.root), before)
 
@@ -407,7 +407,7 @@ class StableTests(unittest.TestCase):
             {
                 "released": "true",
                 "version": "1.1.0",
-                "tag": "kanshasai-subtitles@1.1.0",
+                "tag": "kanshasai-subtitle-renderer@1.1.0",
                 "prerelease": "false",
                 "channel": "stable",
             },
@@ -423,7 +423,7 @@ class StableTests(unittest.TestCase):
         repo.add_fragment("fix.md", "patch", "修复。")
         result = rc.stable(repo.root, now=NOW)
         self.assertEqual(result["version"], "1.2.3")
-        self.assertEqual(result["tag"], "kanshasai-subtitles@1.2.3")
+        self.assertEqual(result["tag"], "kanshasai-subtitle-renderer@1.2.3")
         self.assertEqual(rc.read_current_version(repo.root), "1.2.3")
         self.assertFalse((repo.changeset / "fix.md").exists())
 
@@ -473,7 +473,7 @@ class ExplicitVersionTests(unittest.TestCase):
             {
                 "released": "true",
                 "version": "1.1.0",
-                "tag": "kanshasai-subtitles@1.1.0",
+                "tag": "kanshasai-subtitle-renderer@1.1.0",
                 "prerelease": "false",
                 "channel": "stable",
             },
@@ -509,7 +509,7 @@ class ExplicitVersionTests(unittest.TestCase):
     def test_release_candidates_lead_to_the_stable_version(self) -> None:
         for version in ("1.1.0-RC1", "1.1.0-RC2", "1.1.0"):
             result = rc.release_version(self.repo.root, version, now=NOW)
-            self.assertEqual(result["tag"], f"kanshasai-subtitles@{version}")
+            self.assertEqual(result["tag"], f"kanshasai-subtitle-renderer@{version}")
             self.assertEqual(result["prerelease"], "true" if "-" in version else "false")
         self.assertEqual(rc.read_current_version(self.repo.root), "1.1.0")
 
@@ -545,7 +545,7 @@ class ExplicitVersionTests(unittest.TestCase):
             {
                 "released": "true",
                 "version": version,
-                "tag": f"kanshasai-subtitles@{version}",
+                "tag": f"kanshasai-subtitle-renderer@{version}",
                 "prerelease": "true",
                 "channel": "snapshot",
             },
@@ -562,7 +562,7 @@ class ExplicitVersionTests(unittest.TestCase):
         result = rc.release_version(self.repo.root, " alpha ", now=NOW)
         version = "1.0.1-alpha." + NOW_TS
         self.assertEqual(result["version"], version)
-        self.assertEqual(result["tag"], f"kanshasai-subtitles@{version}")
+        self.assertEqual(result["tag"], f"kanshasai-subtitle-renderer@{version}")
         self.assertEqual(result["prerelease"], "true")
         self.assertEqual(result["channel"], "snapshot")
         self.assertEqual(rc.read_current_version(self.repo.root), version)
@@ -589,7 +589,7 @@ class CurrentTests(unittest.TestCase):
 
     def test_current_returns_the_version_and_tag_without_changes(self) -> None:
         before = tree(self.repo.root)
-        self.assertEqual(rc.current(self.repo.root), {"version": "1.0.0", "tag": "kanshasai-subtitles@1.0.0"})
+        self.assertEqual(rc.current(self.repo.root), {"version": "1.0.0", "tag": "kanshasai-subtitle-renderer@1.0.0"})
         self.assertEqual(tree(self.repo.root), before)
 
     def test_current_refuses_when_fragments_are_not_in_a_version_yet(self) -> None:
@@ -634,7 +634,7 @@ class NotesTests(unittest.TestCase):
 class CommandLineTests(unittest.TestCase):
     def setUp(self) -> None:
         self.repo = RepoFixture(self)
-        self.outputs = make_temp_dir(self, "kanshasai-subtitles-outputs-")
+        self.outputs = make_temp_dir(self, "kanshasai-subtitle-renderer-outputs-")
 
     def test_snapshot_writes_github_output_and_output_file(self) -> None:
         self.repo.add_fragment("add-feature.md", "minor", "新增功能。")
@@ -650,7 +650,7 @@ class CommandLineTests(unittest.TestCase):
         expected = (
             "released=true\n"
             "version=" + version + "\n"
-            "tag=kanshasai-subtitles@" + version + "\n"
+            "tag=kanshasai-subtitle-renderer@" + version + "\n"
             "prerelease=true\n"
             "channel=snapshot\n"
         )
@@ -658,7 +658,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(read_text(output_file), expected)
         self.assertIn("released=true", stdout)
         self.assertIn("channel=snapshot", stdout)
-        self.assertIn("tag=kanshasai-subtitles@", stdout)
+        self.assertIn("tag=kanshasai-subtitle-renderer@", stdout)
 
     def test_global_root_and_output_file_before_the_command_are_supported(self) -> None:
         self.repo.add_fragment("add-feature.md", "minor", "新增功能。")
@@ -692,7 +692,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(code, 0, stderr)
         self.assertEqual(
             read_text(github_output),
-            "released=true\nversion=1.1.0\ntag=kanshasai-subtitles@1.1.0\nprerelease=false\nchannel=stable\n",
+            "released=true\nversion=1.1.0\ntag=kanshasai-subtitle-renderer@1.1.0\nprerelease=false\nchannel=stable\n",
         )
         self.assertIn("prerelease=false", stdout)
 
@@ -702,7 +702,7 @@ class CommandLineTests(unittest.TestCase):
             ["current", "--root", str(self.repo.root)], {"GITHUB_OUTPUT": str(github_output)}
         )
         self.assertEqual(code, 0, stderr)
-        self.assertEqual(read_text(github_output), "version=1.0.0\ntag=kanshasai-subtitles@1.0.0\n")
+        self.assertEqual(read_text(github_output), "version=1.0.0\ntag=kanshasai-subtitle-renderer@1.0.0\n")
 
     def test_version_command_writes_outputs(self) -> None:
         self.repo.add_fragment("add-feature.md", "minor", "新增功能。")
@@ -715,10 +715,10 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(stderr, "")
         self.assertEqual(
             read_text(github_output),
-            "released=true\nversion=1.1.0\ntag=kanshasai-subtitles@1.1.0\nprerelease=false\nchannel=stable\n",
+            "released=true\nversion=1.1.0\ntag=kanshasai-subtitle-renderer@1.1.0\nprerelease=false\nchannel=stable\n",
         )
         self.assertIn("version=1.1.0", stdout)
-        self.assertIn("tag=kanshasai-subtitles@1.1.0", stdout)
+        self.assertIn("tag=kanshasai-subtitle-renderer@1.1.0", stdout)
 
     def test_version_alpha_command_writes_outputs_and_consumes_fragments(self) -> None:
         self.repo.add_fragment("add-feature.md", "minor", "新增功能。")
@@ -732,10 +732,10 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(stderr, "")
         self.assertEqual(
             read_text(github_output),
-            f"released=true\nversion={version}\ntag=kanshasai-subtitles@{version}\nprerelease=true\nchannel=snapshot\n",
+            f"released=true\nversion={version}\ntag=kanshasai-subtitle-renderer@{version}\nprerelease=true\nchannel=snapshot\n",
         )
         self.assertIn(f"version={version}", stdout)
-        self.assertIn(f"tag=kanshasai-subtitles@{version}", stdout)
+        self.assertIn(f"tag=kanshasai-subtitle-renderer@{version}", stdout)
 
     def test_version_command_rejects_invalid_version_without_outputs(self) -> None:
         before = tree(self.repo.root)

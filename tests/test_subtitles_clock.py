@@ -13,12 +13,12 @@ from unittest import mock
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE_ROOT))
 
-from kanshasai_subtitles import live_cache  # noqa: E402
-from kanshasai_subtitles.live_cache import InstalledShow  # noqa: E402
-from kanshasai_subtitles.service import ConsoleService  # noqa: E402
-from kanshasai_subtitles.specs import LIVE_EVENT_DURATION_SECONDS  # noqa: E402
-from kanshasai_subtitles.subtitles.clock import ShowClock, read_clock, start_in_world  # noqa: E402
-from kanshasai_subtitles.subtitles.vrchat_log import PhaseLine  # noqa: E402
+from kanshasai_subtitle_renderer import live_cache  # noqa: E402
+from kanshasai_subtitle_renderer.live_cache import InstalledShow  # noqa: E402
+from kanshasai_subtitle_renderer.service import ConsoleService  # noqa: E402
+from kanshasai_subtitle_renderer.specs import LIVE_EVENT_DURATION_SECONDS  # noqa: E402
+from kanshasai_subtitle_renderer.subtitles.clock import ShowClock, read_clock, start_in_world  # noqa: E402
+from kanshasai_subtitle_renderer.subtitles.vrchat_log import PhaseLine  # noqa: E402
 from tests.live_cache_files import OFFICIAL_TIMES, CacheTestCase, scene  # noqa: E402
 
 START = 1_800_000_000.0
@@ -226,7 +226,7 @@ class ShowClockTest(unittest.TestCase):
         self.assert_clock("running", 0)
         self.world_now = START + 2366.7
         self.phase("ShowBeforeRay", "ShowRay", 0)
-        with self.assertLogs("kanshasai_subtitles.subtitles.clock", "WARNING") as logs:
+        with self.assertLogs("kanshasai_subtitle_renderer.subtitles.clock", "WARNING") as logs:
             self.assert_clock("running", 2366.7)
             self.assert_clock("running", 2366.7)
         self.assertEqual(len(logs.output), 1)

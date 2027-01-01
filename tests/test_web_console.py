@@ -12,22 +12,22 @@ from unittest import mock
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE_ROOT))
 
-from kanshasai_subtitles import (  # noqa: E402
+from kanshasai_subtitle_renderer import (  # noqa: E402
     embedded_web,
     live_cache,
     settings,
 )
-from kanshasai_subtitles import service as service_module  # noqa: E402
-from kanshasai_subtitles.errors import UNKNOWN_MESSAGE  # noqa: E402
-from kanshasai_subtitles.i18n import CATALOG_LANGUAGES  # noqa: E402
-from kanshasai_subtitles.service import ConsoleService  # noqa: E402
-from kanshasai_subtitles.specs import (  # noqa: E402
+from kanshasai_subtitle_renderer import service as service_module  # noqa: E402
+from kanshasai_subtitle_renderer.errors import UNKNOWN_MESSAGE  # noqa: E402
+from kanshasai_subtitle_renderer.i18n import CATALOG_LANGUAGES  # noqa: E402
+from kanshasai_subtitle_renderer.service import ConsoleService  # noqa: E402
+from kanshasai_subtitle_renderer.specs import (  # noqa: E402
     DEFAULT_PORT,
     LIVE_EVENT_DURATION_SECONDS,
 )
 
 try:
-    from kanshasai_subtitles import webapp as _webapp
+    from kanshasai_subtitle_renderer import webapp as _webapp
 
     HAS_FLASK = True
 except ModuleNotFoundError:
@@ -37,7 +37,7 @@ except ModuleNotFoundError:
 webapp = cast(Any, _webapp)
 
 
-OVERLAY_BROWSER = "Mozilla/5.0 Chrome/140.0.0.0 Safari/537.36 Kanshasai-Subtitles-Overlay"
+OVERLAY_BROWSER = "Mozilla/5.0 Chrome/140.0.0.0 Safari/537.36 Kanshasai-Subtitle-Renderer-Overlay"
 
 
 class FakeService:
@@ -51,7 +51,7 @@ class FakeService:
         self.pick_error = None
         self.settings_error = None
         self.config_payload: dict[str, Any] = {
-            "path": "D:/tmp/kanshasai-subtitles.config.json",
+            "path": "D:/tmp/kanshasai-subtitle-renderer.config.json",
             "config": {
                 "cache_path": None,
                 "language": None,
@@ -111,7 +111,7 @@ class WebConsoleRouteTest(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.service = ConsoleService(
             port=DEFAULT_PORT,
-            config_path=self.root / "kanshasai-subtitles.config.json",
+            config_path=self.root / "kanshasai-subtitle-renderer.config.json",
             run_dir=self.root,
         )
         self.app = webapp.create_app(self.service)
@@ -122,7 +122,7 @@ class WebConsoleRouteTest(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_embedded_web_module_matches_source_files(self) -> None:
-        source_root = PACKAGE_ROOT / "kanshasai_subtitles"
+        source_root = PACKAGE_ROOT / "kanshasai_subtitle_renderer"
         self.assertEqual(set(embedded_web.TEMPLATES), {"base.html", "index.html", "about.html", "subtitles.html"})
         static_root = source_root / "static"
         expected_static = {
@@ -223,12 +223,14 @@ class WebConsoleRouteTest(unittest.TestCase):
     def test_page_has_every_element_the_script_uses(self) -> None:
         # frontend.test.js 用假元素运行脚本，页面上少了元素只有这里能发现。
         text = self.client.get("/").get_data(as_text=True)
-        script = (PACKAGE_ROOT / "kanshasai_subtitles" / "static" / "app.js").read_text(encoding="utf-8")
+        script = (PACKAGE_ROOT / "kanshasai_subtitle_renderer" / "static" / "app.js").read_text(encoding="utf-8")
         ids = set(re.findall(r'\$\("#([\w-]+)', script))
         self.assertTrue(ids)
         self.assertLessEqual(ids, set(re.findall(r'\sid="([^"]+)"', text)))
         # 字幕一栏由 subtitle-panel.js 写入。
-        panel = (PACKAGE_ROOT / "kanshasai_subtitles" / "static" / "subtitle-panel.js").read_text(encoding="utf-8")
+        panel = (PACKAGE_ROOT / "kanshasai_subtitle_renderer" / "static" / "subtitle-panel.js").read_text(
+            encoding="utf-8"
+        )
         ids = set(re.findall(r'\$\("#([\w-]+)', panel))
         self.assertTrue(ids)
         self.assertLessEqual(ids, set(re.findall(r'\sid="([^"]+)"', text)))
@@ -744,9 +746,9 @@ class WebAppPortTest(unittest.TestCase):
             mock.patch.dict(
                 os.environ,
                 {
-                    "KANSHASAI_SUBTITLES_HOST": "192.168.1.20",
-                    "KANSHASAI_SUBTITLES_PORT": str(DEFAULT_PORT),
-                    "KANSHASAI_SUBTITLES_NO_BROWSER": "1",
+                    "KANSHASAI_SUBTITLE_RENDERER_HOST": "192.168.1.20",
+                    "KANSHASAI_SUBTITLE_RENDERER_PORT": str(DEFAULT_PORT),
+                    "KANSHASAI_SUBTITLE_RENDERER_NO_BROWSER": "1",
                 },
             ),
             mock.patch.object(webapp, "_can_bind", return_value=True),
@@ -765,10 +767,10 @@ class WebAppPortTest(unittest.TestCase):
             mock.patch.dict(
                 os.environ,
                 {
-                    "KANSHASAI_SUBTITLES_HOST": "0.0.0.0",
-                    "KANSHASAI_SUBTITLES_PORT": str(DEFAULT_PORT),
-                    "KANSHASAI_SUBTITLES_ALLOWED_HOSTS": "",
-                    "KANSHASAI_SUBTITLES_NO_BROWSER": "1",
+                    "KANSHASAI_SUBTITLE_RENDERER_HOST": "0.0.0.0",
+                    "KANSHASAI_SUBTITLE_RENDERER_PORT": str(DEFAULT_PORT),
+                    "KANSHASAI_SUBTITLE_RENDERER_ALLOWED_HOSTS": "",
+                    "KANSHASAI_SUBTITLE_RENDERER_NO_BROWSER": "1",
                 },
             ),
             mock.patch.object(webapp, "_can_bind", return_value=True),
@@ -787,10 +789,10 @@ class WebAppPortTest(unittest.TestCase):
             mock.patch.dict(
                 os.environ,
                 {
-                    "KANSHASAI_SUBTITLES_HOST": "0.0.0.0",
-                    "KANSHASAI_SUBTITLES_PORT": str(DEFAULT_PORT),
-                    "KANSHASAI_SUBTITLES_ALLOWED_HOSTS": "vrc.lan, console.local:17842, vrc.lan",
-                    "KANSHASAI_SUBTITLES_NO_BROWSER": "1",
+                    "KANSHASAI_SUBTITLE_RENDERER_HOST": "0.0.0.0",
+                    "KANSHASAI_SUBTITLE_RENDERER_PORT": str(DEFAULT_PORT),
+                    "KANSHASAI_SUBTITLE_RENDERER_ALLOWED_HOSTS": "vrc.lan, console.local:17842, vrc.lan",
+                    "KANSHASAI_SUBTITLE_RENDERER_NO_BROWSER": "1",
                 },
             ),
             mock.patch.object(webapp, "_can_bind", return_value=True),
@@ -811,8 +813,8 @@ class WebAppPortTest(unittest.TestCase):
             mock.patch.dict(
                 os.environ,
                 {
-                    "KANSHASAI_SUBTITLES_PORT": str(DEFAULT_PORT),
-                    "KANSHASAI_SUBTITLES_NO_BROWSER": "1",
+                    "KANSHASAI_SUBTITLE_RENDERER_PORT": str(DEFAULT_PORT),
+                    "KANSHASAI_SUBTITLE_RENDERER_NO_BROWSER": "1",
                 },
             ),
             mock.patch.object(
@@ -836,8 +838,8 @@ class WebAppPortTest(unittest.TestCase):
             mock.patch.dict(
                 os.environ,
                 {
-                    "KANSHASAI_SUBTITLES_PORT": str(DEFAULT_PORT),
-                    "KANSHASAI_SUBTITLES_NO_BROWSER": "1",
+                    "KANSHASAI_SUBTITLE_RENDERER_PORT": str(DEFAULT_PORT),
+                    "KANSHASAI_SUBTITLE_RENDERER_NO_BROWSER": "1",
                 },
             ),
             mock.patch.object(webapp, "_can_bind", return_value=True),
@@ -848,7 +850,7 @@ class WebAppPortTest(unittest.TestCase):
             exit_code = webapp.main()
         self.assertEqual(exit_code, 0)
         output = "\n".join(str(call.args[0]) for call in print_mock.call_args_list if call.args)
-        self.assertIn("Kanshasai Subtitles 控制台", output)
+        self.assertIn("“感谢祭字幕渲染器！”控制台", output)
         self.assertIn("演出结束前请保持这个窗口打开", output)
         self.assertIn("按 Ctrl+C 停止", output)
         app.run.assert_called_once()
@@ -859,8 +861,8 @@ class WebAppPortTest(unittest.TestCase):
             mock.patch.dict(
                 os.environ,
                 {
-                    "KANSHASAI_SUBTITLES_PORT": str(DEFAULT_PORT),
-                    "KANSHASAI_SUBTITLES_NO_BROWSER": "0",
+                    "KANSHASAI_SUBTITLE_RENDERER_PORT": str(DEFAULT_PORT),
+                    "KANSHASAI_SUBTITLE_RENDERER_NO_BROWSER": "0",
                 },
             ),
             mock.patch.object(webapp, "_can_bind", return_value=False),
@@ -884,8 +886,8 @@ class WebAppPortTest(unittest.TestCase):
             mock.patch.dict(
                 os.environ,
                 {
-                    "KANSHASAI_SUBTITLES_PORT": str(DEFAULT_PORT),
-                    "KANSHASAI_SUBTITLES_NO_BROWSER": "0",
+                    "KANSHASAI_SUBTITLE_RENDERER_PORT": str(DEFAULT_PORT),
+                    "KANSHASAI_SUBTITLE_RENDERER_NO_BROWSER": "0",
                 },
             ),
             mock.patch.object(
@@ -915,8 +917,8 @@ class WebAppPortTest(unittest.TestCase):
             mock.patch.dict(
                 os.environ,
                 {
-                    "KANSHASAI_SUBTITLES_PORT": str(DEFAULT_PORT),
-                    "KANSHASAI_SUBTITLES_NO_BROWSER": "1",
+                    "KANSHASAI_SUBTITLE_RENDERER_PORT": str(DEFAULT_PORT),
+                    "KANSHASAI_SUBTITLE_RENDERER_NO_BROWSER": "1",
                 },
             ),
             mock.patch.object(webapp, "_can_bind", return_value=True),
@@ -939,7 +941,7 @@ class EventScheduleTest(unittest.TestCase):
         self.service = ConsoleService(
             port=DEFAULT_PORT,
             local_tz=timezone.utc,
-            config_path=self.root / "kanshasai-subtitles.config.json",
+            config_path=self.root / "kanshasai-subtitle-renderer.config.json",
             run_dir=self.root,
         )
 
@@ -1037,7 +1039,7 @@ class ConsoleServiceCacheLocationTest(unittest.TestCase):
         self.service = ConsoleService(
             port=DEFAULT_PORT,
             local_tz=timezone.utc,
-            config_path=self.root / "kanshasai-subtitles.config.json",
+            config_path=self.root / "kanshasai-subtitle-renderer.config.json",
             run_dir=self.root,
         )
         self.target_patch = mock.patch.object(
@@ -1071,7 +1073,7 @@ class ConsoleServiceCacheLocationTest(unittest.TestCase):
 
     def test_manual_cache_location_is_persisted_and_restored(self) -> None:
         result = self.service.set_cache_location(str(self.root))
-        config_path = self.root / "kanshasai-subtitles.config.json"
+        config_path = self.root / "kanshasai-subtitle-renderer.config.json"
         stored = json.loads(config_path.read_text(encoding="utf-8"))
         self.assertEqual(stored["cache_path"], str(self.cache_root.resolve()))
         restored = ConsoleService(
@@ -1087,7 +1089,7 @@ class ConsoleServiceCacheLocationTest(unittest.TestCase):
         self.service.set_cache_location(str(self.cache_root))
         result = self.service.set_cache_location(None)
         self.assertEqual(result, {"mode": "auto", "path": None})
-        config_path = self.root / "kanshasai-subtitles.config.json"
+        config_path = self.root / "kanshasai-subtitle-renderer.config.json"
         stored = json.loads(config_path.read_text(encoding="utf-8"))
         self.assertIsNone(stored["cache_path"])
         restored = ConsoleService(
@@ -1099,7 +1101,7 @@ class ConsoleServiceCacheLocationTest(unittest.TestCase):
         self.assertEqual(restored.cache_location(), {"mode": "auto", "path": None})
 
     def test_invalid_persisted_cache_location_falls_back_to_auto(self) -> None:
-        config_path = self.root / "kanshasai-subtitles.config.json"
+        config_path = self.root / "kanshasai-subtitle-renderer.config.json"
         missing = str(self.root / "missing-cache")
         config_path.write_text(
             json.dumps({"language": "ja", "cache_path": missing}),
@@ -1192,7 +1194,7 @@ class ConsoleServiceConfigTest(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
-        self.config_path = self.root / "kanshasai-subtitles.config.json"
+        self.config_path = self.root / "kanshasai-subtitle-renderer.config.json"
         self.service = self._make_service()
         self.app = webapp.create_app(self.service)
         self.app.config.update(TESTING=True)
@@ -1277,7 +1279,9 @@ class ConsoleServiceConfigTest(unittest.TestCase):
         self.assertIn("只在本次运行有效", payload["warning"])
         self.assertEqual(self.config_path.read_text(encoding="utf-8"), "{not json")
         backups = [
-            path for path in self.root.iterdir() if path.name.startswith(".kanshasai-subtitles.config.json.invalid-")
+            path
+            for path in self.root.iterdir()
+            if path.name.startswith(".kanshasai-subtitle-renderer.config.json.invalid-")
         ]
         self.assertEqual(backups, [])
         config_payload = client.get("/api/config").get_json()
@@ -1302,7 +1306,7 @@ class ConsoleServiceConfigTest(unittest.TestCase):
         service = ConsoleService(
             port=DEFAULT_PORT,
             local_tz=timezone.utc,
-            config_path=blocked / "kanshasai-subtitles.config.json",
+            config_path=blocked / "kanshasai-subtitle-renderer.config.json",
             run_dir=self.root,
         )
         app = webapp.create_app(service)
@@ -1319,7 +1323,7 @@ class ConsoleServiceConfigTest(unittest.TestCase):
         self.assertIsNone(response.get_json()["config"]["language"])
 
     def test_a_failed_save_can_be_tried_again(self) -> None:
-        with mock.patch("kanshasai_subtitles.settings.os.replace", side_effect=PermissionError()):
+        with mock.patch("kanshasai_subtitle_renderer.settings.os.replace", side_effect=PermissionError()):
             self.assertEqual(self.client.post("/api/config", json={"language": "ja"}).status_code, 400)
         self.assertFalse(self.config_path.exists())
         response = self.client.post("/api/config", json={"language": "ja"})
@@ -1384,7 +1388,7 @@ class PackageEntryTest(unittest.TestCase):
         self.assertTrue((PACKAGE_ROOT / "uv.lock").is_file())
         self.assertFalse((PACKAGE_ROOT / "requirements.txt").exists())
         readme = (PACKAGE_ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("uv run python -m kanshasai_subtitles", readme)
+        self.assertIn("uv run python -m kanshasai_subtitle_renderer", readme)
 
 
 if __name__ == "__main__":

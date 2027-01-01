@@ -2,7 +2,7 @@ import sys
 import unittest
 from unittest import mock
 
-from kanshasai_subtitles import command_window
+from kanshasai_subtitle_renderer import command_window
 
 
 class CommandWindowTest(unittest.TestCase):

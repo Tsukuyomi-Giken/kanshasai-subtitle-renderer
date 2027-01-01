@@ -8,11 +8,11 @@ from unittest import mock
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE_ROOT))
 
-from kanshasai_subtitles import (  # noqa: E402
+from kanshasai_subtitle_renderer import (  # noqa: E402
     paths,
     settings,
 )
-from kanshasai_subtitles.settings import SettingsError, SettingsStore  # noqa: E402
+from kanshasai_subtitle_renderer.settings import SettingsError, SettingsStore  # noqa: E402
 
 
 class SettingsStoreTest(unittest.TestCase):
@@ -39,9 +39,11 @@ class SettingsStoreTest(unittest.TestCase):
     def test_default_path_is_in_run_directory(self) -> None:
         self.assertEqual(
             settings.default_config_path(),
-            paths.PROJECT_ROOT / "kanshasai-subtitles.config.json",
+            paths.PROJECT_ROOT / "kanshasai-subtitle-renderer.config.json",
         )
-        self.assertEqual(SettingsStore().path, (paths.PROJECT_ROOT / "kanshasai-subtitles.config.json").resolve())
+        self.assertEqual(
+            SettingsStore().path, (paths.PROJECT_ROOT / "kanshasai-subtitle-renderer.config.json").resolve()
+        )
 
     def test_defaults_match_ui_defaults(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -55,7 +57,7 @@ class SettingsStoreTest(unittest.TestCase):
 
     def test_write_and_read_roundtrip(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            config_path = Path(tmp) / "nested" / "kanshasai-subtitles.config.json"
+            config_path = Path(tmp) / "nested" / "kanshasai-subtitle-renderer.config.json"
             store = SettingsStore(config_path)
             updated = store.update(
                 {

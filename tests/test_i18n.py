@@ -10,8 +10,8 @@ from unittest import mock
 from babel.messages.pofile import read_po
 from flask.testing import FlaskClient
 from fontTools.ttLib import TTFont
-from kanshasai_subtitles import embedded_web, i18n, settings
-from kanshasai_subtitles.webapp import create_app
+from kanshasai_subtitle_renderer import embedded_web, i18n, settings
+from kanshasai_subtitle_renderer.webapp import create_app
 
 SOURCE = Path(i18n.__file__).resolve().parent
 LOCALE_ROOT = SOURCE / "locale"
@@ -134,11 +134,12 @@ class I18nTest(unittest.TestCase):
                 client = _client(language=chosen)
                 headers = {"Accept-Language": browser} if browser else {}
                 messages = i18n.messages_for(expected)
-                for path, title in (("/", "Kanshasai Subtitles"), ("/about", "关于此软件")):
+                for path, title in (("/", "感谢祭字幕渲染器！"), ("/about", "关于此软件")):
                     with self.subTest(path=path):
                         page = client.get(path, headers=headers).get_data(as_text=True)
                         self.assertIn(f'<html lang="{expected}">', page)
-                        self.assertIn(f"<h1>{messages.get(title, title)}</h1>", page)
+                        # 首页标题末尾的感叹号由样式画出，文字里没有。
+                        self.assertIn(f"<h1>{messages.get(title, title).rstrip('！')}</h1>", page)
                         for label in ("跟随系统", "浅色", "深色"):
                             self.assertIn(f">{messages.get(label, label)}<", page)
 
@@ -177,11 +178,12 @@ class I18nTest(unittest.TestCase):
         self.assertEqual([chr(code) for code in sorted(covered - in_font)], [])
         # 标题字体没有韩文，韩语的标题整行用普通字体。
         self.assertIn(":lang(ko) h1 { font-family: var(--sans); }", style)
-        titles = {"Kanshasai Subtitles", "MENU", "关于此软件"}
+        titles = {"感谢祭字幕渲染器", "MENU", "关于此软件"}
         for language in i18n.CATALOG_LANGUAGES:
             if language == "ko":
                 continue
-            titles.add(i18n.messages_for(language)["关于此软件"])
+            messages = i18n.messages_for(language)
+            titles.update(messages[title].rstrip("！") for title in ("感谢祭字幕渲染器！", "关于此软件"))
         for text in titles:
             self.assertEqual([char for char in text if ord(char) not in covered], [], text)
         # 标题里没有的字不放进字体。

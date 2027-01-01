@@ -55,7 +55,7 @@ std::string current_exception_text() {
 
 void log_debug(std::string_view message) noexcept {
     try {
-        OutputDebugStringW((L"kanshasai-subtitles-overlay: " + to_wide(message) + L"\n").c_str());
+        OutputDebugStringW((L"kanshasai-subtitle-renderer-overlay: " + to_wide(message) + L"\n").c_str());
     } catch (...) {
     }
 }

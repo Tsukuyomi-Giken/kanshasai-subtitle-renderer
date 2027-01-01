@@ -1,12 +1,12 @@
 # 文件与文件夹
 
-运行目录是 `kanshasai-subtitles.exe` 所在的文件夹；从源码运行时是仓库根目录。
+运行目录是 `kanshasai-subtitle-renderer.exe` 所在的文件夹；从源码运行时是仓库根目录。
 
 ## 发布包里的文件
 
 | 路径 | 内容 |
 | --- | --- |
-| `kanshasai-subtitles.exe`、`_internal/` | 控制台程序，两者要放在一起 |
+| `kanshasai-subtitle-renderer.exe`、`_internal/` | 控制台程序，两者要放在一起 |
 | `subtitles/` | 空文件夹，放[自己的字幕](web-console.md#字幕) |
 | `subtitle-renderer/` | 绘制字幕的组件和它的许可。缺少或改动后不显示字幕 |
 | `steamvr-overlay/` | SteamVR 组件：SteamVR 面板，以及头显和 VRChat 窗口上的字幕。可以删除，删除后只能在 OBS 或浏览器里显示字幕 |
@@ -15,17 +15,17 @@
 
 删除 `steamvr-overlay/` 前，先取消勾选[随 SteamVR 自动启动](web-console.md#随-steamvr-自动启动)。
 
-更换新版本时，把 `subtitles` 里的字幕和 `kanshasai-subtitles.config.json` 复制到新文件夹。
+更换新版本时，把 `subtitles` 里的字幕和 `kanshasai-subtitle-renderer.config.json` 复制到新文件夹。
 
 ## 工具写入的文件
 
 | 位置 | 内容 |
 | --- | --- |
-| 运行目录的 `kanshasai-subtitles.config.json` | [保存的设置](web-console.md#保存的设置) |
-| `%LocalAppData%\Kanshasai-Subtitles\overlay-webview` | SteamVR 组件显示网页时产生的浏览器文件 |
-| 临时文件夹里的 `kanshasai-subtitles-overlay-*` | SteamVR 组件的运行状态，结束后自动删除 |
+| 运行目录的 `kanshasai-subtitle-renderer.config.json` | [保存的设置](web-console.md#保存的设置) |
+| `%LocalAppData%\Kanshasai-Subtitle-Renderer\overlay-webview` | SteamVR 组件显示网页时产生的浏览器文件 |
+| 临时文件夹里的 `kanshasai-subtitle-renderer-overlay-*` | SteamVR 组件的运行状态，结束后自动删除 |
 
-删除工具时，先关闭控制台，再删除工具的文件夹和 `%LocalAppData%\Kanshasai-Subtitles`。
+删除工具时，先关闭控制台，再删除工具的文件夹和 `%LocalAppData%\Kanshasai-Subtitle-Renderer`。
 
 ## 只读取的文件
 

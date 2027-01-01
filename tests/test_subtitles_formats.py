@@ -6,8 +6,8 @@ from unittest import mock
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE_ROOT))
 
-from kanshasai_subtitles.subtitles import formats  # noqa: E402
-from kanshasai_subtitles.subtitles.formats import AssFormat, SrtFormat, SsaFormat, SubtitleError, VttFormat  # noqa: E402
+from kanshasai_subtitle_renderer.subtitles import formats  # noqa: E402
+from kanshasai_subtitle_renderer.subtitles.formats import AssFormat, SrtFormat, SsaFormat, SubtitleError, VttFormat  # noqa: E402
 
 SCRIPT = """[Script Info]
 ; 测试用

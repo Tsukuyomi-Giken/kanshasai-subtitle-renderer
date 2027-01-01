@@ -1,4 +1,4 @@
-# kanshasai-subtitles-steamvr-overlay.exe：在 SteamVR 面板里显示控制台，或在桌面的 VRChat 窗口上显示字幕。
+# kanshasai-subtitle-renderer-steamvr-overlay.exe：在 SteamVR 面板里显示控制台，或在桌面的 VRChat 窗口上显示字幕。
 # Windows 上构建全部内容，其他系统只构建 src/core 和它的测试。
 cmake_minimum_required(VERSION 3.24)
 
@@ -10,7 +10,7 @@ if(package_version STREQUAL "")
   message(FATAL_ERROR "No version found in pyproject.toml.")
 endif()
 
-project(kanshasai-subtitles-steamvr-overlay VERSION "${package_version}" LANGUAGES CXX)
+project(kanshasai-subtitle-renderer-steamvr-overlay VERSION "${package_version}" LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -83,7 +83,7 @@ include(third_party/dependencies.cmake)
 
 configure_file(src/win/ksub_version.h.in generated/ksub_version.h @ONLY)
 
-add_executable(kanshasai-subtitles-steamvr-overlay WIN32
+add_executable(kanshasai-subtitle-renderer-steamvr-overlay WIN32
   src/win/app.cpp
   src/win/autolaunch.cpp
   src/win/common.cpp
@@ -103,16 +103,16 @@ add_executable(kanshasai-subtitles-steamvr-overlay WIN32
 # overlay.rc 会嵌入 app_manifest.xml，清单改动后资源也要重新编译。
 set_source_files_properties(src/win/overlay.rc PROPERTIES
   OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/win/app_manifest.xml")
-target_include_directories(kanshasai-subtitles-steamvr-overlay PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
-target_compile_definitions(kanshasai-subtitles-steamvr-overlay PRIVATE
+target_include_directories(kanshasai-subtitle-renderer-steamvr-overlay PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+target_compile_definitions(kanshasai-subtitle-renderer-steamvr-overlay PRIVATE
   NOMINMAX UNICODE _UNICODE WIN32_LEAN_AND_MEAN WINVER=0x0A00 _WIN32_WINNT=0x0A00)
-target_link_libraries(kanshasai-subtitles-steamvr-overlay PRIVATE
+target_link_libraries(kanshasai-subtitle-renderer-steamvr-overlay PRIVATE
   ksub_core ksub_warnings ksub_openvr ksub_webview2 CoreMessaging d3d11 dwmapi dxgi runtimeobject)
-target_link_options(kanshasai-subtitles-steamvr-overlay PRIVATE
+target_link_options(kanshasai-subtitle-renderer-steamvr-overlay PRIVATE
   /MANIFEST:NO              # 清单由 overlay.rc 嵌入，链接器不再生成一份
   /DEPENDENTLOADFLAG:0x800  # 系统 DLL 只从 System32 载入，不会载入程序文件夹里的同名文件
 )
 
 # 增减文件时，同步修改 packaging/build_overlay.py 里的 OVERLAY_FILES。icon.png 由那个脚本生成。
-install(TARGETS kanshasai-subtitles-steamvr-overlay RUNTIME DESTINATION .)
+install(TARGETS kanshasai-subtitle-renderer-steamvr-overlay RUNTIME DESTINATION .)
 install(FILES kanshasai-subtitles.vrmanifest "${KSUB_OPENVR_DLL}" "${KSUB_LICENSES}" DESTINATION .)

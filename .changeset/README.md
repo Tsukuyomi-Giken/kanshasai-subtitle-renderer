@@ -8,13 +8,13 @@
 
 ```markdown
 ---
-"kanshasai-subtitles": minor
+"kanshasai-subtitle-renderer": minor
 ---
 
 字幕可以调整大小。
 ```
 
-- 包名只能是 `kanshasai-subtitles`。一个 PR 可以写多个片段。
+- 包名只能是 `kanshasai-subtitle-renderer`。一个 PR 可以写多个片段。
 - 升位只能是 `patch`、`minor` 或 `major`，怎么选见[版本规范](../docs/maintenance/versioning.md)。多个片段同时存在时取最高级。
 - 正文不能为空，会进入 `CHANGELOG.md` 和 GitHub Release 的说明。
 - `README.md`、`config.json` 和其他非 `.md` 文件不当作片段。

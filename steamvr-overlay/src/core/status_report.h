@@ -7,7 +7,7 @@
 
 namespace ksub {
 
-// 数值也是进程的退出代码。修改这里或下面的状态名时，同步修改 kanshasai_subtitles/steamvr_overlay.py。
+// 数值也是进程的退出代码。修改这里或下面的状态名时，同步修改 kanshasai_subtitle_renderer/steamvr_overlay.py。
 enum class Status : int {
     ok = 0,
     invalid_arguments = 2,

@@ -12,8 +12,8 @@ dist/
 
 # 运行时写出的文件和用户自己的字幕
 /subtitles/
-kanshasai-subtitles.config.json
-.kanshasai-subtitles.config.json.*
+kanshasai-subtitle-renderer.config.json
+.kanshasai-subtitle-renderer.config.json.*
 
 # VRChat 的缓存：里面有玩家去过的世界和别人的模型
 Cache-WindowsPlayer/

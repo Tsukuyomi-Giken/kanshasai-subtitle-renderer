@@ -16,7 +16,7 @@ const std::string root = "C:\\";
 const std::string root = "/";
 #endif
 // 一个中文名的文件夹，和一个带空格的文件夹。
-const std::string folder = root + "\xE6\x98\xA0\xE5\xB9\xBB/Kanshasai Subtitles/";
+const std::string folder = root + "\xE6\x98\xA0\xE5\xB9\xBB/Kanshasai Subtitle Renderer/";
 const std::string icon = folder + "icon.png";
 const std::string manifest = folder + "kanshasai-subtitles.vrmanifest";
 

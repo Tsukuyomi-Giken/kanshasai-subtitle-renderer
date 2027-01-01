@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Changesets 风格的 Kanshasai Subtitles 发布管理。
+"""Changesets 风格的 Kanshasai Subtitle Renderer 发布管理。
 
 每个待发布的改动在 .changeset/<slug>.md 写一个片段，frontmatter 里只写
-"kanshasai-subtitles": patch|minor|major，后面是发布说明。发布时读取所有片段，
+"kanshasai-subtitle-renderer": patch|minor|major，后面是发布说明。发布时读取所有片段，
 取最高的 bump，更新三处版本和 CHANGELOG.md，
 默认删除已消费的片段。`version` 命令按指定的语义化版本发布，或输入 `alpha`
 按当前版本生成 alpha 快照；片段仍作为该版本的说明被消费，没有片段时也会更新
@@ -25,10 +25,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
-PACKAGE_NAME = "kanshasai-subtitles"
+PACKAGE_NAME = "kanshasai-subtitle-renderer"
 CHANGESET_DIR = Path(".changeset")
 PYPROJECT = Path("pyproject.toml")
-INIT_FILE = Path("kanshasai_subtitles") / "__init__.py"
+INIT_FILE = Path("kanshasai_subtitle_renderer") / "__init__.py"
 UV_LOCK = Path("uv.lock")
 CHANGELOG = Path("CHANGELOG.md")
 CHANGELOG_TITLE = "# 更新日志"

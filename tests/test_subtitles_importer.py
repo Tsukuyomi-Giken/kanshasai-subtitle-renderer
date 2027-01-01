@@ -12,10 +12,10 @@ from pathlib import Path
 from typing import Optional
 from unittest import mock
 
-from kanshasai_subtitles.subtitles import importer, packs
-from kanshasai_subtitles.subtitles.formats import SubtitleError
-from kanshasai_subtitles.subtitles.importer import import_subtitles
-from kanshasai_subtitles.subtitles.packs import MAX_FONTS, MAX_PACKS, PackLibrary
+from kanshasai_subtitle_renderer.subtitles import importer, packs
+from kanshasai_subtitle_renderer.subtitles.formats import SubtitleError
+from kanshasai_subtitle_renderer.subtitles.importer import import_subtitles
+from kanshasai_subtitle_renderer.subtitles.packs import MAX_FONTS, MAX_PACKS, PackLibrary
 
 ASS = "[Script Info]\n[V4+ Styles]\nStyle: CN,Example\n[Events]\nDialogue: 0,0:00:01.00,0:00:02.00,CN,,0,0,0,,甲\n"
 SRT = "1\n00:00:01,000 --> 00:00:02,000\n乙\n"

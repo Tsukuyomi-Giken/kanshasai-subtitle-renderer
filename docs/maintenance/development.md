@@ -16,10 +16,10 @@ uv run python packaging/build_renderer.py
 ## 运行
 
 ```powershell
-uv run python -m kanshasai_subtitles
+uv run python -m kanshasai_subtitle_renderer
 ```
 
-从源码运行时，运行目录是仓库根目录，字幕放在 `subtitles/`，设置保存在 `kanshasai-subtitles.config.json`，两者都不进入 Git。不想打开浏览器和 SteamVR 组件时，把环境变量 `KANSHASAI_SUBTITLES_NO_BROWSER` 设为 `1`；其他变量见[环境变量](../reference/web-console.md#环境变量)。
+从源码运行时，运行目录是仓库根目录，字幕放在 `subtitles/`，设置保存在 `kanshasai-subtitle-renderer.config.json`，两者都不进入 Git。不想打开浏览器和 SteamVR 组件时，把环境变量 `KANSHASAI_SUBTITLE_RENDERER_NO_BROWSER` 设为 `1`；其他变量见[环境变量](../reference/web-console.md#环境变量)。
 
 改了 `templates/`、`static/` 或翻译后，要先[重新生成内嵌的页面](#页面)，再重新启动控制台。
 
@@ -39,7 +39,7 @@ node --test tests/frontend.test.js tests/subtitles.test.js
 
 - 打包的部分测试需要 7-Zip。
 - 所有函数都要写类型注解，由 Ruff 检查。
-- 测试不启动真正的程序，不打开浏览器，也不占用控制台的端口。调用 `webapp.main()` 的测试要设置 `KANSHASAI_SUBTITLES_NO_BROWSER=1`，或替换打开浏览器的函数。
+- 测试不启动真正的程序，不打开浏览器，也不占用控制台的端口。调用 `webapp.main()` 的测试要设置 `KANSHASAI_SUBTITLE_RENDERER_NO_BROWSER=1`，或替换打开浏览器的函数。
 - SteamVR 组件有自己的 C++ 测试，见[测试](steamvr-overlay.md#测试)。
 
 自动测试不包括 VRChat、SteamVR 和头显。改了计时、字幕页面或 SteamVR 组件后，要在实际环境里试一次。
@@ -49,14 +49,14 @@ node --test tests/frontend.test.js tests/subtitles.test.js
 | 工作流 | 什么时候运行 | 内容 |
 | --- | --- | --- |
 | [`ci.yml`](../../.github/workflows/ci.yml) | 每次推送和 PR | 上面的全部检查，能否生成字幕渲染器，以及在 Windows 上运行 Python 测试 |
-| [`kanshasai-subtitles-overlay.yml`](../../.github/workflows/kanshasai-subtitles-overlay.yml) | 改了 `steamvr-overlay/`、`packaging/build_overlay.py` 或这个工作流 | 编译 SteamVR 组件，运行 C++ 测试，并提供构建产物 |
+| [`kanshasai-subtitle-renderer-overlay.yml`](../../.github/workflows/kanshasai-subtitle-renderer-overlay.yml) | 改了 `steamvr-overlay/`、`packaging/build_overlay.py` 或这个工作流 | 编译 SteamVR 组件，运行 C++ 测试，并提供构建产物 |
 | [`links.yml`](../../.github/workflows/links.yml) | 改了 Markdown 文件或这个工作流 | 检查仓库内的链接 |
 | [`security.yml`](../../.github/workflows/security.yml) | 每次推送和 PR | 检查提交里有没有密钥，检查工作流的写法 |
 | [`release.yml`](../../.github/workflows/release.yml) | 维护者手动运行 | [发布新版本](releasing.md#发布步骤) |
 
 ## 源码分工
 
-`kanshasai_subtitles/`：
+`kanshasai_subtitle_renderer/`：
 
 | 文件 | 内容 |
 | --- | --- |
@@ -64,7 +64,7 @@ node --test tests/frontend.test.js tests/subtitles.test.js
 | `service.py` | 缓存位置、状态、设置和官方场次 |
 | `live_cache.py` | 查找 Live 缓存，读出开演时间和方式。不写任何文件 |
 | `subtitles/` | 字幕文件、字体、渲染器和演出进度，见[字幕包与字幕格式](subtitles.md) |
-| `steamvr_overlay.py`、`desktop_subtitles.py` | 启动 SteamVR 组件，在头显或 VRChat 窗口上显示字幕；读写“随 SteamVR 自动启动 Kanshasai Subtitles” |
+| `steamvr_overlay.py`、`desktop_subtitles.py` | 启动 SteamVR 组件，在头显或 VRChat 窗口上显示字幕；读写“随 SteamVR 自动启动‘感谢祭字幕渲染器！’” |
 | `processes.py` | 检查 VRChat、SteamVR 和 SteamVR 组件是否在运行 |
 | `settings.py` | 读写设置 |
 | `errors.py` | 把系统错误换成用户能看懂的短句 |
@@ -85,7 +85,7 @@ node --test tests/frontend.test.js tests/subtitles.test.js
 | `translations.py` | 更新翻译文件 |
 | `build_renderer.py` | 生成字幕渲染器 |
 | `build_overlay.py` | 编译 SteamVR 组件 |
-| `entrypoint.py`、`kanshasai-subtitles.spec` | 发布包里 exe 的入口和自检、PyInstaller 配置 |
+| `entrypoint.py`、`kanshasai-subtitle-renderer.spec` | 发布包里 exe 的入口和自检、PyInstaller 配置 |
 | `package_release.py` | 检查并压缩发布包 |
 | `README.txt` | 发布包附带的说明 |
 | `subtitle-renderer/` | 字幕渲染器附带的说明和许可 |
@@ -110,7 +110,7 @@ node --test tests/frontend.test.js tests/subtitles.test.js
 
 ## 翻译
 
-原文是简体中文，译文有繁体中文、日文和英文。
+原文是简体中文，译文有繁体中文、日文、英文、韩文和越南文。
 
 | 位置 | 写法 |
 | --- | --- |
@@ -128,7 +128,7 @@ node --test tests/frontend.test.js tests/subtitles.test.js
 
 ## 标题字体
 
-页面标题使用 Kaguya Pop Sans，许可见 [`OFL.txt`](../../kanshasai_subtitles/static/fonts/OFL.txt)。网页里的 `static/fonts/KaguyaPopSans-title.woff2` 只含标题用到的字。字体里没有韩文，韩语的标题用普通字体。
+页面标题使用 Kaguya Pop Sans，许可见 [`OFL.txt`](../../kanshasai_subtitle_renderer/static/fonts/OFL.txt)。网页里的 `static/fonts/KaguyaPopSans-title.woff2` 只含标题用到的字。字体里没有韩文，韩语的标题用普通字体。
 
 标题或它的译文出现新的字，或不再使用某个字时：
 
@@ -137,7 +137,7 @@ node --test tests/frontend.test.js tests/subtitles.test.js
 
    ```powershell
    git lfs pull --include "packaging/fonts/*"
-   uv run pyftsubset packaging/fonts/KaguyaPopSans.ttf --unicodes="<unicode-range 的内容>" --layout-features=kern,palt --name-IDs="*" --flavor=woff2 --output-file=kanshasai_subtitles/static/fonts/KaguyaPopSans-title.woff2
+   uv run pyftsubset packaging/fonts/KaguyaPopSans.ttf --unicodes="<unicode-range 的内容>" --layout-features=kern,palt --name-IDs="*" --flavor=woff2 --output-file=kanshasai_subtitle_renderer/static/fonts/KaguyaPopSans-title.woff2
    ```
 
 3. 运行 `uv run python packaging/embed_web.py`。

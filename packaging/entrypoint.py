@@ -1,4 +1,4 @@
-"""Windows 发布包里 Kanshasai Subtitles 的启动入口。"""
+"""Windows 发布包里 Kanshasai Subtitle Renderer 的启动入口。"""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ def _self_check() -> int:
         checks.append(entry)
 
     try:
-        from kanshasai_subtitles import __version__, embedded_web, i18n, live_cache, paths, webapp
+        from kanshasai_subtitle_renderer import __version__, embedded_web, i18n, live_cache, paths, webapp
     except Exception as exc:
         print(json.dumps({"ok": False, "error": f"{type(exc).__name__}: {exc}"}, indent=2))
         return 1
@@ -39,7 +39,7 @@ def _self_check() -> int:
     )
     overlay_dir = exe_dir / "steamvr-overlay"
     overlay_files = (
-        "kanshasai-subtitles-steamvr-overlay.exe",
+        "kanshasai-subtitle-renderer-steamvr-overlay.exe",
         "openvr_api.dll",
         "kanshasai-subtitles.vrmanifest",
         "icon.png",
@@ -62,11 +62,11 @@ def _self_check() -> int:
 
         key = b"\x00" * 16
         nonce = b"\x00" * 12
-        ciphertext, tag = AES.new(key, AES.MODE_GCM, nonce=nonce).encrypt_and_digest(b"kanshasai-subtitles")
+        ciphertext, tag = AES.new(key, AES.MODE_GCM, nonce=nonce).encrypt_and_digest(b"kanshasai-subtitle-renderer")
         plaintext = AES.new(key, AES.MODE_GCM, nonce=nonce).decrypt_and_verify(ciphertext, tag)
-        record("AES-GCM round trip", plaintext == b"kanshasai-subtitles")
+        record("AES-GCM round trip", plaintext == b"kanshasai-subtitle-renderer")
 
-        sample = b"kanshasai-subtitles" * 64
+        sample = b"kanshasai-subtitle-renderer" * 64
         compressed = lz4.block.compress(sample, store_size=False)
         record(
             "lz4.block round trip",
@@ -93,12 +93,12 @@ def _self_check() -> int:
             favicon = client.get("/favicon.ico")
         record(
             "Flask renders the embedded template",
-            index.status_code == 200 and b"Kanshasai Subtitles" in index.data,
+            index.status_code == 200 and b"app.js" in index.data,
             {"status": index.status_code},
         )
         record(
             "Flask renders the embedded about page",
-            about.status_code == 200 and b"Kanshasai Subtitles" in about.data,
+            about.status_code == 200 and b"about.js" in about.data,
             {"status": about.status_code},
         )
         record(
@@ -164,7 +164,7 @@ def main() -> int:
     if "--self-check" in sys.argv[1:]:
         return _self_check()
 
-    from kanshasai_subtitles.webapp import main as run
+    from kanshasai_subtitle_renderer.webapp import main as run
 
     return run()
 

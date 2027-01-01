@@ -25,15 +25,15 @@
 
 ## 标签
 
-Git 标签和 GitHub Release 的标题都是 `kanshasai-subtitles@<版本>`，例如 `kanshasai-subtitles@1.0.0`。不加 `v` 前缀，也不加系统或架构后缀。
+Git 标签和 GitHub Release 的标题都是 `kanshasai-subtitle-renderer@<版本>`，例如 `kanshasai-subtitle-renderer@1.0.0`。不加 `v` 前缀，也不加系统或架构后缀。
 
 ## 版本记在哪里
 
 版本写在三处，必须一致：
 
 - `pyproject.toml` 的 `project.version`；
-- `kanshasai_subtitles/__init__.py` 的 `__version__`；
-- `uv.lock` 里 `kanshasai-subtitles` 包的 `version`。
+- `kanshasai_subtitle_renderer/__init__.py` 的 `__version__`；
+- `uv.lock` 里 `kanshasai-subtitle-renderer` 包的 `version`。
 
 平时不手动修改，发布时由 `scripts/release_changesets.py` 一起更新。升哪一位写在[发布片段](../../.changeset/README.md)里。
 

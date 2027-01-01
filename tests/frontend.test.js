@@ -9,10 +9,10 @@ const {
   formatEventTime,
   formatUtcOffset,
   messageParts,
-} = require("../kanshasai_subtitles/static/ui-helpers.js");
-const { createTranslator, interpolate } = require("../kanshasai_subtitles/static/client-i18n.js");
+} = require("../kanshasai_subtitle_renderer/static/ui-helpers.js");
+const { createTranslator, interpolate } = require("../kanshasai_subtitle_renderer/static/client-i18n.js");
 
-const STATIC_DIR = path.join(__dirname, "..", "kanshasai_subtitles", "static");
+const STATIC_DIR = path.join(__dirname, "..", "kanshasai_subtitle_renderer", "static");
 
 // 像浏览器里的普通脚本一样运行，读写的全局对象由测试提供。
 const runScripts = (globals, ...filenames) => {
@@ -80,7 +80,7 @@ test("messageParts separates what happened from what to do", () => {
 
 test("each page loads the helper scripts before its own script", () => {
   const template = (name) => (
-    fs.readFileSync(path.join(__dirname, "..", "kanshasai_subtitles", "templates", `${name}.html`), "utf8")
+    fs.readFileSync(path.join(__dirname, "..", "kanshasai_subtitle_renderer", "templates", `${name}.html`), "utf8")
   );
   const base = template("base");
   const helpers = base.indexOf("filename='ui-helpers.js'");
@@ -356,7 +356,7 @@ const openConsole = async (status = readyStatus(), { load, server, missing, subt
   // 时间不会自己走，由测试触发：检查演出进度和检查状态。
   const intervals = {};
   const page = { reloads: 0, configEvents: 0 };
-  document.addEventListener("kanshasai-subtitles:config", () => { page.configEvents += 1; });
+  document.addEventListener("kanshasai-subtitle-renderer:config", () => { page.configEvents += 1; });
   const window = {
     setInterval: (run, delay) => { intervals[delay] = run; },
     location: { reload: () => { page.reloads += 1; } },
@@ -420,7 +420,7 @@ test("the status line follows the show and the subtitle section", async () => {
   await page.checkClock();
   assert.deepEqual(page.summary(), ["ready", "演出进行中"]);
   page.find("#subtitle-panel").dataset.state = "off";
-  page.document.dispatchEvent(new FakeEvent("kanshasai-subtitles:panel"));
+  page.document.dispatchEvent(new FakeEvent("kanshasai-subtitle-renderer:panel"));
   assert.deepEqual(page.summary(), ["idle", "不显示字幕"]);
 });
 
@@ -473,7 +473,7 @@ test("a settings file that cannot be read is reported with what to do", async ()
   assert.equal(
     page.find("#warnings").text,
     "配置读取失败，已回退默认值：文件格式无效。修改不会保存。\n"
-    + "请检查或删除运行目录下的 kanshasai-subtitles.config.json，然后刷新页面。",
+    + "请检查或删除运行目录下的 kanshasai-subtitle-renderer.config.json，然后刷新页面。",
   );
   assert.equal(page.find("#refresh-button").hidden, false);
   // 服务器写的部分已经翻译，页面自己的部分用同一种语言。
@@ -796,7 +796,7 @@ test("the subtitle section is always shown and says what it found", async () => 
   const state = { list: subtitleList([], { selection: null }) };
   const page = await openSubtitlePanel(() => [200, state.list]);
   let events = 0;
-  page.document.addEventListener("kanshasai-subtitles:panel", () => { events += 1; });
+  page.document.addEventListener("kanshasai-subtitle-renderer:panel", () => { events += 1; });
   // 没有字幕时只有一句话，没有可以选的。
   assert.deepEqual(page.hint(), ["status", "请在下面导入字幕。"]);
   assert.deepEqual(page.rows(), []);
@@ -858,11 +858,11 @@ test("subtitles beyond the limit are counted until some are moved away", async (
 });
 
 test("a refused subtitle choice shows the reason and what to do, and goes back", async () => {
-  const refused = "配置读取失败，这次修改没有保存。\n请检查或删除运行目录下的 kanshasai-subtitles.config.json，然后刷新页面。";
+  const refused = "配置读取失败，这次修改没有保存。\n请检查或删除运行目录下的 kanshasai-subtitle-renderer.config.json，然后刷新页面。";
   for (const [name, answer, lines] of [
     ["unreadable settings", [400, { ok: false, error: refused }], [
       "配置读取失败，这次修改没有保存。",
-      "next|请检查或删除运行目录下的 kanshasai-subtitles.config.json，然后刷新页面。",
+      "next|请检查或删除运行目录下的 kanshasai-subtitle-renderer.config.json，然后刷新页面。",
     ]],
     ["file removed", [404, { ok: false, error: "找不到这个字幕包。" }], [
       "找不到这个字幕包。",
@@ -905,7 +905,7 @@ test("subtitles chosen on the other page are shown, and the shown choice can be 
   await page.choose("b");
   assert.deepEqual(state.sent, [{ pack: "b", language: "ja" }]);
   state.selection = { pack: "a", language: null };
-  await page.receive("kanshasai-subtitles:config");
+  await page.receive("kanshasai-subtitle-renderer:config");
   assert.deepEqual(page.chosen(), ["a"]);
 });
 
