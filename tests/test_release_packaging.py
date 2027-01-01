@@ -722,20 +722,13 @@ class RepositoryContractTests(unittest.TestCase):
         for token in (
             "name: Release Kanshasai Subtitles",
             "workflow_dispatch:",
-            "version:",
-            "required: true",
-            "alpha（按当前版本自动生成 alpha 快照）",
             "runs-on: ubuntu-latest",
             "runs-on: windows-latest",
             "ref: main",
-            "fetch-depth: 0",
-            'python scripts/release_changesets.py version "$VERSION_INPUT"',
-            "github-actions[bot]",
-            "41898282+github-actions[bot]@users.noreply.github.com",
-            "chore(release): kanshasai-subtitles@$VERSION",
-            'git tag "$TAG"',
+            "python scripts/release_changesets.py current",
             'git ls-remote --tags origin "refs/tags/$TAG"',
-            'git push --atomic origin "HEAD:refs/heads/main" "refs/tags/$TAG"',
+            'git tag "$TAG"',
+            'git push origin "refs/tags/$TAG"',
             "needs: prepare",
             "ref: ${{ needs.prepare.outputs.tag }}",
             "RELEASE_TAG: ${{ needs.prepare.outputs.tag }}",
@@ -768,6 +761,9 @@ class RepositoryContractTests(unittest.TestCase):
             self.assertIn(token, text)
         self.assertNotIn("push:", text)
         self.assertNotIn("workflow_call:", text)
+        # main 受保护，工作流只推送 tag。
+        self.assertNotIn("git commit", text)
+        self.assertNotIn("HEAD:refs/heads/main", text)
         self.assertGreaterEqual(text.count("contents: write"), 2)
         self.assertNotIn("secrets.", text)
         self.assertNotIn("--force", text)

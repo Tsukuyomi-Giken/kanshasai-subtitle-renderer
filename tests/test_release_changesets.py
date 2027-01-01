@@ -583,6 +583,21 @@ class ExplicitVersionTests(unittest.TestCase):
         self.assertEqual(tree(repo.root), before)
 
 
+class CurrentTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.repo = RepoFixture(self)
+
+    def test_current_returns_the_version_and_tag_without_changes(self) -> None:
+        before = tree(self.repo.root)
+        self.assertEqual(rc.current(self.repo.root), {"version": "1.0.0", "tag": "kanshasai-subtitles@1.0.0"})
+        self.assertEqual(tree(self.repo.root), before)
+
+    def test_current_refuses_when_fragments_are_not_in_a_version_yet(self) -> None:
+        self.repo.add_fragment("add-feature.md", "minor", "新增功能。")
+        with self.assertRaisesRegex(rc.ReleaseError, "1 个变更片段"):
+            rc.current(self.repo.root)
+
+
 class NotesTests(unittest.TestCase):
     def setUp(self) -> None:
         self.repo = RepoFixture(self)
@@ -680,6 +695,14 @@ class CommandLineTests(unittest.TestCase):
             "released=true\nversion=1.1.0\ntag=kanshasai-subtitles@1.1.0\nprerelease=false\nchannel=stable\n",
         )
         self.assertIn("prerelease=false", stdout)
+
+    def test_current_command_writes_outputs(self) -> None:
+        github_output = self.outputs / "github-output.txt"
+        code, stdout, stderr = run_cli(
+            ["current", "--root", str(self.repo.root)], {"GITHUB_OUTPUT": str(github_output)}
+        )
+        self.assertEqual(code, 0, stderr)
+        self.assertEqual(read_text(github_output), "version=1.0.0\ntag=kanshasai-subtitles@1.0.0\n")
 
     def test_version_command_writes_outputs(self) -> None:
         self.repo.add_fragment("add-feature.md", "minor", "新增功能。")

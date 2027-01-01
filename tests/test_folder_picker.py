@@ -24,7 +24,8 @@ class PickFolderTest(unittest.TestCase):
             self.assertIn("FolderBrowserDialog", script)
             self.assertIn("AutoUpgradeEnabled = $true", script)
             self.assertIn("UseDescriptionForTitle = $true", script)
-            self.assertIn("ShowDialog($owner)", script)
+            steps = [script.index(step) for step in ("$owner.Show()", "$owner.TopMost = $true", "ShowDialog($owner)")]
+            self.assertEqual(steps, sorted(steps))
             encoded = base64.b64encode(rb"D:\VRChatCache\Cache-WindowsPlayer").decode("ascii")
             return subprocess.CompletedProcess(args, 0, encoded + "\r\n", "")
 
@@ -47,7 +48,8 @@ class PickFolderTest(unittest.TestCase):
             script = args[-1]
             self.assertIn("OpenFileDialog", script)
             self.assertIn("选择此文件夹", script)
-            self.assertIn("ShowDialog($owner)", script)
+            steps = [script.index(step) for step in ("$owner.Show()", "$owner.TopMost = $true", "ShowDialog($owner)")]
+            self.assertEqual(steps, sorted(steps))
             self.assertIn("$env:KANSHASAI_SUBTITLES_PICK_TITLE", script)
             encoded = base64.b64encode(rb"D:\VRChatCache\Cache-WindowsPlayer").decode("ascii")
             return subprocess.CompletedProcess(args, 0, encoded + "\r\n", "")
@@ -101,7 +103,8 @@ class PickFileTest(unittest.TestCase):
             script = args[-1]
             self.assertIn("OpenFileDialog", script)
             self.assertIn("$env:KANSHASAI_SUBTITLES_PICK_FILTER", script)
-            self.assertIn("ShowDialog($owner)", script)
+            steps = [script.index(step) for step in ("$owner.Show()", "$owner.TopMost = $true", "ShowDialog($owner)")]
+            self.assertEqual(steps, sorted(steps))
             # 只有选文件夹时才允许不存在的文件名。
             self.assertNotIn("CheckFileExists = $false", script)
             encoded = base64.b64encode("D:\\字幕\\live.ass".encode()).decode("ascii")

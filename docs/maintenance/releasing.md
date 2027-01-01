@@ -27,17 +27,17 @@
 
 只有 [release.yml](../../.github/workflows/release.yml) 会发布，而且只能由维护者手动运行。合并 PR、推送 `main` 或推送标签都不会发布。
 
-1. 确认 `main` 的检查全部通过，要发布的改动都有[发布片段](../../.changeset/README.md)。
-2. 在 Actions 里运行 **Release Kanshasai Subtitles**，分支选择 `main`，填写 `version`：
-   - 填 `alpha` 生成[快照版](versioning.md#快照版)；
-   - 填稳定候选版的版本号，例如 `1.0.0-RC1`；
-   - 填版本号（例如 `1.0.0`）就发布这个版本。它必须高于当前版本。工作流不看片段的升位，所以填写前先按片段的最高升位算出版本号。
-3. 工作流更新三处版本号和 `CHANGELOG.md`，删除用过的片段，提交 `chore(release): kanshasai-subtitles@<版本>`，打上标签，把提交和标签一起推送到 `main`。标签已经存在时停止，不会覆盖。
+1. 确认要发布的改动都有[发布片段](../../.changeset/README.md)。
+2. 更新版本。`main` 受保护，版本只能通过 PR 进入：
+   1. 新建分支，在仓库根目录运行 `python scripts/release_changesets.py version <版本>`：
+      - 填稳定候选版的版本号，例如 `1.0.0-RC2`；
+      - 填版本号（例如 `1.0.0`）就是这个版本。它必须高于当前版本。命令不看片段的升位，所以填写前先按片段的最高升位算出版本号；
+      - 填 `alpha` 生成[快照版](versioning.md#快照版)。
+   2. 命令更新三处版本号和 `CHANGELOG.md`，删除用过的片段。提交这些改动，标题写 `chore(release): kanshasai-subtitles@<版本>`，开 PR 并合并。
+3. 在 Actions 里运行 **Release Kanshasai Subtitles**，分支选择 `main`。工作流给 `main` 上的版本打标签并推送标签，不向 `main` 推送。标签已经存在，或还有片段没有写进版本时停止。
 4. 工作流检出这个标签，在 `windows-latest` 上构建、检查并打包，然后创建 GitHub Release。说明取自 `CHANGELOG.md` 里这个版本的段落。
 
-没有片段也可以发布，更新日志里会写“发布版本 X。”。
-
-工作流用默认的 `GITHUB_TOKEN` 推送，所以 `main` 要允许 GitHub Actions 写入。
+没有片段也可以更新版本，更新日志里会写“发布版本 X。”。
 
 构建失败时可以重新运行失败的作业。Release 已经存在时，只更新标题、预发行标记和附件，不改说明。
 

@@ -14,6 +14,7 @@ from .i18n import N_, Message
 PICKER_TITLE = "选择 VRChat 缓存文件夹（可选 Cache-WindowsPlayer、其上级目录或缓存文件夹）"
 
 # 选择窗口由后台的控制台打开，Windows 会把它放在浏览器后面。让它属于一个置顶的窗口，它才出现在最前面。
+# 这个窗口要先显示、再置顶才算数，所以显示一个看不见的。
 _PS_FOLDER_SCRIPT = r"""
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
@@ -27,6 +28,10 @@ if ($initial -and (Test-Path -LiteralPath $initial -PathType Container)) {
     $dialog.InitialDirectory = $initial
 }
 $owner = New-Object System.Windows.Forms.Form
+$owner.ShowInTaskbar = $false
+$owner.Opacity = 0
+$owner.StartPosition = 'CenterScreen'
+$owner.Show()
 $owner.TopMost = $true
 if ($dialog.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) {
     [Console]::Out.Write([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($dialog.SelectedPath)))
@@ -51,6 +56,10 @@ if ($initial -and (Test-Path -LiteralPath $initial -PathType Container)) {
     $dialog.InitialDirectory = $initial
 }
 $owner = New-Object System.Windows.Forms.Form
+$owner.ShowInTaskbar = $false
+$owner.Opacity = 0
+$owner.StartPosition = 'CenterScreen'
+$owner.Show()
 $owner.TopMost = $true
 if ($dialog.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) {
     $selected = $dialog.FileName
@@ -77,6 +86,10 @@ if ($initial -and (Test-Path -LiteralPath $initial -PathType Container)) {
     $dialog.InitialDirectory = $initial
 }
 $owner = New-Object System.Windows.Forms.Form
+$owner.ShowInTaskbar = $false
+$owner.Opacity = 0
+$owner.StartPosition = 'CenterScreen'
+$owner.Show()
 $owner.TopMost = $true
 if ($dialog.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) {
     [Console]::Out.Write([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($dialog.FileName)))
