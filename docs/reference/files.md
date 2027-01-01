@@ -11,7 +11,7 @@
 | `subtitle-renderer/` | 绘制字幕的组件和它的许可。缺少或改动后不显示字幕 |
 | `steamvr-overlay/` | SteamVR 组件：SteamVR 面板，以及头显和 VRChat 窗口上的字幕。可以删除，删除后只能在 OBS 或浏览器里显示字幕 |
 | `README.txt` | 简短的使用说明 |
-| `LICENSE.txt` | 本软件的许可：AGPL-3.0 |
+| `LICENSE.txt` | 本软件的许可：MPL-2.0 |
 
 删除 `steamvr-overlay/` 前，先取消勾选[随 SteamVR 自动启动](web-console.md#随-steamvr-自动启动)。
 

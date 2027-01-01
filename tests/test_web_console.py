@@ -251,7 +251,7 @@ class WebConsoleRouteTest(unittest.TestCase):
         schedule = [event]
         with mock.patch.object(self.service, "event_schedule", return_value=schedule):
             text = self.client.get("/about").get_data(as_text=True)
-        for shown in (webapp.__version__, "AGPL-3.0", "1126560377", "TsukijinH", "归雁又回"):
+        for shown in (webapp.__version__, "MPL-2.0", "1126560377", "TsukijinH", "归雁又回"):
             self.assertIn(shown, text)
         # about.js 从这几处读取开演时间和演出时长，再更新倒计时。
         self.assertRegex(text, rf'<ol class="events[^>]*data-live-duration="{LIVE_EVENT_DURATION_SECONDS}"')

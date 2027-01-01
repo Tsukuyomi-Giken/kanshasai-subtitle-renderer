@@ -64,7 +64,7 @@ uv run python -m kanshasai_subtitles
 
 Copyright (C) 2027 月读技研（Tsukuyomi-Giken）× 上海辉夜幻乐团（Team Shanghai Kaguya）
 
-Kanshasai Subtitles 是自由软件，按 [GNU Affero 通用公共许可证第 3 版](LICENSE)（AGPL-3.0）发布，不提供任何担保。
+Kanshasai Subtitles 是开源软件，按 [Mozilla 公共许可证 2.0 版](LICENSE)（MPL-2.0）发布，不提供任何担保。
 
 随工具分发的其他组件各有自己的许可：
 

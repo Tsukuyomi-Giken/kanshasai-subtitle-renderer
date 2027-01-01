@@ -9,11 +9,11 @@
 SteamVR 运行时，也可以点 SteamVR 底部栏的 Kanshasai Subtitles 图标打开控制台。
 
 本软件不附带字幕。
-使用说明和常见问题：https://github.com/Tsukuyomi-Giken/kanshasai-subtitles
+使用说明、常见问题和源代码：https://github.com/Tsukuyomi-Giken/kanshasai-subtitles
 
 本软件由月读技研（Tsukuyomi-Giken）× 上海辉夜幻乐团（Team Shanghai Kaguya）联合开发，免费提供，不需要向任何人付费。
 
-本软件是自由软件，按 GNU Affero 通用公共许可证第 3 版（AGPL-3.0）发布，不提供任何担保。许可全文见 LICENSE.txt。
+本软件是开源软件，按 Mozilla 公共许可证 2.0 版（MPL-2.0）发布，不提供任何担保。许可全文见 LICENSE.txt。
 字幕渲染器使用的开源组件和许可见 subtitle-renderer 文件夹里的 LICENSES.txt，SteamVR 组件的见 steamvr-overlay 文件夹里的 LICENSES.txt。
 
 借用讨论群：1126560377

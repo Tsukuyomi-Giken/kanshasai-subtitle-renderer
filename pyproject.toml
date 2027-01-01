@@ -3,7 +3,7 @@ name = "kanshasai-subtitles"
 version = "0.0.0"
 description = "在 VRChat 的月读感谢祭 Live 里显示自己的字幕，并自动对准演出时间"
 readme = "README.md"
-license = "AGPL-3.0"
+license = "MPL-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.9"
 dependencies = [
