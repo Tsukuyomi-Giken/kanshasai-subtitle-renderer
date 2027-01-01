@@ -61,7 +61,7 @@
 
 - 不打开浏览器页面；SteamVR 组件照常启动，头显和 VRChat 窗口上照常显示字幕。
 - 没有“随 SteamVR 自动启动”。
-- 已经有一份本工具在运行时，新启动的这一份把那一份的地址写进 `{status_file}`，然后退出。
+- 本工具的控制台是单实例的。已经有一份本工具在运行时，新启动的这一份把那一份的地址写进 `{status_file}`，然后退出。宿主只使用它自己启动且仍在运行的进程，所以不会使用已经退出的这一份，也不会接管已经运行的那一份；要作为插件使用，先关闭已经运行的本工具。
 - 设置和导入的字幕仍然放在发布包的文件夹里，见[文件与文件夹](../reference/files.md)。
 
 ## 页面组件
@@ -72,8 +72,10 @@
 <link rel="stylesheet" href="…/panel/panel.css">
 <script type="module" src="…/panel/panel.js"></script>
 
-<kanshasai-subtitle-renderer-panel lang="ja" api-base="/subtitles/api/" vrchat-cache=""></kanshasai-subtitle-renderer-panel>
+<kanshasai-subtitle-renderer-panel lang="ja" api-base="/plugins/kanshasai-subtitle-renderer/api/" vrchat-cache=""></kanshasai-subtitle-renderer-panel>
 ```
+
+`api-base` 由宿主提供，只要以 `/` 结尾；这里的 `/plugins/kanshasai-subtitle-renderer/api/` 只是一个例子。
 
 元素从上到下显示：
 
@@ -87,7 +89,7 @@
 | 属性 | 说明 |
 | --- | --- |
 | `lang` | 页面的语言：`zh-CN`、`zh-TW`、`ja`、`en`、`ko` 或 `vi`。其他值或没有这个属性时，元素显示英文 |
-| `api-base` | 访问本工具接口的地址前缀，以 `/` 结尾。元素只访问这个前缀下的地址，例如 `<api-base>subtitles` |
+| `api-base` | 访问本工具接口的地址前缀，由宿主提供，以 `/` 结尾。元素只访问这个前缀下的地址，例如 `<api-base>subtitles` |
 | `overlay` | 页面显示在头显里时加上。头显里看不到桌面上的窗口，所以元素不显示“选择文件…”和“选择文件夹…” |
 | `vrchat-cache` | 宿主使用的 VRChat 缓存位置；值是空的表示宿主在自动检测。元素让本工具使用同一个位置，属性变化时再同步一次。没有这个属性时，元素不改本工具的缓存位置。本工具不能使用这个位置时，原因显示在警告里 |
 | `no-status` | 页面自己显示状态时加上。元素不显示状态、错误和警告，也不请求 `status` 和 `config` |
@@ -99,7 +101,7 @@
 ### 宿主要做的事
 
 - 按原样提供 `panel/` 里的文件，`.js` 的类型是 JavaScript。
-- 把 `api-base` 下的请求转发给本工具的 `/api/`：`<api-base>subtitles/clock` 对应 `<地址>api/subtitles/clock`。方法、查询参数、请求体、`Content-Type` 和 `X-Page-Language` 请求头照原样转发，回答也照原样返回。
+- 把 `api-base` 下的请求转发给本工具的 `/api/`：`<api-base>subtitles/clock` 对应 `<地址>api/subtitles/clock`。方法、查询参数、请求体、`Content-Type` 和 `X-Page-Language` 请求头照原样转发；宿主带回状态码和正文，以及 `Content-Type` 等说明正文的响应头。其他响应头可能不保留，宿主也可以加上自己的缓存和安全头，本工具不依赖它们。
 - 转发时去掉浏览器带的 `Origin`，`Host` 写本工具的地址。本工具拒绝 `Origin` 和自己不同源的 `POST`，也拒绝不认识的 `Host`，见[接口](../reference/web-console.md#接口)。
 
 元素不用内联脚本和 `style` 属性，可以放在有严格内容安全策略的页面里。
@@ -109,6 +111,8 @@
 元素上的文字由元素自己翻译，译文在 `panel/messages.js`。
 
 本工具返回的错误和警告也要用页面的语言。元素的每个请求都带 `X-Page-Language: <语言>`，本工具按它翻译。没有这个请求头，或写的不是上面六种语言时，按本工具保存的语言，再按浏览器的 `Accept-Language`。
+
+宿主自己生成的错误提示由宿主按页面语言显示；例如宿主在本工具没有响应时返回的 502，不由本工具翻译。
 
 ### 外观
 
