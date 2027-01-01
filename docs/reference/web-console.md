@@ -204,7 +204,7 @@ SteamVR 运行时，底部栏会出现 Kanshasai Subtitles 的图标，点开就
 
 点右上角的菜单按钮选择：
 
-- **语言**：简体中文、繁體中文、日本語和 English。没有选过时按浏览器的语言，其他语言显示英文。
+- **语言**：简体中文、繁體中文、日本語、English、한국어和 Tiếng Việt。没有选过时按浏览器的语言，其他语言显示英文。
 - **外观**：跟随系统（默认）、浅色或深色。
 
 页面上的文字、错误和警告都使用所选的语言。命令窗口、文件选择窗口和文件夹选择窗口只有简体中文。
@@ -228,7 +228,7 @@ SteamVR 运行时，底部栏会出现 Kanshasai Subtitles 的图标，点开就
 | 页面上的选项 | 字段 | 默认值 |
 | --- | --- | --- |
 | VRChat 缓存位置 | `cache_path` | `null`（自动检测） |
-| 语言 | `language` | `null`（按浏览器的语言）；可选 `zh-CN`、`zh-TW`、`ja`、`en` |
+| 语言 | `language` | `null`（按浏览器的语言）；可选 `zh-CN`、`zh-TW`、`ja`、`en`、`ko`、`vi` |
 | 外观 | `color_scheme` | `system`；可选 `light`、`dark` |
 | 页面主题 | `theme` | `default`；“CPK!”是 `film` |
 | 选择的字幕 | `subtitle_pack` | `null`（第一份能用的）；不显示字幕是空文字 `""` |

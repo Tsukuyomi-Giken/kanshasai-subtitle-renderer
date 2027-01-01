@@ -22,7 +22,7 @@ SOURCE_ROOT = PACKAGE_ROOT / "kanshasai_subtitles"
 LOCALE_ROOT = SOURCE_ROOT / "locale"
 POT_PATH = LOCALE_ROOT / "messages.pot"
 CONFIG_PATH = PACKAGE_ROOT / "babel.cfg"
-CATALOG_LOCALES = ("zh_TW", "ja", "en")
+CATALOG_LOCALES = ("zh_TW", "ja", "en", "ko", "vi")
 # 固定输出时间，保证 CI 可以逐字节检查生成结果。
 FIXED_DATE = datetime(1970, 1, 1, tzinfo=timezone.utc)
 HEADER_COMMENT = (

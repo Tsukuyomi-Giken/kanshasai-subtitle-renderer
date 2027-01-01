@@ -17,6 +17,14 @@
           "name": "Kanshasai Subtitles",
           "description": "Kanshasai Subtitles のコンソールを SteamVR ダッシュボードに表示します。"
         },
+        "ko_kr": {
+          "name": "Kanshasai Subtitles",
+          "description": "SteamVR 대시보드에 Kanshasai Subtitles 콘솔을 표시합니다."
+        },
+        "vi_vn": {
+          "name": "Kanshasai Subtitles",
+          "description": "Hiển thị bảng điều khiển Kanshasai Subtitles trong bảng SteamVR."
+        },
         "zh_cn": {
           "name": "Kanshasai Subtitles",
           "description": "在 SteamVR 面板中显示 Kanshasai Subtitles 控制台。"

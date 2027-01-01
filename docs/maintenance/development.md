@@ -121,14 +121,14 @@ node --test tests/frontend.test.js tests/subtitles.test.js
 新增或修改原文后：
 
 1. 运行 `uv run python packaging/translations.py`，更新 `locale/` 里的文件。
-2. 在 `locale/zh_TW`、`ja` 和 `en` 的 `messages.po` 里填写译文，删除 `#, fuzzy` 标记。
+2. 在 `locale/zh_TW`、`ja`、`en`、`ko` 和 `vi` 的 `messages.po` 里填写译文，删除 `#, fuzzy` 标记。
 3. 再运行一次 `translations.py`，然后运行 `uv run python packaging/embed_web.py`。
 
 只手动修改 `messages.po`。`messages.pot`、`messages.mo` 和 `embedded_web.py` 由脚本生成。缺少译文时页面显示原文，测试会报错。
 
 ## 标题字体
 
-页面标题使用 Kaguya Pop Sans，许可见 [`OFL.txt`](../../kanshasai_subtitles/static/fonts/OFL.txt)。网页里的 `static/fonts/KaguyaPopSans-title.woff2` 只含标题用到的字。
+页面标题使用 Kaguya Pop Sans，许可见 [`OFL.txt`](../../kanshasai_subtitles/static/fonts/OFL.txt)。网页里的 `static/fonts/KaguyaPopSans-title.woff2` 只含标题用到的字。字体里没有韩文，韩语的标题用普通字体。
 
 标题或它的译文出现新的字，或不再使用某个字时：
 

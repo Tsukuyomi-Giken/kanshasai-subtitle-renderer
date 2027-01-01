@@ -122,6 +122,8 @@ class I18nTest(unittest.TestCase):
             (None, "zh-Hans-SG,en;q=0.8", "zh-CN"),
             (None, "fr,ja-JP;q=0.9,en;q=0.8", "ja"),
             (None, "fr", "en"),
+            (None, "ko-KR,en;q=0.8", "ko"),
+            (None, "vi-VN,en;q=0.8", "vi"),
             ("ja", "en-US", "ja"),
             ("unknown", "en-US", "en"),
             (None, "fr,zh-TW;q=0", "en"),
@@ -152,7 +154,8 @@ class I18nTest(unittest.TestCase):
         self.assertEqual(messages["未找到"], "Not found")
 
     def test_joined_text_uses_the_separator_of_the_page_language(self) -> None:
-        self.assertEqual(i18n.messages_for("en")["{0}：{1}"], "{0}: {1}")
+        for language in ("en", "ko", "vi"):
+            self.assertEqual(i18n.messages_for(language)["{0}：{1}"], "{0}: {1}")
         for language in ("zh-TW", "ja"):
             self.assertEqual(i18n.messages_for(language)["{0}：{1}"], "{0}：{1}")
 
@@ -172,8 +175,12 @@ class I18nTest(unittest.TestCase):
         # 缺一个字，浏览器就只把那个字换成普通字体，同一个标题里会斜体和直立混排。
         in_font = set(TTFont(SOURCE / "static" / "fonts" / "KaguyaPopSans-title.woff2").getBestCmap() or ())
         self.assertEqual([chr(code) for code in sorted(covered - in_font)], [])
+        # 标题字体没有韩文，韩语的标题整行用普通字体。
+        self.assertIn(":lang(ko) h1 { font-family: var(--sans); }", style)
         titles = {"Kanshasai Subtitles", "MENU", "关于此软件"}
         for language in i18n.CATALOG_LANGUAGES:
+            if language == "ko":
+                continue
             titles.add(i18n.messages_for(language)["关于此软件"])
         for text in titles:
             self.assertEqual([char for char in text if ord(char) not in covered], [], text)
