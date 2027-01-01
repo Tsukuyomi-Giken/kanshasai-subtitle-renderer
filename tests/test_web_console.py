@@ -19,7 +19,7 @@ from kanshasai_subtitle_renderer import (  # noqa: E402
 )
 from kanshasai_subtitle_renderer import service as service_module  # noqa: E402
 from kanshasai_subtitle_renderer.errors import UNKNOWN_MESSAGE  # noqa: E402
-from kanshasai_subtitle_renderer.i18n import CATALOG_LANGUAGES  # noqa: E402
+from kanshasai_subtitle_renderer.i18n import CATALOG_LANGUAGES, catalog_for  # noqa: E402
 from kanshasai_subtitle_renderer.service import ConsoleService  # noqa: E402
 from kanshasai_subtitle_renderer.specs import (  # noqa: E402
     DEFAULT_PORT,
@@ -156,6 +156,9 @@ class WebConsoleRouteTest(unittest.TestCase):
         for name, mimetype in (
             ("app.js", "application/javascript"),
             ("ui-helpers.js", "application/javascript"),
+            ("panel/panel.js", "application/javascript"),
+            ("panel/messages.js", "application/javascript"),
+            ("panel/panel.css", "text/css"),
             ("fonts/KaguyaPopSans-title.woff2", "font/woff2"),
             ("fonts/OFL.txt", "text/plain"),
             ("style.css", "text/css"),
@@ -227,21 +230,20 @@ class WebConsoleRouteTest(unittest.TestCase):
         ids = set(re.findall(r'\$\("#([\w-]+)', script))
         self.assertTrue(ids)
         self.assertLessEqual(ids, set(re.findall(r'\sid="([^"]+)"', text)))
-        # 字幕一栏由 subtitle-panel.js 写入。
-        panel = (PACKAGE_ROOT / "kanshasai_subtitle_renderer" / "static" / "subtitle-panel.js").read_text(
-            encoding="utf-8"
-        )
-        ids = set(re.findall(r'\$\("#([\w-]+)', panel))
-        self.assertTrue(ids)
-        self.assertLessEqual(ids, set(re.findall(r'\sid="([^"]+)"', text)))
+        # “字幕”一栏是一个自定义元素，内容由 panel/panel.js 写入；控制台的脚本从它读取状态行的文字。
+        self.assertIn('$("kanshasai-subtitle-renderer-panel")', script)
+        self.assertEqual(text.count("<kanshasai-subtitle-renderer-panel "), 1)
+        self.assertIn('<link rel="stylesheet" href="/static/panel/panel.css">', text)
+        self.assertIn('<script type="module" src="/static/panel/panel.js"></script>', text)
 
     def test_subtitles_are_on_the_first_screen(self) -> None:
         text = self.client.get("/").get_data(as_text=True)
-        section = re.search(r'<section[^>]* id="subtitle-panel"[^>]*>', text)
-        assert section is not None
-        self.assertNotIn("hidden", section.group())
-        self.assertLess(text.index('id="status-summary"'), section.start())
-        self.assertLess(section.start(), text.index("<details"))
+        panel = re.search(r"<kanshasai-subtitle-renderer-panel [^>]*>", text)
+        assert panel is not None
+        # 状态已经在页面顶部，元素带 no-status，不再显示一次。缓存位置由页面自己的输入框管，不交给元素。
+        self.assertEqual(panel.group(), '<kanshasai-subtitle-renderer-panel lang="zh-CN" api-base="/api/" no-status>')
+        self.assertLess(text.index('id="status-summary"'), panel.start())
+        self.assertLess(panel.start(), text.index("<details"))
 
     def test_about_page_shows_credits_and_event_times(self) -> None:
         event = {
@@ -271,6 +273,8 @@ class WebConsoleRouteTest(unittest.TestCase):
                         # 面板里没有后退按钮，所以链接只能指向能点回来的页面。
                         self.assertLessEqual(set(re.findall(r'<a\b[^>]*href="([^"]*)"', text)), {"/", "/about"})
                     if path == "/":
+                        # “字幕”一栏的元素靠 overlay 属性去掉选择文件和文件夹的按钮。
+                        self.assertEqual(" no-status overlay>" in text, not on_desktop)
                         self.assertEqual('id="cache-location-browse"' in text, on_desktop)
                         self.assertIn('id="cache-path"', text)
 
@@ -478,6 +482,23 @@ class WebConsoleApiTest(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(self.service.cache_location_args, "D:/VRChatCache")
+
+    def test_answers_use_the_page_language_the_request_names(self) -> None:
+        # “字幕”一栏的元素放在其他程序的页面里时，那个页面的语言和这里保存的、浏览器偏好的都无关。
+        source = "SteamVR 面板里不能选择文件夹，请直接填写缓存位置。"
+        self.service.config_payload["config"]["language"] = "ja"
+        for named, used in (("en", "en"), ("zh-CN", "zh-CN"), ("ko", "ko"), ("fr", "ja"), (None, "ja")):
+            with self.subTest(named=named):
+                headers = {"User-Agent": OVERLAY_BROWSER, "Accept-Language": "vi"}
+                if named is not None:
+                    headers["X-Page-Language"] = named
+                response = self.client.post("/api/cache-location", json={"browse": True}, headers=headers)
+                self.assertEqual(response.get_json(), {"ok": False, "error": catalog_for(used).gettext(source)})
+        answer = {"ok": True, "cache_location_error": "请填写完整的缓存路径。"}
+        with mock.patch.object(self.service, "status", return_value=answer):
+            status = self.client.get("/api/status", headers={"X-Page-Language": "en"}).get_json()
+        self.assertEqual(status["cache_location_error"], catalog_for("en").gettext("请填写完整的缓存路径。"))
+        self.assertNotEqual(status["cache_location_error"], "请填写完整的缓存路径。")
 
     def test_cache_location_browse_error_is_json(self) -> None:
         self.service.pick_error = live_cache.ToolError("无法打开文件夹选择窗口：boom")

@@ -8,6 +8,8 @@ from pathlib import Path
 PACKAGING_ROOT = Path(SPECPATH).resolve()
 sys.path.insert(0, str(PACKAGING_ROOT))
 from build_overlay import OVERLAY_FILES, missing_overlay_files  # noqa: E402
+from package_release import read_package_version  # noqa: E402
+from plugin_files import stage_plugin_files  # noqa: E402
 
 PACKAGE_ROOT = PACKAGING_ROOT.parent
 SOURCE_ROOT = PACKAGE_ROOT / "kanshasai_subtitle_renderer"
@@ -160,6 +162,9 @@ def _stage_runtime_files():
         overlay_dest.mkdir()
         for name in OVERLAY_FILES:
             shutil.copy2(OVERLAY_DIST / name, overlay_dest / name)
+
+    # 其他程序靠 plugin.json 和 panel/ 加载本工具。页面组件在 exe 里也有一份，这里的给那个程序直接读取。
+    stage_plugin_files(RUN_DIR, read_package_version(PACKAGE_ROOT))
 
     # 字幕文件夹是空的，等用户放入自己的字幕。
     shutil.copytree(RENDERER_DIR, RUN_DIR / RENDERER_DIR.name)
