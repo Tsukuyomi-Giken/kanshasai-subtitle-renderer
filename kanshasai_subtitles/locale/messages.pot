@@ -315,8 +315,8 @@ msgid ""
 "请检查路径是否正确。"
 msgstr ""
 
-#: kanshasai_subtitles/folder_picker.py:132
-#: kanshasai_subtitles/folder_picker.py:136
+#: kanshasai_subtitles/folder_picker.py:145
+#: kanshasai_subtitles/folder_picker.py:149
 #, python-brace-format
 msgid "无法打开选择窗口：{0}"
 msgstr ""
@@ -329,7 +329,7 @@ msgstr ""
 msgid "无法读取 Live 缓存"
 msgstr ""
 
-#: kanshasai_subtitles/folder_picker.py:143
+#: kanshasai_subtitles/folder_picker.py:156
 #, python-brace-format
 msgid "无法读取选择结果：{0}"
 msgstr ""
@@ -361,7 +361,7 @@ msgstr ""
 msgid "未检测到 VRChat 缓存"
 msgstr ""
 
-#: kanshasai_subtitles/errors.py:44 kanshasai_subtitles/folder_picker.py:135
+#: kanshasai_subtitles/errors.py:44 kanshasai_subtitles/folder_picker.py:148
 msgid "未知错误"
 msgstr ""
 
@@ -622,7 +622,7 @@ msgstr ""
 msgid "选择文件夹…"
 msgstr ""
 
-#: kanshasai_subtitles/folder_picker.py:113
+#: kanshasai_subtitles/folder_picker.py:126
 msgid "选择窗口只支持 Windows。"
 msgstr ""
 

@@ -352,8 +352,8 @@ msgstr ""
 "このキャッシュのパスは使えません。\n"
 "パスが正しいか確認してください。"
 
-#: kanshasai_subtitles/folder_picker.py:132
-#: kanshasai_subtitles/folder_picker.py:136
+#: kanshasai_subtitles/folder_picker.py:145
+#: kanshasai_subtitles/folder_picker.py:149
 #, python-brace-format
 msgid "无法打开选择窗口：{0}"
 msgstr "選択画面を開けません：{0}"
@@ -366,7 +366,7 @@ msgstr "状態を確認できません"
 msgid "无法读取 Live 缓存"
 msgstr "ライブキャッシュを読み取れません"
 
-#: kanshasai_subtitles/folder_picker.py:143
+#: kanshasai_subtitles/folder_picker.py:156
 #, python-brace-format
 msgid "无法读取选择结果：{0}"
 msgstr "選択した場所を読み取れません：{0}"
@@ -398,7 +398,7 @@ msgstr "見つかりません"
 msgid "未检测到 VRChat 缓存"
 msgstr "VRChat キャッシュが見つかりません"
 
-#: kanshasai_subtitles/errors.py:44 kanshasai_subtitles/folder_picker.py:135
+#: kanshasai_subtitles/errors.py:44 kanshasai_subtitles/folder_picker.py:148
 msgid "未知错误"
 msgstr "不明なエラー"
 
@@ -671,7 +671,7 @@ msgstr "ファイルを選択…"
 msgid "选择文件夹…"
 msgstr "フォルダーを選択…"
 
-#: kanshasai_subtitles/folder_picker.py:113
+#: kanshasai_subtitles/folder_picker.py:126
 msgid "选择窗口只支持 Windows。"
 msgstr "選択画面は Windows でのみ使えます。"
 

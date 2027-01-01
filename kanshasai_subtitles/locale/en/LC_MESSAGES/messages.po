@@ -359,8 +359,8 @@ msgstr ""
 "This cache path cannot be used.\n"
 "Check that the path is correct."
 
-#: kanshasai_subtitles/folder_picker.py:132
-#: kanshasai_subtitles/folder_picker.py:136
+#: kanshasai_subtitles/folder_picker.py:145
+#: kanshasai_subtitles/folder_picker.py:149
 #, python-brace-format
 msgid "无法打开选择窗口：{0}"
 msgstr "Could not open the picker: {0}"
@@ -373,7 +373,7 @@ msgstr "Cannot check status"
 msgid "无法读取 Live 缓存"
 msgstr "Cannot read the Live cache"
 
-#: kanshasai_subtitles/folder_picker.py:143
+#: kanshasai_subtitles/folder_picker.py:156
 #, python-brace-format
 msgid "无法读取选择结果：{0}"
 msgstr "Could not read the selection: {0}"
@@ -405,7 +405,7 @@ msgstr "Not found"
 msgid "未检测到 VRChat 缓存"
 msgstr "No VRChat cache detected"
 
-#: kanshasai_subtitles/errors.py:44 kanshasai_subtitles/folder_picker.py:135
+#: kanshasai_subtitles/errors.py:44 kanshasai_subtitles/folder_picker.py:148
 msgid "未知错误"
 msgstr "unknown error"
 
@@ -689,7 +689,7 @@ msgstr "Choose file…"
 msgid "选择文件夹…"
 msgstr "Choose folder…"
 
-#: kanshasai_subtitles/folder_picker.py:113
+#: kanshasai_subtitles/folder_picker.py:126
 msgid "选择窗口只支持 Windows。"
 msgstr "The file and folder pickers work only on Windows."
 
