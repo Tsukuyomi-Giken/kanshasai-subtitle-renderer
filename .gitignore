@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+.ty_cache/
+
+# 构建产物
+build/
+dist/
+/subtitle-renderer/
+
+# 运行时写出的文件和用户自己的字幕
+/subtitles/
+kanshasai-subtitles.config.json
+.kanshasai-subtitles.config.json.*
+
+# VRChat 的缓存：里面有玩家去过的世界和别人的模型
+Cache-WindowsPlayer/
+__data
+__info
+*.vrcw
+
+# 系统和编辑器的文件
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*~

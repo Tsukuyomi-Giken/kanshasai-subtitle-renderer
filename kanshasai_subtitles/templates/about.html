@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ t("关于此软件") }} - Kanshasai Subtitles{% endblock %}
+{% block body_attributes %} class="about"{% endblock %}
+{% block heading %}<a class="back" href="/">{{ t("回到控制台") }}</a>{% endblock %}
+{% block body %}
+  <main>
+    <h1>{{ t("关于此软件") }}</h1>
+    <p class="intro"><strong>Kanshasai Subtitles</strong> {{ t("用于在观看官方感谢祭 Live 时显示你自己的字幕，并自动对准演出进度。") }}</p>
+    <dl class="rows">
+      <div><dt>{{ t("版本") }}</dt><dd>{{ version }}</dd></div>
+      <div><dt>{{ t("许可") }}</dt><dd>AGPL-3.0</dd></div>
+      <div><dt>{{ t("借用讨论组") }}</dt><dd class="num">1126560377</dd></div>
+      <div><dt>{{ t("图标绘制") }}</dt><dd class="names">{% for name in icon_artists %}<span>{{ name }}</span>{% endfor %}</dd></div>
+      <div><dt>{{ t("主题设计") }}</dt><dd class="names">{% for name in theme_designers %}<span>{{ name }}</span>{% endfor %}</dd></div>
+      <div><dt>{{ t("标题字体") }}</dt><dd>{% if in_overlay %}Kaguya Pop Sans{% else %}<a href="{{ url_for('static', filename='fonts/OFL.txt') }}">Kaguya Pop Sans</a>{% endif %}</dd></div>
+    </dl>
+
+    <section class="about-section" aria-labelledby="events-heading">
+      <h2 id="events-heading">{{ t("官方场次") }} <span id="events-offset" class="small"></span></h2>
+      <ol class="events num" data-live-duration="{{ live_duration }}">
+        {% for event in schedule %}
+          <li class="is-{{ event.status }}"><time datetime="{{ event.start }}">{{ event.text }}</time><span class="event-state">{{ t(event.label) }}</span></li>
+        {% endfor %}
+      </ol>
+    </section>
+
+    <section class="about-section" aria-labelledby="theme-heading">
+      <h2 id="theme-heading">{{ t("页面主题") }}</h2>
+      <div class="segments" role="group" aria-labelledby="theme-heading" data-preference="theme">
+        {% for value, name in themes.items() %}
+          <button class="button quiet" type="button" value="{{ value }}" aria-pressed="{{ 'true' if value == theme else 'false' }}">{{ t(name) }}</button>
+        {% endfor %}
+      </div>
+      <div class="notice is-error" data-preference-error role="alert" hidden><span></span><span class="next"></span></div>
+    </section>
+  </main>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='about.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,59 @@
+name: Kanshasai Subtitles SteamVR overlay
+
+on:
+  push:
+    paths:
+      - 'steamvr-overlay/**'
+      - 'packaging/build_overlay.py'
+      - '.github/workflows/kanshasai-subtitles-overlay.yml'
+  pull_request:
+    paths:
+      - 'steamvr-overlay/**'
+      - 'packaging/build_overlay.py'
+      - '.github/workflows/kanshasai-subtitles-overlay.yml'
+permissions:
+  contents: read
+jobs:
+  windows:
+    name: Windows x64 helper
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      # 只取指针，不消耗 Git LFS 的下载流量
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Cache the OpenVR and WebView2 SDK files
+        uses: actions/cache@v6
+        with:
+          path: steamvr-overlay/build/third_party
+          key: overlay-sdk-${{ hashFiles('steamvr-overlay/third_party/dependencies.cmake') }}
+      - name: Build and install the helper
+        run: python packaging/build_overlay.py
+      - name: Run C++ tests
+        run: ctest --test-dir steamvr-overlay/build --build-config Release --output-on-failure --no-tests=error
+      - name: Upload the overlay folder for testers
+        uses: actions/upload-artifact@v7
+        with:
+          name: kanshasai-subtitles-overlay
+          path: steamvr-overlay/dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  core:
+    name: Core tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+      - name: Build the core and its tests
+        run: |
+          cmake -S steamvr-overlay -B steamvr-overlay/build -DCMAKE_BUILD_TYPE=Debug
+          cmake --build steamvr-overlay/build --parallel
+      - name: Run C++ tests
+        run: ctest --test-dir steamvr-overlay/build --output-on-failure --no-tests=error

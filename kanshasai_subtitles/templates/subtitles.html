@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="{{ language }}"{% if transparent %} data-transparent{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google" content="notranslate">
+  <title>{{ t("字幕") }}</title>
+  <link rel="icon" href="{{ url_for('favicon') }}" type="image/x-icon">
+  <link rel="stylesheet" href="{{ url_for('static', filename='subtitles.css') }}">
+</head>
+<body>
+  {# 背景透明时盖在 VRChat 或直播画面上，所以只提示加载失败，不显示其他文字。 #}
+  <main id="stage"></main>
+  <p id="message" role="status" data-error="{{ t('字幕加载失败') }}"
+    {%- if not transparent %} data-off="{{ t('没有可显示的字幕') }}" data-missing="{{ t('缺少字幕组件') }}" data-loading="{{ t('正在加载字幕…') }}" data-waiting="{{ t('等待开演') }}"{% endif %}></p>
+  <script src="{{ url_for('static', filename='subtitles.js') }}" defer></script>
+</body>
+</html>

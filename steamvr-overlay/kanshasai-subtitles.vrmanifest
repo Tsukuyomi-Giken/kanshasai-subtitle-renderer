@@ -1,0 +1,31 @@
+{
+  "source": "builtin",
+  "applications": [
+    {
+      "app_key": "tsukuyomi.kanshasai_subtitles",
+      "launch_type": "binary",
+      "binary_path_windows": "../kanshasai-subtitles.exe",
+      "arguments": "--from-steamvr",
+      "image_path": "icon.png",
+      "is_dashboard_overlay": true,
+      "strings": {
+        "en_us": {
+          "name": "Kanshasai Subtitles",
+          "description": "Shows the Kanshasai Subtitles console in the SteamVR dashboard."
+        },
+        "ja_jp": {
+          "name": "Kanshasai Subtitles",
+          "description": "Kanshasai Subtitles のコンソールを SteamVR ダッシュボードに表示します。"
+        },
+        "zh_cn": {
+          "name": "Kanshasai Subtitles",
+          "description": "在 SteamVR 面板中显示 Kanshasai Subtitles 控制台。"
+        },
+        "zh_tw": {
+          "name": "Kanshasai Subtitles",
+          "description": "在 SteamVR 面板中顯示 Kanshasai Subtitles 主控台。"
+        }
+      }
+    }
+  ]
+}

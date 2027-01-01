@@ -1,0 +1,19 @@
+/* 字幕页：只有字幕画面，头显里背景透明。 */
+html { height: 100%; background: #101114; }
+html[data-transparent] { background: transparent; }
+body { height: 100%; margin: 0; overflow: hidden; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+/* 不用 display: none：渲染器按画布的大小排版。 */
+canvas[data-idle] { visibility: hidden; }
+#message {
+  position: fixed;
+  inset: auto 0 12%;
+  width: fit-content;
+  margin: 0 auto;
+  padding: .5rem 1rem;
+  background: #101114;
+  color: #ececee;
+  font: 600 1.5rem/1.5 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei UI", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+  text-align: center;
+}
+#message:empty { display: none; }

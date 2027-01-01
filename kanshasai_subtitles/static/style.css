@@ -1,0 +1,245 @@
+/* 默认外观和布局。theme-film.css 是可选主题，选用后覆盖这里的样式。
+   字号只有三种，圆角只给能按的东西，不用阴影。 */
+@font-face {
+  font-family: "Kaguya Pop Sans Title";
+  src: url("fonts/KaguyaPopSans-title.woff2") format("woff2");
+  font-weight: 800;
+  font-display: block;
+  unicode-range: U+20-7E, U+3044, U+3053, U+3064, U+3066, U+306B, U+306E, U+30BD, U+30C8, U+30D5, U+4E8E, U+4EF6, U+5173, U+65BC, U+6B64, U+8EDF, U+8F6F, U+95DC, U+9AD4;
+}
+
+/* 文字和底色至少 4.5:1，控件边框和焦点框至少 3:1，由 tests/test_contrast.py 检查。 */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #17181b);
+  --field: light-dark(#fff, #202226);
+  --soft: light-dark(#f4f4f4, #282b30);
+  --hover: light-dark(#e8e9ec, #2f3238);
+  --text: light-dark(#1f1f1f, #ececee);
+  --text-soft: light-dark(#333, #cfd1d6);
+  --muted: light-dark(#666, #a3a6ad);
+  --line: light-dark(#e6e6e6, #33363b);
+  --edge: light-dark(#858585, #7d828b);
+  --link: light-dark(#0b5cad, #82b7f2);
+  --accent: var(--link);
+  --pick: light-dark(#eef2fa, #1e283a);
+  --off: var(--soft);
+  --off-text: var(--muted);
+  --ok: light-dark(#28704a, #7fcb98);
+  --ok-bg: light-dark(#e9f5ee, #1b2f25);
+  --warn: light-dark(#8a5b00, #e6b65f);
+  --warn-bg: light-dark(#fdf1da, #33291a);
+  --error: light-dark(#b3261e, #f4978f);
+  --error-bg: light-dark(#fcebe9, #3b2020);
+  --focus: var(--link);
+  --title-ink: light-dark(#2b2b2b, #f5f5f5);
+  --band-deep: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x2='100'%3E%3Cstop offset='0' stop-color='%23e6645e'/%3E%3Cstop offset='0.18' stop-color='%23ff8477'/%3E%3Cstop offset='0.36' stop-color='%23ffce9c'/%3E%3Cstop offset='0.52' stop-color='%23ffe789'/%3E%3Cstop offset='0.68' stop-color='%23a2e677'/%3E%3Cstop offset='0.84' stop-color='%235fcaaf'/%3E%3Cstop offset='1' stop-color='%2338c0c2'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M0 44.1C1.2 46.1 5.4 53.2 7.5 56.4 9.6 59.7 10.7 62.1 12.5 63.7 14.3 65.3 16.4 66.1 18.5 65.9 20.6 65.6 22.9 63.6 25 62.3 27.1 60.9 29.2 59.2 31 57.5 32.8 55.9 34.2 54.7 36 52.4 37.8 50.2 40.1 46.8 42 44.1 43.9 41.4 45.7 38.9 47.5 36.1 49.3 33.2 50.9 30.5 53 27 55.1 23.5 57.5 19.4 60 15 62.5 10.6 66.7 2.9 68 0.5H100V55.7C99.2 54.4 96.7 50.3 95 47.7 93.3 45.1 91.7 42.2 90 40.1 88.3 38 87.1 36.4 85 35 82.9 33.6 80 32.6 77.5 31.9 75 31.2 72.2 30.8 70 30.8 67.8 30.7 65.8 31 64 31.5 62.2 32 60.5 33 59 34 57.5 35.1 56.5 36 55 37.9 53.5 39.8 52.1 42.1 50 45.5 47.9 49 44.8 54.4 42.5 58.6 40.2 62.9 38.6 65.5 36 71 33.4 76.4 29.5 85.9 27 91.3 24.5 96.8 22 101.6 21 103.7H0Z'/%3E%3C/svg%3E");
+  --band-bright: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x2='100'%3E%3Cstop offset='0' stop-color='%23ff736c'/%3E%3Cstop offset='0.18' stop-color='%23ff9687'/%3E%3Cstop offset='0.36' stop-color='%23ffd7a8'/%3E%3Cstop offset='0.52' stop-color='%23fff094'/%3E%3Cstop offset='0.68' stop-color='%23b2f282'/%3E%3Cstop offset='0.84' stop-color='%236be0be'/%3E%3Cstop offset='1' stop-color='%2344d5d8'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M0 44.1C1.2 46.1 5.4 53.2 7.5 56.4 9.6 59.7 10.7 62.1 12.5 63.7 14.3 65.3 16.4 66.1 18.5 65.9 20.6 65.6 22.9 63.6 25 62.3 27.1 60.9 29.2 59.2 31 57.5 32.8 55.9 34.2 54.7 36 52.4 37.8 50.2 40.1 46.8 42 44.1 43.9 41.4 45.7 38.9 47.5 36.1 49.3 33.2 50.9 30.5 53 27 55.1 23.5 57.5 19.4 60 15 62.5 10.6 66.7 2.9 68 0.5H100V55.7C99.2 54.4 96.7 50.3 95 47.7 93.3 45.1 91.7 42.2 90 40.1 88.3 38 87.1 36.4 85 35 82.9 33.6 80 32.6 77.5 31.9 75 31.2 72.2 30.8 70 30.8 67.8 30.7 65.8 31 64 31.5 62.2 32 60.5 33 59 34 57.5 35.1 56.5 36 55 37.9 53.5 39.8 52.1 42.1 50 45.5 47.9 49 44.8 54.4 42.5 58.6 40.2 62.9 38.6 65.5 36 71 33.4 76.4 29.5 85.9 27 91.3 24.5 96.8 22 101.6 21 103.7H0Z'/%3E%3C/svg%3E");
+  --title-band: var(--band-deep);
+  --bang: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 118 264'%3E%3Cpath d='M78 18C81 8 84 3 92 3H106C113 3 117 7 114.5 14L78 128C70 148 57 163 41 175 36 179 32 175 33.5 169Z'/%3E%3Cpath d='M24 199 57 224 7.5 251z' stroke='%23000' stroke-width='13' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --globe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cellipse cx='12' cy='12' rx='4.2' ry='9.5'/%3E%3Cpath d='M3.4 8.7h17.2M3.4 15.3h17.2'/%3E%3C/svg%3E");
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 5.5 5 5 5-5'/%3E%3C/svg%3E");
+  --fs-s: .875rem;
+  --fs-m: 1rem;
+  --fs-l: 1.625rem;
+  --r: .5rem;
+  --sans: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei UI", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+  --title: "Kaguya Pop Sans Title", var(--sans);
+}
+:root[data-color-scheme="light"] { color-scheme: light; }
+:root[data-color-scheme="dark"] { color-scheme: dark; --title-band: var(--band-bright); }
+@media (prefers-color-scheme: dark) { :root:not([data-color-scheme="light"]) { --title-band: var(--band-bright); } }
+
+*, ::before, ::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { min-height: 100%; background: var(--bg); scrollbar-color: var(--edge) var(--bg); }
+body {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1rem;
+  color: var(--text);
+  font: 400 var(--fs-m)/1.5 var(--sans);
+  overflow-wrap: anywhere;
+}
+h1, h2, p, dl, dd, ol, ul, fieldset, legend { margin: 0; padding: 0; border: 0; min-width: 0; }
+ol, ul { list-style: none; }
+/* 激光按下时会移动几个像素。链接能拖动时，这会变成拖动，不会点开。 */
+a { color: var(--link); text-underline-offset: .2em; -webkit-user-drag: none; }
+button, input { font: inherit; color: inherit; }
+button, label, summary { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+h2, legend, summary { font-size: var(--fs-m); font-weight: 700; line-height: 1.5; }
+.small, .label, .rows dt, .foot, code { font-size: var(--fs-s); }
+.small, .rows dt, .foot { color: var(--muted); }
+.label { color: var(--text-soft); }
+.num { font-variant-numeric: tabular-nums; }
+code { font-family: "Cascadia Code", Consolas, "Noto Sans Mono", monospace; }
+
+/* 标题：波浪色带填进字里，末尾是感叹号。左右内边距留给斜体字形伸出的笔画。 */
+.head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 2.75rem; }
+h1 {
+  --ink: var(--title-ink);
+  width: fit-content;
+  margin: 0 -.1em;
+  padding: 0 .715em 0 .1em;
+  background: var(--title-band) 0 0 / 100% 100% no-repeat var(--ink);
+  background-clip: text;
+  color: transparent;
+  font: 800 var(--fs-l)/1.3 var(--title);
+  letter-spacing: -.02em;
+  word-break: keep-all;
+}
+h1::after {
+  content: "";
+  display: inline-block;
+  flex: none;
+  height: 1.15em;
+  aspect-ratio: 118 / 264;
+  /* 不占行宽，不会单独换行；标题右侧留出它的位置。 */
+  position: relative;
+  left: .6em;
+  margin-left: -.5em;
+  vertical-align: -.1em;
+  background: linear-gradient(202.6deg, #38c0c2 46.5%, var(--ink) 0);
+  mask: var(--bang) center / contain no-repeat;
+}
+.about h1 { padding-right: .1em; }
+.about h1::after { content: none; }
+
+.button, .step, .menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 3rem;
+  padding: .25rem 1rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
+  background: var(--field);
+  color: var(--text);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  word-break: keep-all;
+}
+/* 次要按钮只有底色，选中才描边。 */
+.quiet, .step, .menu-button { border: 2px solid transparent; background: var(--soft); color: var(--text-soft); }
+.button:hover, .step:hover, .menu-button:hover { background: var(--hover); }
+[aria-pressed="true"] { border-color: var(--accent); background: var(--pick); color: var(--text); }
+.button:disabled, .step:disabled { border-color: transparent; background: var(--off); color: var(--off-text); cursor: not-allowed; }
+.check-row:has(:disabled) { color: var(--off-text); cursor: not-allowed; }
+input:disabled { cursor: not-allowed !important; }
+.menu-button { flex: none; gap: .4rem; min-height: 2.75rem; padding-inline: .75rem; font-size: var(--fs-s); font-weight: 400; white-space: nowrap; }
+.menu-button::before, .menu-button::after {
+  content: "";
+  width: 1.1rem;
+  height: 1.1rem;
+  background: currentColor;
+  mask: var(--globe) center / contain no-repeat;
+}
+.menu-button::after { width: .75rem; height: .75rem; mask-image: var(--chevron); }
+
+.status { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.status:has(button:not([hidden])) { margin-top: .5rem; }
+.status-summary { display: flex; align-items: center; gap: .5rem; color: var(--ok); font-weight: 700; }
+.status-summary::before { content: ""; flex: none; width: .625rem; height: .625rem; border-radius: 50%; background: currentColor; }
+/* 绿色只表示到时会显示字幕。 */
+.status-summary[data-state="idle"] { color: var(--muted); }
+.status-summary[data-state="error"] { color: var(--error); }
+.status-summary[data-state="warning"] { color: var(--warn); }
+
+/* 提示：每条一块底色。标题用颜色区分，要做的事加粗。透明边框在高对比度模式下会显示出来。 */
+.notice { margin-top: .5rem; padding: .5rem .75rem; border: 1px solid transparent; background: var(--soft); white-space: pre-line; }
+.notice > strong, .notice span { display: block; }
+.next { font-weight: 700; }
+.is-success { background: var(--ok-bg); }
+.is-error { background: var(--error-bg); }
+.is-warning { background: var(--warn-bg); }
+.is-success > strong { color: var(--ok); }
+.is-error > strong { color: var(--error); }
+.is-warning > strong { color: var(--warn); }
+.notice li + li { margin-top: .5rem; }
+
+.field { display: grid; gap: .25rem; }
+h2 + *, legend + * { margin-top: .5rem; }
+:is(#status, .show) .field { margin-top: 1rem; }
+.field-row { display: flex; gap: .5rem; }
+.field-row > input { flex: 1; }
+input:not([type="radio"], [type="checkbox"]) {
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  padding: .25rem .75rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
+  background: var(--field);
+}
+input:not([type="radio"], [type="checkbox"]):is(:disabled, #cache-path:read-only, #subtitle-path:read-only) { border-color: transparent; background: var(--off); color: var(--off-text); }
+::placeholder { color: var(--muted); opacity: 1; }
+input[type="radio"], input[type="checkbox"] { flex: none; width: 1.4rem; height: 1.4rem; margin: 0; accent-color: var(--link); cursor: pointer; }
+
+.show { margin-top: 1.5rem; }
+.show-title { margin-bottom: .5rem; }
+.steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .5rem; }
+.step { padding-inline: .125rem; font-variant-numeric: tabular-nums; }
+
+.check-row { display: flex; align-items: center; gap: .75rem; min-height: 2.75rem; line-height: 1.4; }
+
+/* SteamVR 面板：激光不选中文字，输入框除外；勾选和单选的行加高，整行都能点。 */
+[data-overlay] { user-select: none; }
+[data-overlay] input { user-select: text; }
+[data-overlay] .check-row { min-height: 3.5rem; }
+
+.more { border-top: 1px solid var(--line); }
+.field + .more { margin-top: 1rem; }
+summary { min-height: 3rem; padding-block: .75rem; }
+.more-body { display: grid; gap: 1.5rem; padding-bottom: 1.5rem; }
+#subtitle-packs:empty { display: none; }
+#subtitle-packs .steps { margin-block: .5rem; }
+#subtitle-packs .check-row { padding-block: .25rem; }
+
+/* 表格各行用虚线隔开，比折叠区之间的实线弱一级。 */
+:is(.rows, .events) > * + * { border-top: 1px dashed var(--line); }
+.rows > div { display: grid; grid-template-columns: minmax(0, 8rem) minmax(0, 1fr); gap: .25rem .75rem; align-items: baseline; padding: .25rem 0; }
+.rows dd > code { display: block; }
+.rows dd > * + p { margin-top: .5rem; }
+.names { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.rows dd > a { padding-block: .55rem; }
+.bad { color: var(--error); font-weight: 700; }
+
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; border-top: 1px solid var(--line); }
+.foot :is(a, .credits) { display: inline-block; padding: .75rem 0; }
+
+#menu { inset: 4rem max(1rem, calc(50vw - 16rem)) auto auto; margin: 0; width: min(24rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: auto; border: 0; background: none; color: var(--text); }
+#menu .panel { display: grid; gap: 1rem; padding: 1rem; border: 1px solid var(--edge); border-radius: var(--r); background: var(--field); }
+.segments { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--seg, 5.5rem)), 1fr)); gap: .5rem; }
+.languages { --seg: 8rem; }
+.segments .button { padding-inline: .5rem; }
+.field > .segments { margin-top: .25rem; }
+
+/* 关于页 */
+.back { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.about .intro { margin: .5rem 0 1rem; }
+.about-section { margin-top: 1.5rem; }
+.about-section h2 .small { font-weight: 400; }
+.events li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding: .25rem 0; }
+.events .is-ended { color: var(--muted); }
+.events .is-ongoing .event-state { color: var(--ok); font-weight: 700; }
+.about .foot { margin-top: 1.5rem; }
+
+/* 窄窗口：菜单按钮只留图标。 */
+@media (max-width: 26rem) { .menu-button span { display: none; } }
+@media (min-width: 60rem) and (min-height: 45.01rem) { body { padding-top: 2.5rem; } #menu { top: 5.5rem; } }
+/* 最大化窗口：整体放大，不留大片空白。 */
+@media (min-width: 100rem) and (min-height: 50rem) { :root { font-size: 137.5%; } }
+@media (min-width: 140rem) and (min-height: 75rem) { :root { font-size: 175%; } }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}
+@media (forced-colors: active) {
+  h1 { background: none; color: CanvasText; }
+  h1::after, .menu-button::before, .menu-button::after { forced-color-adjust: none; background: CanvasText; }
+  [aria-pressed="true"] { border-color: Highlight; }
+}

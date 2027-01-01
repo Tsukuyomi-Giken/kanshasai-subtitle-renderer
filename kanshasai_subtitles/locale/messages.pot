@@ -1,0 +1,679 @@
+# Kanshasai Subtitles translation catalog.
+# This file is distributed under the same license as the kanshasai-subtitles
+# project.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: kanshasai-subtitles VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/Tsukuyomi-Giken/kanshasai-"
+"subtitles/issues\n"
+"POT-Creation-Date: 1970-01-01 00:00+0000\n"
+"PO-Revision-Date: 1970-01-01 00:00+0000\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: kanshasai_subtitles/templates/index.html:39
+msgid ".ass、.ssa、.srt 或 .vtt，每个文件最大 64 MB。编码用 UTF-8，或带 BOM 的 UTF-16。"
+msgstr ""
+
+#: kanshasai_subtitles/templates/index.html:54
+msgid ".srt 和 .vtt 使用第一个字体文件，不能是 .woff2。没有带的字体，使用电脑的默认字体。"
+msgstr ""
+
+#: kanshasai_subtitles/webapp.py:363
+msgid "Host 不在允许列表内。"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:296
+msgid "Live 缓存"
+msgstr ""
+
+#: kanshasai_subtitles/webapp.py:366
+msgid "Origin 与当前站点不一致。"
+msgstr ""
+
+#: kanshasai_subtitles/webapp.py:463
+msgid ""
+"SteamVR 没有保存这项设置。\n"
+"请启动 SteamVR，然后重试。"
+msgstr ""
+
+#: kanshasai_subtitles/webapp.py:429
+msgid "SteamVR 面板里不能选择文件夹，请直接填写缓存位置。"
+msgstr ""
+
+#: kanshasai_subtitles/templates/index.html:72
+msgid "VRChat 缓存位置"
+msgstr ""
+
+#: kanshasai_subtitles/service.py:111 kanshasai_subtitles/service.py:129
+msgid ""
+"config.json 里没有指定缓存目录。\n"
+"请改选 Cache-WindowsPlayer 文件夹。"
+msgstr ""
+
+#: kanshasai_subtitles/static/ui-helpers.js:31
+#, python-brace-format
+msgid "{0} 分 {1} 秒"
+msgstr ""
+
+#: kanshasai_subtitles/static/ui-helpers.js:27
+#, python-brace-format
+msgid "{0} 天 {1} 小时"
+msgstr ""
+
+#: kanshasai_subtitles/static/ui-helpers.js:30
+#, python-brace-format
+msgid "{0} 小时 {1} 分"
+msgstr ""
+
+#: kanshasai_subtitles/static/ui-helpers.js:32
+#, python-brace-format
+msgid "{0} 秒"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:58
+#, python-brace-format
+msgid "{0}{1}"
+msgstr ""
+
+#: kanshasai_subtitles/templates/base.html:21
+#, python-brace-format
+msgid "{0}：{1}"
+msgstr ""
+
+#: kanshasai_subtitles/service.py:76
+msgid ""
+"上次保存的缓存位置不可用，已改用自动检测。\n"
+"请在“VRChat 缓存位置”里清空或重新填写有效路径。"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:204
+msgid "下次启动不会使用这个位置。"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:109
+#: kanshasai_subtitles/static/subtitle-panel.js:140
+msgid "不显示字幕"
+msgstr ""
+
+#: kanshasai_subtitles/templates/about.html:14
+msgid "主题设计"
+msgstr ""
+
+#: kanshasai_subtitles/static/subtitle-panel.js:81
+#, python-brace-format
+msgid "作者：{0}"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:269
+msgid "修改不会保存。"
+msgstr ""
+
+#: kanshasai_subtitles/templates/about.html:12
+msgid "借用讨论组"
+msgstr ""
+
+#: kanshasai_subtitles/static/subtitle-panel.js:91
+msgid "全部语言"
+msgstr ""
+
+#: kanshasai_subtitles/templates/about.html:2
+#: kanshasai_subtitles/templates/about.html:7
+#: kanshasai_subtitles/templates/index.html:92
+msgid "关于此软件"
+msgstr ""
+
+#: kanshasai_subtitles/subtitles/routes.py:113
+msgid ""
+"具体原因写在控制台命令行窗口里。\n"
+"请检查路径和“字幕文件要求”，然后重试。"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:146
+#: kanshasai_subtitles/templates/index.html:11
+msgid "刷新状态"
+msgstr ""
+
+#: kanshasai_subtitles/templates/about.html:4
+msgid "回到控制台"
+msgstr ""
+
+#: kanshasai_subtitles/templates/about.html:13
+msgid "图标绘制"
+msgstr ""
+
+#: kanshasai_subtitles/templates/base.html:34
+msgid "外观"
+msgstr ""
+
+#: kanshasai_subtitles/templates/index.html:50
+msgid "字体"
+msgstr ""
+
+#: kanshasai_subtitles/templates/index.html:52
+msgid ""
+"字体文件要和字幕放进同一个文件夹，再导入这个文件夹。.ass 和 .ssa 也可以嵌入字体。有 subtitles.json "
+"时，还要在里面列出字体文件："
+msgstr ""
+
+#: kanshasai_subtitles/templates/index.html:18
+#: kanshasai_subtitles/templates/subtitles.html:7
+msgid "字幕"
+msgstr ""
+
+#: kanshasai_subtitles/templates/subtitles.html:14
+msgid "字幕加载失败"
+msgstr ""
+
+#: kanshasai_subtitles/static/subtitle-panel.js:157
+#, python-brace-format
+msgid "字幕太多，有 {0} 份没有列出"
+msgstr ""
+
+#: kanshasai_subtitles/static/subtitle-panel.js:211
+msgid "字幕导入失败"
+msgstr ""
+
+#: kanshasai_subtitles/templates/index.html:34
+msgid "字幕文件要求"
+msgstr ""
+
+#: kanshasai_subtitles/static/subtitle-panel.js:64
+msgid "字幕设置没有更改"
+msgstr ""
+
+#: kanshasai_subtitles/service.py:308
+msgid "官方原版"
+msgstr ""
+
+#: kanshasai_subtitles/templates/about.html:19
+msgid "官方场次"
+msgstr ""
+
+#: kanshasai_subtitles/templates/index.html:23
+msgid "导入字幕"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:208
+msgid "已使用这个缓存位置"
+msgstr ""
+
+#: kanshasai_subtitles/service.py:308
+msgid "已修补"
+msgstr ""
+
+#: kanshasai_subtitles/static/subtitle-panel.js:206
+#, python-brace-format
+msgid "已导入 {0} 份字幕"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:208
+msgid "已恢复自动检测"
+msgstr ""
+
+#: kanshasai_subtitles/service.py:338 kanshasai_subtitles/static/about.js:25
+msgid "已结束"
+msgstr ""
+
+#: kanshasai_subtitles/service.py:114 kanshasai_subtitles/service.py:140
+msgid ""
+"所选位置不是 Cache-WindowsPlayer 目录。\n"
+"请选择正确的缓存文件夹。"
+msgstr ""
+
+#: kanshasai_subtitles/webapp.py:461
+msgid ""
+"找不到 SteamVR 组件。\n"
+"请重新解压下载的压缩包。"
+msgstr ""
+
+#: kanshasai_subtitles/errors.py:38
+msgid "找不到文件"
+msgstr ""
+
+#: kanshasai_subtitles/errors.py:14
+msgid ""
+"找不到文件。\n"
+"请确认 VRChat 缓存位置后重试。"
+msgstr ""
+
+#: kanshasai_subtitles/subtitles/state.py:97
+msgid "找不到这个字幕包。"
+msgstr ""
+
+#: kanshasai_subtitles/service.py:144
+msgid ""
+"找不到这个缓存位置。\n"
+"请检查路径后重试。"
+msgstr ""
+
+#: kanshasai_subtitles/service.py:116 kanshasai_subtitles/service.py:142
+msgid ""
+"找不到这个缓存目录。\n"
+"请确认路径后重试。"
+msgstr ""
+
+#: kanshasai_subtitles/service.py:150
+msgid ""
+"指定的缓存文件不是感谢祭 Live 地图缓存。\n"
+"请确认 VRChat 缓存位置后重试。"
+msgstr ""
+
+#: kanshasai_subtitles/templates/index.html:45
+msgid ""
+"按其他方式计时，或只有一部分演出的字幕，要和 subtitles.json 放进同一个文件夹，再导入这个文件夹。time_base "
+"写演出开始时字幕文件里是第几秒，例如 10:00:00 写成 36000："
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:297
+msgid "控制台地址"
+msgstr ""
+
+#: kanshasai_subtitles/errors.py:19
+msgid ""
+"操作没有完成。\n"
+"请稍后重试。"
+msgstr ""
+
+#: kanshasai_subtitles/errors.py:16
+msgid ""
+"文件夹是只读的，无法写入。\n"
+"请把工具移到可以写入的文件夹，然后重试。"
+msgstr ""
+
+#: kanshasai_subtitles/templates/index.html:24
+msgid "文件或文件夹的位置"
+msgstr ""
+
+#: kanshasai_subtitles/static/subtitle-panel.js:82
+#: kanshasai_subtitles/subtitles/state.py:99
+msgid "文件无法使用"
+msgstr ""
+
+#: kanshasai_subtitles/settings.py:95
+msgid "文件格式无效"
+msgstr ""
+
+#: kanshasai_subtitles/errors.py:17
+msgid ""
+"文件正被占用。\n"
+"请关闭占用它的程序后重试。"
+msgstr ""
+
+#: kanshasai_subtitles/errors.py:41
+msgid "文件被占用"
+msgstr ""
+
+#: kanshasai_subtitles/service.py:103
+msgid ""
+"无法使用这个缓存路径。\n"
+"请检查路径是否正确。"
+msgstr ""
+
+#: kanshasai_subtitles/folder_picker.py:132
+#: kanshasai_subtitles/folder_picker.py:136
+#, python-brace-format
+msgid "无法打开选择窗口：{0}"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:104
+msgid "无法检查服务状态"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:113
+msgid "无法读取 Live 缓存"
+msgstr ""
+
+#: kanshasai_subtitles/folder_picker.py:143
+#, python-brace-format
+msgid "无法读取选择结果：{0}"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:78
+#: kanshasai_subtitles/static/preferences.js:19
+#: kanshasai_subtitles/static/subtitle-panel.js:56
+msgid "无法连接控制台。"
+msgstr ""
+
+#: kanshasai_subtitles/templates/index.html:42
+msgid "时间"
+msgstr ""
+
+#: kanshasai_subtitles/templates/base.html:47
+#: kanshasai_subtitles/templates/base.html:49
+msgid "月读技研"
+msgstr ""
+
+#: kanshasai_subtitles/service.py:334
+msgid "未开始"
+msgstr ""
+
+#: kanshasai_subtitles/service.py:312
+msgid "未找到"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:167
+msgid "未检测到 VRChat 缓存"
+msgstr ""
+
+#: kanshasai_subtitles/errors.py:44 kanshasai_subtitles/folder_picker.py:135
+msgid "未知错误"
+msgstr ""
+
+#: kanshasai_subtitles/service.py:310
+msgid "未识别版本"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:295
+msgid "未运行"
+msgstr ""
+
+#: kanshasai_subtitles/errors.py:37
+msgid "权限不足"
+msgstr ""
+
+#: kanshasai_subtitles/errors.py:13
+msgid ""
+"权限不足，无法访问 VRChat 缓存或工具文件夹。\n"
+"请检查文件夹的权限，然后重试。"
+msgstr ""
+
+#: kanshasai_subtitles/templates/about.html:15
+msgid "标题字体"
+msgstr ""
+
+#: kanshasai_subtitles/templates/index.html:38
+msgid "格式"
+msgstr ""
+
+#: kanshasai_subtitles/templates/subtitles.html:15
+msgid "正在加载字幕…"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:105 kanshasai_subtitles/static/app.js:146
+#: kanshasai_subtitles/templates/index.html:10
+msgid "正在检查…"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:166
+#: kanshasai_subtitles/templates/index.html:74
+msgid "正在检测…"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:108
+#: kanshasai_subtitles/templates/subtitles.html:15
+msgid "没有可显示的字幕"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:107
+msgid "没有字幕文件"
+msgstr ""
+
+#: kanshasai_subtitles/settings.py:20
+msgid "浅色"
+msgstr ""
+
+#: kanshasai_subtitles/settings.py:20
+msgid "深色"
+msgstr ""
+
+#: kanshasai_subtitles/templates/index.html:44
+msgid "演出从 0:00:00 开始，或与官方直播录像一致（演出从 0:29:52 开始）。两种都会自动对准。"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:111
+msgid "演出已结束"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:110
+msgid "演出进行中"
+msgstr ""
+
+#: kanshasai_subtitles/templates/about.html:10
+msgid "版本"
+msgstr ""
+
+#: kanshasai_subtitles/templates/index.html:85
+msgid "状态详情"
+msgstr ""
+
+#: kanshasai_subtitles/templates/about.html:8
+msgid "用于在观看官方感谢祭 Live 时显示你自己的字幕，并自动对准演出进度。"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:165
+msgid "留空后自动检测"
+msgstr ""
+
+#: kanshasai_subtitles/errors.py:40
+msgid "目录只读"
+msgstr ""
+
+#: kanshasai_subtitles/errors.py:39
+msgid "磁盘空间不足"
+msgstr ""
+
+#: kanshasai_subtitles/errors.py:15
+msgid ""
+"磁盘空间不足。\n"
+"请清理磁盘后重试。"
+msgstr ""
+
+#: kanshasai_subtitles/templates/index.html:68
+msgid "移动或删除工具的文件夹前，请先取消勾选。"
+msgstr ""
+
+#: kanshasai_subtitles/errors.py:18
+msgid ""
+"端口已被占用。\n"
+"请更换端口后重试。"
+msgstr ""
+
+#: kanshasai_subtitles/errors.py:42
+msgid "端口被占用"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:114
+#: kanshasai_subtitles/templates/subtitles.html:15
+msgid "等待开演"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:112
+#, python-brace-format
+msgid "等待开演，还有 {0}"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:114
+msgid "等待进入 Live 地图"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:203
+msgid "缓存位置已切换"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:212
+msgid "缓存位置设置失败"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:106
+#: kanshasai_subtitles/templates/subtitles.html:15
+msgid "缺少字幕组件"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:259
+msgid "自动启动设置失败"
+msgstr ""
+
+#: kanshasai_subtitles/templates/about.html:11
+msgid "许可"
+msgstr ""
+
+#: kanshasai_subtitles/settings.py:127
+#, python-brace-format
+msgid ""
+"设置 {0} 的值无效，这次修改没有保存。\n"
+"请刷新页面后重新选择。"
+msgstr ""
+
+#: kanshasai_subtitles/templates/base.html:26
+msgid "语言"
+msgstr ""
+
+#: kanshasai_subtitles/templates/base.html:21
+msgid "语言与外观"
+msgstr ""
+
+#: kanshasai_subtitles/static/subtitle-panel.js:149
+msgid "请从发布包重新解压 subtitle-renderer 文件夹到 kanshasai-subtitles.exe 所在的文件夹，然后重新打开控制台。"
+msgstr ""
+
+#: kanshasai_subtitles/templates/index.html:67
+msgid "请先启动 SteamVR，再重新打开“高级设置”。"
+msgstr ""
+
+#: kanshasai_subtitles/static/subtitle-panel.js:151
+msgid "请在下面导入字幕。"
+msgstr ""
+
+#: kanshasai_subtitles/service.py:99
+msgid "请填写完整的缓存路径。"
+msgstr ""
+
+#: kanshasai_subtitles/static/subtitle-panel.js:158
+#, python-brace-format
+msgid "请把不需要的字幕移出 subtitles 文件夹，最多留 {0} 份。"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:270
+msgid "请检查或删除运行目录下的 kanshasai-subtitles.config.json，然后刷新页面。"
+msgstr ""
+
+#: kanshasai_subtitles/static/subtitle-panel.js:264
+#, python-brace-format
+msgid "请求失败（{0}）。"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:79
+#: kanshasai_subtitles/static/preferences.js:20
+#: kanshasai_subtitles/static/subtitle-panel.js:56
+#: kanshasai_subtitles/static/subtitle-panel.js:211
+msgid "请确认控制台命令行窗口仍在运行，然后重试。"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:204
+#: kanshasai_subtitles/static/subtitle-panel.js:62
+msgid "请确认运行目录可写且配置文件未被占用，然后重试。"
+msgstr ""
+
+#: kanshasai_subtitles/service.py:120
+msgid "请选择 Cache-WindowsPlayer 目录或其中的 __data 文件。"
+msgstr ""
+
+#: kanshasai_subtitles/static/subtitle-panel.js:63
+msgid "请重新选择字幕或语言。"
+msgstr ""
+
+#: kanshasai_subtitles/settings.py:20
+msgid "跟随系统"
+msgstr ""
+
+#: kanshasai_subtitles/static/app.js:295
+msgid "运行中"
+msgstr ""
+
+#: kanshasai_subtitles/templates/index.html:8
+msgid "运行状态"
+msgstr ""
+
+#: kanshasai_subtitles/static/about.js:23
+#, python-brace-format
+msgid "还有 {0}"
+msgstr ""
+
+#: kanshasai_subtitles/subtitles/state.py:101
+msgid "这个字幕包没有所选语言。"
+msgstr ""
+
+#: kanshasai_subtitles/templates/index.html:6
+msgid "这个控制台需要启用 JavaScript。"
+msgstr ""
+
+#: kanshasai_subtitles/service.py:137
+msgid ""
+"这个文件夹里没有 Cache-WindowsPlayer 或 config.json。\n"
+"请选择 VRChat 缓存文件夹。"
+msgstr ""
+
+#: kanshasai_subtitles/service.py:336 kanshasai_subtitles/static/about.js:24
+msgid "进行中"
+msgstr ""
+
+#: kanshasai_subtitles/templates/index.html:27
+msgid "选择文件…"
+msgstr ""
+
+#: kanshasai_subtitles/templates/index.html:28
+#: kanshasai_subtitles/templates/index.html:76
+msgid "选择文件夹…"
+msgstr ""
+
+#: kanshasai_subtitles/folder_picker.py:113
+msgid "选择窗口只支持 Windows。"
+msgstr ""
+
+#: kanshasai_subtitles/settings.py:169 kanshasai_subtitles/webapp.py:68
+#, python-brace-format
+msgid "配置保存失败：{0}。"
+msgstr ""
+
+#: kanshasai_subtitles/settings.py:149
+#, python-brace-format
+msgid "配置备份失败，未覆盖原文件：{0}。"
+msgstr ""
+
+#: kanshasai_subtitles/settings.py:98
+msgid "配置文件不是 JSON 对象，已回退默认值。"
+msgstr ""
+
+#: kanshasai_subtitles/settings.py:96
+#, python-brace-format
+msgid "配置读取失败，已回退默认值：{0}。"
+msgstr ""
+
+#: kanshasai_subtitles/service.py:55
+msgid ""
+"配置读取失败，这个缓存位置只在本次运行有效。\n"
+"请检查或删除运行目录下的 kanshasai-subtitles.config.json，然后刷新页面。"
+msgstr ""
+
+#: kanshasai_subtitles/service.py:244
+msgid ""
+"配置读取失败，这次修改没有保存。\n"
+"请检查或删除运行目录下的 kanshasai-subtitles.config.json，然后刷新页面。"
+msgstr ""
+
+#: kanshasai_subtitles/webapp.py:67
+#, python-brace-format
+msgid "配置读取失败：{0}。"
+msgstr ""
+
+#: kanshasai_subtitles/templates/index.html:66
+msgid "随 SteamVR 自动启动 Kanshasai Subtitles"
+msgstr ""
+
+#: kanshasai_subtitles/templates/about.html:28
+msgid "页面主题"
+msgstr ""
+
+#: kanshasai_subtitles/templates/index.html:63
+msgid "高级设置"
+msgstr ""
+
+#: kanshasai_subtitles/settings.py:21
+msgid "默认"
+msgstr ""
