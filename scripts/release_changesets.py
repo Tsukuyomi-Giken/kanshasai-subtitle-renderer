@@ -6,7 +6,7 @@
 取最高的 bump，更新三处版本和 CHANGELOG.md，
 默认删除已消费的片段。`version` 命令按指定的语义化版本发布，或输入 `alpha`
 按当前版本生成 alpha 快照；片段仍作为该版本的说明被消费，没有片段时也会更新
-版本并写入一条简短说明。
+版本并写入一条简短说明。`current` 命令不改文件，只给出 main 上等着发布的版本和标签。
 
 快照版是 <下一基础版本>-alpha.<17 位北京时间戳>，稳定版不带后缀。
 只依赖标准库，兼容 Python 3.9+；不调用 git，不联网。
@@ -654,6 +654,17 @@ def _release_alpha(
     }
 
 
+def current(root: str | Path) -> dict[str, str]:
+    """返回仓库里的版本和它的标签，发布工作流给它打标签。"""
+    root = Path(root)
+    version = read_current_version(root)
+    # 还有片段，说明 main 上有改动没有写进版本；这时打标签，发布说明会少内容。
+    pending = read_changesets(root)
+    if pending:
+        raise ReleaseError(f"还有 {len(pending)} 个变更片段没有写进版本，请先合并更新版本的 PR。")
+    return {"version": version, "tag": f"{PACKAGE_NAME}@{version}"}
+
+
 def write_outputs(fields: dict[str, str], output_file: Optional[str] = None) -> None:
     """把 key=value 追加到 GITHUB_OUTPUT（如设置）和 --output-file（如指定）。"""
     data = ""
@@ -721,6 +732,9 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     version_parser.add_argument("--keep-changesets", action="store_true", help="保留已消费的片段文件")
 
+    current_parser = subparsers.add_parser("current", help="给出当前版本和它的标签，不改文件")
+    _add_common_arguments(current_parser, allow_output=True)
+
     notes_parser = subparsers.add_parser("notes", help="打印 CHANGELOG.md 中指定版本的发布说明")
     _add_common_arguments(notes_parser, allow_output=False)
     notes_parser.add_argument("--version", required=True, help="要提取的版本号")
@@ -750,6 +764,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         elif args.command == "version":
             result = release_version(root, args.version, now=args.now, keep_changesets=args.keep_changesets)
             print(f"已生成版本 {PACKAGE_NAME}@{result['version']}。")
+        elif args.command == "current":
+            result = current(root)
         elif args.command == "notes":
             notes = extract_changelog_notes(root, args.version)
             if notes:
