@@ -44,7 +44,7 @@
 
 ### SteamVR 里没有图标
 
-可以先用浏览器里的控制台。然后依次检查：
+本工具由其他程序启动时没有图标，界面在那个程序里。其他情况下可以先用浏览器里的控制台，然后依次检查：
 
 1. SteamVR 正在运行，命令窗口也没有关闭。SteamVR 刚启动时等几秒。
 2. `kanshasai-subtitle-renderer.exe` 旁边的 `steamvr-overlay` 文件夹是完整的。不完整时重新解压发布包；从源码运行时需要[自己构建](../maintenance/steamvr-overlay.md#构建)。

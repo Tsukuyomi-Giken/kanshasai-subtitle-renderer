@@ -65,11 +65,17 @@ App::App(const Options& options)
     if (const auto server = find_process(L"vrserver.exe")) {
         steamvr_process_.emplace(*server);
     }
-    std::unique_ptr<OverlayTarget> tab = OverlayTarget::dashboard(options_.icon, console_layout());
+    // 没有控制台地址时不建立面板，SteamVR 底部栏也就没有图标。
+    std::unique_ptr<OverlayTarget> tab;
+    if (!options_.url.empty()) {
+        tab = OverlayTarget::dashboard(options_.icon, console_layout());
+    }
     graphics_.emplace();
-    console_.emplace(std::move(tab), *graphics_, host_, image_event_,
-                     PageSettings{options_.url, console_layout(), false,
-                                  [this](const PageMessage& message) { focus_change_ = message; }});
+    if (tab) {
+        console_.emplace(std::move(tab), *graphics_, host_, image_event_,
+                         PageSettings{options_.url, console_layout(), false,
+                                      [this](const PageMessage& message) { focus_change_ = message; }});
+    }
 }
 
 void App::run(const std::function<void()>& ready) {
@@ -83,23 +89,33 @@ void App::run(const std::function<void()>& ready) {
         // 面板没有打开时不提交画面，也就不会遇到显卡错误，所以每轮都检查。显卡驱动重启后，两个面板都要
         // 重建，所以不放进字幕的 try，而是结束程序，由控制台重新启动组件。
         graphics_->check_device();
-        while (const auto event = console_->target().next_event()) {
-            handle_console_event(*event);
+        // 没有控制台面板时，字幕就是全部内容：update_subtitles() 返回后字幕面板一定存在，出错会抛出异常。
+        if (console_) {
+            update_console(now);
+        } else {
+            update_subtitles(now);
         }
-        console_->update(now);
-        if (!console_->visible()) {
-            send(input_.leave());
-        }
-        update_keyboard();
-        if (!reported && console_->page().loaded()) {
+        if (!reported && (console_ ? *console_ : *subtitles_).page().loaded()) {
             reported = true;
             ready();
         }
-        if (reported) {
+        // 有控制台面板时，它的页面载入后才建立字幕面板。
+        if (reported && console_) {
             update_subtitles(now);
         }
         wait();
     }
+}
+
+void App::update_console(SteadyClock::time_point now) {
+    while (const auto event = console_->target().next_event()) {
+        handle_console_event(*event);
+    }
+    console_->update(now);
+    if (!console_->visible()) {
+        send(input_.leave());
+    }
+    update_keyboard();
 }
 
 bool App::steamvr_is_quitting() {
@@ -177,7 +193,8 @@ void App::send(const std::vector<PointerEvent>& events) {
     }
 }
 
-// 字幕是可选的：出错时控制台面板照常使用，过一会儿再重新建立字幕面板。
+// 有控制台面板时，字幕是可选的：出错时面板照常使用，过一会儿再重新建立字幕面板。没有控制台面板时，
+// 字幕出错就结束程序，由控制台重新启动组件，和桌面字幕一样。
 void App::update_subtitles(SteadyClock::time_point now) {
     if (options_.subtitles_url.empty() || now < subtitles_at_) {
         return;
@@ -190,6 +207,9 @@ void App::update_subtitles(SteadyClock::time_point now) {
         }
         subtitles_->update(now);
     } catch (...) {
+        if (!console_) {
+            throw;
+        }
         log_debug("no subtitles: " + current_exception_text());
         subtitles_.reset();
         if (now - subtitles_at_ > settled_after) {
@@ -210,7 +230,8 @@ void App::wait() {
     }
     handles[count++] = image_event_->get();
 
-    auto interval = console_->poll_interval();
+    // 没有控制台面板时一定有字幕面板，见 run()。
+    auto interval = (console_ ? *console_ : *subtitles_).poll_interval();
     if (subtitles_) {
         interval = std::min(interval, subtitles_->poll_interval());
     }

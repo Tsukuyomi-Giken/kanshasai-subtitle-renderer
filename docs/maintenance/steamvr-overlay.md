@@ -10,6 +10,7 @@ SteamVR 组件是 Windows 小程序 `kanshasai-subtitle-renderer-steamvr-overlay
 - SteamVR 运行时，控制台自动启动组件。控制台或 SteamVR 结束时，组件自己退出。组件不会启动 SteamVR，也不会结束控制台。
 - 启动失败，或页面 2 分钟内没有载入时，控制台最多重试 3 次，SteamVR 重新启动后再从头开始。
 - 头显里的字幕出错时，组件自动重新载入字幕，控制台页面不受影响。
+- 本工具由其他程序启动时，组件没有图标和面板，只显示字幕，见[由其他程序启动时](#由其他程序启动时)。
 - 头显里只看得到页面本身。日历、下拉列表（`<select>`）和选择文件夹会另开一个窗口，在头显里看不到，所以给页面添加控件时不要用它们，或者在组件里隐藏。
 - 组件要显示网页，不能用管理员权限运行，所以控制台以管理员身份运行时不启动组件。
 
@@ -28,6 +29,16 @@ SteamVR 用应用标识 `tsukuyomi.kanshasai_subtitles` 记住“随 SteamVR 自
 - SteamVR 启动后组件退出，改由头显显示字幕；SteamVR 退出而 VRChat 还在运行时，字幕回到 VRChat 窗口。控制台结束后组件立即退出，VRChat 关闭约 10 秒后退出。
 - 启动失败时最多重试 3 次，VRChat 重新启动后再从头开始。
 - 不显示字幕时，组件继续运行，页面是空的。
+
+## 由其他程序启动时
+
+带 [`--parent-pid`](../reference/web-console.md#启动选项) 启动控制台时，界面由启动本工具的程序显示。控制台启动组件时不写 `--url` 和 `--icon`：
+
+- 组件不在 SteamVR 底部栏显示图标和面板，只在头显视野里显示字幕。
+- 启动条件：SteamVR 在运行，选中了一份能用的字幕，并且字幕渲染器完整。控制台每 5 秒检查一次。
+- 启动后不显示字幕时，组件继续运行，页面是空的。
+- 字幕出错时组件退出，控制台重新启动它，重试的规则和有面板时相同。
+- VRChat 窗口上的字幕和单独运行时相同。
 
 ## 构建
 
@@ -73,7 +84,7 @@ ctest --test-dir steamvr-overlay/build --output-on-failure
 
 在 Windows 上先运行 `build_overlay.py`，再运行 `ctest --test-dir steamvr-overlay/build --build-config Release --output-on-failure`。装有 Node.js 时，还会测试发给页面的输入框脚本。
 
-自动测试不会打开 SteamVR。改了 `src/win/` 后，需要戴上头显检查：图标出现（用 Steam Frame 串流时可能显示为“?”）、页面显示清楚、点按和滚动位置正确、键盘能输入，以及退出 SteamVR 或关闭命令窗口后组件退出。改了 VRChat 窗口上的字幕后，还要在 VRChat 里检查：字幕跟随窗口、鼠标和键盘照常操作、切换到其他窗口时字幕被挡住。
+自动测试不会打开 SteamVR。改了 `src/win/` 后，需要戴上头显检查：图标出现（用 Steam Frame 串流时可能显示为“?”）、页面显示清楚、点按和滚动位置正确、键盘能输入，以及退出 SteamVR 或关闭命令窗口后组件退出。还要带 `--parent-pid` 启动一次控制台，检查底部栏没有图标，头显里的字幕照常显示。改了 VRChat 窗口上的字幕后，还要在 VRChat 里检查：字幕跟随窗口、鼠标和键盘照常操作、切换到其他窗口时字幕被挡住。
 
 ## 目录
 
@@ -99,10 +110,10 @@ steamvr-overlay/
 
 | 参数 | 内容 |
 | --- | --- |
-| `--url` | 控制台地址，只接受本机地址 |
-| `--icon` | 图标 PNG 的完整路径 |
+| `--url` | 控制台地址，只接受本机地址。不写时没有图标和面板，只在视野里显示字幕，这时要写 `--subtitles-url` |
+| `--icon` | 图标 PNG 的完整路径，写了 `--url` 时必填 |
 | `--parent-pid` | 控制台的进程编号；这个进程结束时组件退出 |
-| `--subtitles-url` | 可选。在视野里再显示一个透明的[字幕页面](subtitles.md#字幕页面)，必须和 `--url` 同源 |
+| `--subtitles-url` | 在视野里显示一个透明的[字幕页面](subtitles.md#字幕页面)。写了 `--url` 时可选，必须和它同源 |
 | `--desktop` | 不连接 SteamVR，只把字幕显示在 VRChat 窗口上。要同时写 `--subtitles-url` 和 `--parent-pid`，不能写 `--url`、`--icon`、`--autolaunch` 和 `--manifest` |
 | `--status-file` | 可选。写入运行状态的文件 |
 | `--autolaunch` | `on`、`off` 或 `query`：打开、关闭或读取“随 SteamVR 自动启动‘感谢祭字幕渲染器！’”，执行后立即退出；要同时写 `--manifest` |

@@ -11,7 +11,7 @@
 namespace ksub {
 
 enum class Command {
-    run,                 // 在 SteamVR 面板里显示控制台
+    run,                 // 连接 SteamVR：在面板里显示控制台，在视野里显示字幕
     desktop,             // --desktop：在 VRChat 窗口上显示字幕
     autolaunch_enable,   // --autolaunch on
     autolaunch_disable,  // --autolaunch off
@@ -20,9 +20,9 @@ enum class Command {
 
 struct Options {
     Command command = Command::run;
-    std::string url;                    // --url：控制台页面，run 必填
-    std::string subtitles_url;          // --subtitles-url：透明的字幕页面，desktop 必填
-    std::filesystem::path icon;         // --icon：PNG 图标的绝对路径，run 必填
+    std::string url;                    // --url：控制台页面。run 时不写就没有面板，只显示字幕
+    std::string subtitles_url;          // --subtitles-url：透明的字幕页面，desktop 和没有 --url 时必填
+    std::filesystem::path icon;         // --icon：PNG 图标的绝对路径，有 --url 时必填
     std::filesystem::path manifest;     // --manifest：.vrmanifest 的绝对路径，autolaunch 必填
     std::filesystem::path status_file;  // --status-file：可选，见 status_report.h
     std::uint32_t parent_pid = 0;       // --parent-pid：控制台的进程编号，run 和 desktop 必填
