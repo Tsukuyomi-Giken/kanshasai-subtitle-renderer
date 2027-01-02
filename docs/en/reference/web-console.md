@@ -48,7 +48,7 @@ While SteamVR is running, a Kanshasai Subtitle Renderer icon appears in the bott
 3. Click and scroll with the laser of your controller. Clicking a text box brings up the SteamVR keyboard.
 
 - When you change the subtitles, the language, the appearance or the theme on one side, the other side follows automatically. “Start Kanshasai Subtitle Renderer with SteamVR” updates only after the page is reloaded.
-- The panel has no “Choose file…” and “Choose folder…” buttons. Type the location instead.
+- The panel has no “Choose files…”, “Choose folder…” and “Open subtitles folder” buttons, and you cannot drag files into it. To import, type the location instead.
 - Closing the SteamVR menu or switching to another panel does not affect the subtitles.
 - After you quit SteamVR, the icon disappears and the console keeps running. The icon appears again when SteamVR starts again.
 - When you stream with Steam Frame, the icon may show as “?”. It works normally after you click it.
@@ -81,10 +81,10 @@ A line of text at the top of the page that tells you whether subtitles can be sh
 | --- | --- |
 | Checking… | The page has just opened and there is no result yet |
 | Cannot check status | The console cannot be reached. Check that the command window is still open, then refresh the status |
-| Subtitle component missing | The `subtitle-renderer` folder is missing, incomplete or has been changed. Extract it again as the note under “Subtitles” says |
+| Subtitle component missing | The `subtitle-renderer` folder is missing, incomplete or has been changed. Extract it again as the note on the page says |
 | No subtitle file yet | There are no subtitles in the `subtitles` folder |
 | No subtitles to show | There are subtitles, but none of them can be used. The reason is written in the command window |
-| No subtitles | “No subtitles” is selected under “Subtitles” |
+| No subtitles | “No subtitles” is selected |
 | Waiting for you to enter the Live world | The progress of the show is not known yet, usually because you have not entered the Live world |
 | Cannot read the Live cache | You are in the Live world, but its cache cannot be found or read. See [The Live cache shows “Not found”](faq.md#the-live-cache-shows-not-found) |
 | Waiting for the show to start | You are in the Live world, and it is not known yet when the show starts. If the show has already started, see [The show has started, but the status is still “Waiting for the show to start”](faq.md#the-show-has-started-but-the-status-is-still-waiting-for-the-show-to-start) |
@@ -98,32 +98,46 @@ When there is an error or a warning, the reason and what to do about it are writ
 
 ### Subtitles
 
-Each set of subtitles in the `subtitles` folder has one row. Click a row to switch to it. If the subtitles state several languages, you can show just one. If you do not want subtitles, choose “No subtitles”. The choice is saved and shared by all pages.
+Under “Subtitles found”, each set of subtitles in the `subtitles` folder has one row. Click a row to switch to it. A row shows the subtitle file name with its extension, for example `Festival-CN.ass`. Subtitles whose name differs from the file name (those in a folder, or those whose pack states a name) show the name first, with the file name in small text below it.
+
+If the subtitles state several languages, you can show just one. If you do not want subtitles, choose “No subtitles”. The choice is saved and shared by all pages.
 
 If you have never chosen, or the one you chose cannot be used, the first usable one in name order is shown. At most 64 are listed. When there are more, the page asks you to move away the ones you do not need.
 
 #### Import subtitles
 
-In “Import subtitles”, type the full location of a subtitle file or folder, then press Enter or leave the text box. You can also click “Choose file…” or “Choose folder…”. The console copies the files it needs into `subtitles` and then selects these subtitles. The original files are not changed.
+There are four ways to use “Import subtitles”:
 
-| What you choose | What is copied into `subtitles` |
+- Click “Choose files…” and choose one or more files. They can be subtitles, fonts and `.zip` archives.
+- Click “Choose folder…” and choose a folder.
+- Drag files or folders onto the “Import subtitles” area. You can drag several at once.
+- In the text box, type the full location of a file, a folder or an archive, then press Enter or leave the text box.
+
+The console copies the files it needs into `subtitles` and then selects the imported subtitles. If several are imported, it selects the last one. The original files are not changed.
+
+| What you import | What is copied into `subtitles` |
 | --- | --- |
-| One subtitle file | That file |
+| One or more subtitle files | Each subtitle file |
+| Subtitle files, with fonts chosen together | One folder for each subtitle file, named after the file without its extension, containing the subtitle file and all the fonts |
 | A folder with a `subtitles.json` | A folder of the same name, containing `subtitles.json` and the subtitle files and fonts it lists |
 | A folder with no `subtitles.json` and only one subtitle file | A folder of the same name, containing the subtitle file and all font files |
-| A folder with no `subtitles.json` and several subtitle files | Each subtitle file, without fonts. The last one in name order is selected |
+| A folder with no `subtitles.json` and several subtitle files | Same as choosing the subtitles and fonts in it directly |
+| A `.zip` archive | Same as a folder. If the files are directly in the archive, the folder takes the name of the archive. If everything is inside one folder, that folder is used |
 
 - If `subtitles` already has a file or folder of the same name, the whole of it is replaced by the new one. To update subtitles, just import them again.
+- When several subtitle files are imported together with fonts, only the subtitle files are imported, without fonts, if there are more than 32 fonts, if a font is over 64 MB, or if subtitle files differ only in their extension (for example `live.ass` and `live.srt`).
 - Subfolders and other files are not copied. The file or folder you choose cannot be a link or a shortcut.
-- Subtitles that cannot be used are not imported, and the reason is written in the command window. If a folder has several sets of subtitles, only the usable ones are imported.
+- Only `.zip` archives are supported, and they cannot have a password. An archive can hold at most 1000 usable files, 512 MB in total.
+- You can drag in at most 1000 files at once, 512 MB in total. Only subtitles, fonts, `.zip` and `subtitles.json` count. If there is no file that can be imported, or the limit is exceeded, “Could not import the subtitles” appears.
+- Subtitles that cannot be used are not imported, and the reason is written in the command window. If you import several at once, only the usable ones are imported.
 - If the import would bring `subtitles` to more than 64, nothing is imported.
-- If the subtitles you choose are already in `subtitles`, nothing is copied and they are only selected.
+- If the subtitles you type or choose are already in `subtitles`, nothing is copied and they are only selected.
 
-“Subtitle file requirements”, below “Import subtitles”, is collapsed by default. It briefly lists the format, timing and font requirements for subtitles. The full description is in the sections below.
+“Subtitle file requirements”, above “Import subtitles”, is collapsed by default. It briefly lists the format, timing and font requirements for subtitles. The full description is in the sections below.
 
 #### Where to put the files
 
-You can also put files into the `subtitles` folder yourself. You do not need to restart the console after you add, replace or remove them:
+You can also put files into the `subtitles` folder yourself. Click “Open subtitles folder” to open it in File Explorer. You do not need to restart the console after you add, replace or remove them, and the list on the page updates within 10 seconds:
 
 - a subtitle file placed directly in `subtitles`;
 - or a folder under `subtitles` that holds one subtitle file and its fonts.
@@ -158,7 +172,7 @@ Characters that the default font does not have either are shown as boxes, for ex
 
 Check from top to bottom. Every item must be met:
 
-1. **Subtitles**: usable subtitles are selected under “Subtitles”. If it shows “This file cannot be used.”, the reason is written in the command window.
+1. **Subtitles**: usable subtitles are selected under “Subtitles found”. If it shows “This file cannot be used.”, the reason is written in the command window.
 2. **Subtitle timing**: the show starts at 0 seconds, or the timing matches the official broadcast recording (the show starts at 29 minutes 52 seconds). Subtitles that are timed in another way, or that cover only part of the show, must [state the timing](../../maintenance/subtitles.md#对准时间) (Simplified Chinese) in the description file.
 3. **Subtitle renderer**: the `subtitle-renderer` folder is complete and has not been changed.
 4. **Keep it running**: the command window stays open. When subtitles are shown in OBS or a browser, the subtitle page must stay open too.

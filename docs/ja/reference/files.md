@@ -23,6 +23,7 @@
 | 場所 | 内容 |
 | --- | --- |
 | 実行フォルダーの `kanshasai-subtitle-renderer.config.json` | [保存される設定](web-console.md#保存される設定) |
+| 実行フォルダーの `subtitles/` | [取り込んだ字幕](web-console.md#字幕を取り込む)。取り込みの間は、`.import-` で始まる一時フォルダーが中にあり、取り込みが終わると削除されます |
 | `%LocalAppData%\Kanshasai-Subtitle-Renderer\overlay-webview` | SteamVR 用のコンポーネントがウェブページを表示するときにできるブラウザーのファイル |
 | 一時フォルダーの `kanshasai-subtitle-renderer-overlay-*` | SteamVR 用のコンポーネントの動作状態。終了すると自動で削除されます |
 

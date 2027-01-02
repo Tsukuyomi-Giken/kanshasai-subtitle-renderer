@@ -162,7 +162,7 @@ input[type="checkbox"]:checked:disabled::before { background: var(--off-text); }
 
 /* 章节标题：两侧云纹括号，上方放射线。 */
 .show { position: relative; margin-top: .4rem; }
-.show-title {
+.show .list-title {
   display: grid;
   grid-template-columns: auto auto auto;
   justify-content: center;
@@ -172,7 +172,7 @@ input[type="checkbox"]:checked:disabled::before { background: var(--off-text); }
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 27' fill='none' stroke='%23ff877c'%3E%3Ccircle cx='40' cy='40' r='23' stroke-width='9' stroke-dasharray='1.5 4.52'/%3E%3Ccircle cx='40' cy='40' r='34' stroke-width='6' stroke-dasharray='1.5 7.4'/%3E%3C/svg%3E") 50% 0 / 4.2rem no-repeat;
   text-align: center;
 }
-.show-title::before, .show-title::after, .show::before, .show::after {
+.show .list-title::before, .show .list-title::after, .show::before, .show::after {
   content: "";
   width: 1.1rem;
   height: 2.5rem;
@@ -180,7 +180,7 @@ input[type="checkbox"]:checked:disabled::before { background: var(--off-text); }
   -webkit-mask: var(--bracket) center / contain no-repeat;
   mask: var(--bracket) center / contain no-repeat;
 }
-.show-title::after, .show::after { transform: scaleX(-1); }
+.show .list-title::after, .show::after { transform: scaleX(-1); }
 .show::before, .show::after {
   position: absolute;
   z-index: -1;

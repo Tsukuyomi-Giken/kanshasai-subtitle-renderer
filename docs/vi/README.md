@@ -27,7 +27,7 @@ Các chương trình khác cũng có thể khởi động công cụ này và hi
 
 1. Tải `kanshasai-subtitle-renderer@<phiên bản>-windows-x64.7z` từ [GitHub Releases](https://github.com/Tsukuyomi-Giken/kanshasai-subtitle-renderer/releases), dùng 7-Zip giải nén vào một thư mục thông thường, ví dụ “Tải xuống”.
 2. Chạy `kanshasai-subtitle-renderer.exe`. Trình duyệt sẽ mở bảng điều khiển, đừng đóng cửa sổ lệnh trước khi buổi diễn kết thúc.
-3. Ở mục “Phụ đề”, bấm “Chọn tệp…” để nhập tệp phụ đề.
+3. Bấm “Chọn tệp…” để nhập tệp phụ đề.
 4. Trong VRChat, vào world Live Kanshasai. Khi buổi diễn bắt đầu, phụ đề tự động xuất hiện.
 
 Mỗi bước sẽ thấy gì, xem [Bắt đầu nhanh](guide/getting-started.md).

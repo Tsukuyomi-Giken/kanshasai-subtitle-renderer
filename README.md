@@ -25,7 +25,7 @@
 
 1. 从 [GitHub Releases](https://github.com/Tsukuyomi-Giken/kanshasai-subtitle-renderer/releases) 下载 `kanshasai-subtitle-renderer@<版本>-windows-x64.7z`，用 7-Zip 解压到普通文件夹，例如“下载”。
 2. 运行 `kanshasai-subtitle-renderer.exe`。浏览器会打开控制台，演出结束前不要关闭命令窗口。
-3. 在“字幕”一栏点“选择文件…”，导入字幕文件。
+3. 点“选择文件…”，导入字幕文件。
 4. 在 VRChat 里进入感谢祭 Live 地图。演出开始后，字幕自动出现。
 
 每一步会看到什么，见[快速开始](docs/guide/getting-started.md)。
