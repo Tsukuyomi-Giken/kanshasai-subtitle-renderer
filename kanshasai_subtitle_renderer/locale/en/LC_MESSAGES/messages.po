@@ -194,13 +194,11 @@ msgid "字体"
 msgstr "Fonts"
 
 #: kanshasai_subtitle_renderer/static/panel/panel.js:173
-msgid ""
-"字体文件要和字幕放进同一个文件夹，再导入这个文件夹。.ass 和 .ssa 也可以嵌入字体。有 subtitles.json "
-"时，还要在里面列出字体文件："
+msgid "字体文件要和字幕一起导入。.ass 和 .ssa 也可以嵌入字体。有 subtitles.json 时，还要在里面列出字体文件："
 msgstr ""
-"Put the font files in the same folder as the subtitles and import that "
-"folder. .ass and .ssa files can also have fonts embedded. If there is a "
-"subtitles.json, list the font files in it:"
+"Import the font files together with the subtitles. .ass and .ssa files "
+"can also have fonts embedded. If there is a subtitles.json, list the font"
+" files in it:"
 
 #: kanshasai_subtitle_renderer/templates/index.html:20
 #: kanshasai_subtitle_renderer/templates/subtitles.html:7

@@ -170,7 +170,7 @@ const createPanel = (host) => {
       ),
       requirementRow(
         t("字体"),
-        el("p", "", t("字体文件要和字幕放进同一个文件夹，再导入这个文件夹。.ass 和 .ssa 也可以嵌入字体。有 subtitles.json 时，还要在里面列出字体文件：")),
+        el("p", "", t("字体文件要和字幕一起导入。.ass 和 .ssa 也可以嵌入字体。有 subtitles.json 时，还要在里面列出字体文件：")),
         el("code", "", '"fonts": ["title.ttf"]'),
         el("p", "", t(".srt 和 .vtt 使用第一个字体文件，不能是 .woff2。没有带的字体，使用电脑的默认字体。")),
       ),

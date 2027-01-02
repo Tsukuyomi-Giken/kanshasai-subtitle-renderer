@@ -116,17 +116,15 @@ Bảng điều khiển sao chép các tệp cần thiết vào `subtitles` rồi
 
 | Nội dung được nhập | Nội dung sao chép vào `subtitles` |
 | --- | --- |
-| Một tệp phụ đề | Tệp đó |
-| Một tệp phụ đề, chọn cùng với phông chữ | Một thư mục mang tên tệp phụ đề bỏ phần mở rộng, bên trong là tệp phụ đề và các phông chữ này |
-| Nhiều tệp phụ đề | Từng tệp phụ đề, không dùng các phông chữ được chọn cùng |
+| Một hoặc nhiều tệp phụ đề | Từng tệp phụ đề |
+| Tệp phụ đề, chọn cùng với phông chữ | Mỗi tệp phụ đề một thư mục, mang tên tệp phụ đề bỏ phần mở rộng, bên trong là tệp phụ đề và toàn bộ phông chữ |
 | Thư mục có `subtitles.json` | Một thư mục cùng tên, bên trong là `subtitles.json` cùng các tệp phụ đề và phông chữ mà nó ghi rõ |
 | Thư mục không có `subtitles.json`, chỉ có một tệp phụ đề | Một thư mục cùng tên, bên trong là tệp phụ đề và toàn bộ tệp phông chữ |
-| Thư mục không có `subtitles.json`, có nhiều tệp phụ đề, không có phông chữ | Từng tệp phụ đề |
-| Thư mục không có `subtitles.json`, có nhiều tệp phụ đề và có phông chữ | Mỗi tệp phụ đề một thư mục, mang tên tệp phụ đề bỏ phần mở rộng, bên trong là tệp phụ đề và toàn bộ tệp phông chữ |
+| Thư mục không có `subtitles.json`, có nhiều tệp phụ đề | Giống như chọn trực tiếp phụ đề và phông chữ bên trong |
 | Tệp nén `.zip` | Giống như thư mục. Khi các tệp nằm ngay trong tệp nén, thư mục lấy tên của tệp nén; khi toàn bộ nội dung nằm trong một thư mục, dùng thư mục đó |
 
 - Nếu trong `subtitles` đã có tệp hoặc thư mục cùng tên, toàn bộ được thay bằng bản mới. Muốn cập nhật phụ đề, chỉ cần nhập lại một lần nữa.
-- Khi thư mục có nhiều tệp phụ đề, nếu có hơn 32 phông chữ, có phông chữ lớn hơn 64 MB, hoặc có các tệp phụ đề chỉ khác phần mở rộng (ví dụ `live.ass` và `live.srt`), chỉ nhập tệp phụ đề, không kèm phông chữ.
+- Khi nhập nhiều tệp phụ đề cùng với phông chữ, nếu có hơn 32 phông chữ, có phông chữ lớn hơn 64 MB, hoặc có các tệp phụ đề chỉ khác phần mở rộng (ví dụ `live.ass` và `live.srt`), chỉ nhập tệp phụ đề, không kèm phông chữ.
 - Không sao chép thư mục con và các tệp khác. Tệp hoặc thư mục được chọn không được là liên kết hay lối tắt.
 - Tệp nén chỉ hỗ trợ `.zip` và không được có mật khẩu. Bên trong có tối đa 1000 tệp dùng được, tổng cộng 512 MB.
 - Mỗi lần kéo vào tối đa 1000 tệp, tổng cộng 512 MB, chỉ tính phụ đề, phông chữ, `.zip` và `subtitles.json`. Khi không có tệp nào nhập được, hoặc vượt quá giới hạn, sẽ hiện “Không nhập được phụ đề”.

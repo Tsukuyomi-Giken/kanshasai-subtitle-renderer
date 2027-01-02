@@ -189,12 +189,10 @@ msgid "字体"
 msgstr "글꼴"
 
 #: kanshasai_subtitle_renderer/static/panel/panel.js:173
-msgid ""
-"字体文件要和字幕放进同一个文件夹，再导入这个文件夹。.ass 和 .ssa 也可以嵌入字体。有 subtitles.json "
-"时，还要在里面列出字体文件："
+msgid "字体文件要和字幕一起导入。.ass 和 .ssa 也可以嵌入字体。有 subtitles.json 时，还要在里面列出字体文件："
 msgstr ""
-"글꼴 파일은 자막과 같은 폴더에 넣고 그 폴더를 가져오세요. .ass와 .ssa에는 글꼴을 포함할 수도 있습니다. "
-"subtitles.json이 있으면 그 안에도 글꼴 파일을 적어야 합니다:"
+"글꼴 파일은 자막과 함께 가져오세요. .ass와 .ssa에는 글꼴을 포함할 수도 있습니다. subtitles.json이 있으면 그 "
+"안에도 글꼴 파일을 적어야 합니다:"
 
 #: kanshasai_subtitle_renderer/templates/index.html:20
 #: kanshasai_subtitle_renderer/templates/subtitles.html:7

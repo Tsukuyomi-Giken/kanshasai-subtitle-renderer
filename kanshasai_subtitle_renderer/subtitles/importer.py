@@ -152,7 +152,7 @@ def _import(sources: list[Path], library: PackLibrary, staging: Path) -> list[st
 
 
 def _pack_paths(sources: list[Path], formats: Collection[SubtitleFormat], staging: Path) -> list[Path]:
-    """返回每份字幕的位置。压缩包解开后当成文件夹；单独的一个字幕文件和几个字体合成一个文件夹。"""
+    """返回每份字幕的位置。压缩包解开后当成文件夹。"""
     folders, tracks, fonts, others = [], [], [], []
     for index, source in enumerate(sources):
         suffix = source.suffix.lower()
@@ -170,27 +170,17 @@ def _pack_paths(sources: list[Path], formats: Collection[SubtitleFormat], stagin
         else:
             # 留给 copy_pack 说明为什么不能用。
             others.append(source)
-    if len(tracks) == 1 and fonts:
-        # 和只有一个字幕文件的文件夹一样。有几个字幕文件时不知道字体属于谁，所以不带字体。
-        track = tracks.pop()
-        folders.append(_make_folder(staging / "files" / track.stem, [track, *fonts]))
-    split = [
-        path
-        for index, folder in enumerate(folders)
-        for path in _split_folder(folder, formats, staging / f"folder-{index}")
-    ]
-    return [*split, *tracks, *others]
+    paths = _with_fonts(tracks, fonts, staging / "files")
+    for index, folder in enumerate(folders):
+        found = pack_paths(folder, formats)
+        if len(found) > 1:
+            found = _with_fonts(found, _fonts_in(folder), staging / f"folder-{index}")
+        paths += found
+    return [*paths, *others]
 
 
-def _split_folder(folder: Path, formats: Collection[SubtitleFormat], target: Path) -> list[Path]:
-    """返回文件夹里每份字幕的位置。有几份又有字体时，在 ``target`` 里给每份合成一个带全部字体的文件夹。
-
-    合成后不能用时只导入字幕文件，不带字体：字体太多或太大，或几个字幕文件只有扩展名不同，合成的文件夹会同名。
-    """
-    paths = pack_paths(folder, formats)
-    if not 1 < len(paths) <= MAX_PACKS:
-        return paths
-    fonts = [
+def _fonts_in(folder: Path) -> list[Path]:
+    return [
         path
         for path in sorted(folder.iterdir())
         if path.suffix.lower() in FONT_TYPES
@@ -198,21 +188,32 @@ def _split_folder(folder: Path, formats: Collection[SubtitleFormat], target: Pat
         and path.is_file()
         and not is_link(os.lstat(path))
     ]
+
+
+def _with_fonts(tracks: list[Path], fonts: list[Path], target: Path) -> list[Path]:
+    """不知道字体属于哪个字幕文件，所以在 ``target`` 里给每个字幕文件合成一个带全部字体的文件夹。
+
+    合成后不能用时只导入字幕文件，不带字体：字体太多或太大，或几个字幕文件只有扩展名不同，合成的文件夹会同名。
+    """
     if (
-        not 0 < len(fonts) <= MAX_FONTS
+        len(tracks) > MAX_PACKS
+        or not 0 < len(fonts) <= MAX_FONTS
         or any(font.stat().st_size > MAX_FONT_BYTES for font in fonts)
-        or len({path.stem.casefold() for path in paths}) < len(paths)
+        or len({track.stem.casefold() for track in tracks}) < len(tracks)
     ):
-        return paths
-    # 链接不复制，留给 copy_pack 说明为什么不能用。
-    return [path if is_link(os.lstat(path)) else _make_folder(target / path.stem, [path, *fonts]) for path in paths]
-
-
-def _make_folder(folder: Path, files: list[Path]) -> Path:
-    folder.mkdir(parents=True)
-    for path in files:
-        shutil.copyfile(path, folder / path.name)
-    return folder
+        return tracks
+    paths = []
+    for track in tracks:
+        # 链接不复制，留给 copy_pack 说明为什么不能用。
+        if is_link(os.lstat(track)):
+            paths.append(track)
+            continue
+        folder = target / track.stem
+        folder.mkdir(parents=True)
+        for path in (track, *fonts):
+            shutil.copyfile(path, folder / path.name)
+        paths.append(folder)
+    return paths
 
 
 def _extract(archive: Path, target: Path, formats: Collection[SubtitleFormat]) -> Path:

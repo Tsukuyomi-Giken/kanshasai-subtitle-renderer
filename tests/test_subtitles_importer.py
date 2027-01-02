@@ -241,10 +241,13 @@ class ImportTest(unittest.TestCase):
     def test_several_files_are_imported_at_once(self) -> None:
         paths = [self.write("b.srt", SRT), self.write("a.ass"), self.write("title.ttf", "font")]
         with self.assertLogs(importer.logger, "WARNING") as logs:
-            self.assertEqual(self.run_import(*paths, self.write("note.txt", "x")), ["a.ass", "b.srt"])
+            self.assertEqual(self.run_import(*paths, self.write("note.txt", "x")), ["a", "b"])
         self.assertIn("note.txt", logs.output[0])
-        # 有几个字幕文件时不知道字体属于谁，和文件夹一样不带字体。
-        self.assertEqual(self.files(), {"a.ass": ASS, "b.srt": SRT})
+        # 和导入装着它们的文件夹一样，每份字幕都带上字体。
+        self.assertEqual(
+            self.files(),
+            {"a/a.ass": ASS, "a/title.ttf": "font", "b/b.srt": SRT, "b/title.ttf": "font"},
+        )
 
     def test_one_subtitle_file_chosen_with_fonts_becomes_a_folder(self) -> None:
         paths = [self.write("title.ttf", "font"), self.write("Festival-CN.ass"), self.write("more/body.otf", "body")]

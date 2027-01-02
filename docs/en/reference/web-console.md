@@ -116,17 +116,15 @@ The console copies the files it needs into `subtitles` and then selects the impo
 
 | What you import | What is copied into `subtitles` |
 | --- | --- |
-| One subtitle file | That file |
-| One subtitle file, with fonts chosen together | A folder named after the subtitle file without its extension, containing the subtitle file and these fonts |
-| Several subtitle files | Each subtitle file. Fonts chosen together are not used |
+| One or more subtitle files | Each subtitle file |
+| Subtitle files, with fonts chosen together | One folder for each subtitle file, named after the file without its extension, containing the subtitle file and all the fonts |
 | A folder with a `subtitles.json` | A folder of the same name, containing `subtitles.json` and the subtitle files and fonts it lists |
 | A folder with no `subtitles.json` and only one subtitle file | A folder of the same name, containing the subtitle file and all font files |
-| A folder with no `subtitles.json` and several subtitle files, without fonts | Each subtitle file |
-| A folder with no `subtitles.json` and several subtitle files, with fonts | One folder for each subtitle file, named after the file without its extension, containing the subtitle file and all font files |
+| A folder with no `subtitles.json` and several subtitle files | Same as choosing the subtitles and fonts in it directly |
 | A `.zip` archive | Same as a folder. If the files are directly in the archive, the folder takes the name of the archive. If everything is inside one folder, that folder is used |
 
 - If `subtitles` already has a file or folder of the same name, the whole of it is replaced by the new one. To update subtitles, just import them again.
-- If a folder has several subtitle files, only the subtitle files are imported, without fonts, when there are more than 32 fonts, when a font is over 64 MB, or when subtitle files differ only in their extension (for example `live.ass` and `live.srt`).
+- When several subtitle files are imported together with fonts, only the subtitle files are imported, without fonts, if there are more than 32 fonts, if a font is over 64 MB, or if subtitle files differ only in their extension (for example `live.ass` and `live.srt`).
 - Subfolders and other files are not copied. The file or folder you choose cannot be a link or a shortcut.
 - Only `.zip` archives are supported, and they cannot have a password. An archive can hold at most 1000 usable files, 512 MB in total.
 - You can drag in at most 1000 files at once, 512 MB in total. Only subtitles, fonts, `.zip` and `subtitles.json` count. If there is no file that can be imported, or the limit is exceeded, “Could not import the subtitles” appears.

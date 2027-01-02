@@ -194,13 +194,10 @@ msgid "字体"
 msgstr "Phông chữ"
 
 #: kanshasai_subtitle_renderer/static/panel/panel.js:173
-msgid ""
-"字体文件要和字幕放进同一个文件夹，再导入这个文件夹。.ass 和 .ssa 也可以嵌入字体。有 subtitles.json "
-"时，还要在里面列出字体文件："
+msgid "字体文件要和字幕一起导入。.ass 和 .ssa 也可以嵌入字体。有 subtitles.json 时，还要在里面列出字体文件："
 msgstr ""
-"Đặt tệp phông chữ cùng thư mục với phụ đề rồi nhập thư mục đó. .ass và "
-".ssa cũng có thể nhúng sẵn phông chữ. Nếu có subtitles.json, cần liệt kê "
-"các tệp phông chữ trong đó:"
+"Nhập tệp phông chữ cùng với phụ đề. .ass và .ssa cũng có thể nhúng sẵn "
+"phông chữ. Nếu có subtitles.json, cần liệt kê các tệp phông chữ trong đó:"
 
 #: kanshasai_subtitle_renderer/templates/index.html:20
 #: kanshasai_subtitle_renderer/templates/subtitles.html:7

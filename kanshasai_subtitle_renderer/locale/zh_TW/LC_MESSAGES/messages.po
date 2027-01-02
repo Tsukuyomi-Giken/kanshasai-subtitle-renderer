@@ -185,12 +185,8 @@ msgid "字体"
 msgstr "字型"
 
 #: kanshasai_subtitle_renderer/static/panel/panel.js:173
-msgid ""
-"字体文件要和字幕放进同一个文件夹，再导入这个文件夹。.ass 和 .ssa 也可以嵌入字体。有 subtitles.json "
-"时，还要在里面列出字体文件："
-msgstr ""
-"字型檔案要和字幕放進同一個資料夾，再匯入這個資料夾。.ass 和 .ssa 也可以嵌入字型。有 subtitles.json "
-"時，還要在裡面列出字型檔案："
+msgid "字体文件要和字幕一起导入。.ass 和 .ssa 也可以嵌入字体。有 subtitles.json 时，还要在里面列出字体文件："
+msgstr "字型檔案要和字幕一起匯入。.ass 和 .ssa 也可以嵌入字型。有 subtitles.json 時，還要在裡面列出字型檔案："
 
 #: kanshasai_subtitle_renderer/templates/index.html:20
 #: kanshasai_subtitle_renderer/templates/subtitles.html:7
