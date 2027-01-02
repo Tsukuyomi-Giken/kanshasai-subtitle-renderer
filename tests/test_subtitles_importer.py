@@ -113,13 +113,16 @@ class ImportTest(unittest.TestCase):
         self.assertEqual(self.run_import(self.source / "pack"), ["pack"])
         self.assertEqual(self.files(), {**fonts, "pack/live.ass": ASS})
 
-    def test_a_folder_with_several_subtitle_files_brings_each_one_without_fonts(self) -> None:
+    def test_a_folder_with_several_subtitle_files_gives_each_the_fonts(self) -> None:
         self.write("b.srt", SRT)
         self.write("a.ass")
         self.write("title.ttf", "font")
         self.write("more/c.ass")
-        self.assertEqual(self.run_import(self.source), ["a.ass", "b.srt"])
-        self.assertEqual(self.files(), {"a.ass": ASS, "b.srt": SRT})
+        self.assertEqual(self.run_import(self.source), ["a", "b"])
+        self.assertEqual(
+            self.files(),
+            {"a/a.ass": ASS, "a/title.ttf": "font", "b/b.srt": SRT, "b/title.ttf": "font"},
+        )
 
     def test_unusable_files_are_left_out_and_reported(self) -> None:
         self.write("a.ass", "text")
@@ -306,7 +309,7 @@ class ImportTest(unittest.TestCase):
             ):
                 self.assert_refused(archive)
                 self.assertRegex(logs.output[0], "太多|太大")
-        self.assertEqual(self.run_import(archive), ["a.ass", "b.ass"])
+        self.assertEqual(self.run_import(archive), ["a", "b"])
 
     def test_files_that_are_not_zip_archives_are_refused(self) -> None:
         self.run_import(self.write("old.ass"))
