@@ -176,7 +176,31 @@ def _pack_paths(sources: list[Path], formats: Collection[SubtitleFormat], stagin
         for path in (tracks.pop(), *fonts):
             shutil.copyfile(path, folder / path.name)
         folders.append(folder)
-    return [path for source in (*folders, *tracks, *others) for path in pack_paths(source, formats)]
+    paths: list[Path] = []
+    for source in (*folders, *tracks, *others):
+        expanded = pack_paths(source, formats)
+        folder_fonts = (
+            [
+                p
+                for p in sorted(source.iterdir())
+                if p.is_file()
+                and p.suffix.lower() in FONT_TYPES
+                and not is_link(os.lstat(p))
+            ]
+            if source.is_dir() and len(expanded) > 1
+            else []
+        )
+        for track in expanded:
+            if folder_fonts and not is_link(os.lstat(track)):
+                folder = staging / f"pack-{len(paths)}" / track.stem
+                folder.mkdir(parents=True)
+                shutil.copyfile(track, folder / track.name)
+                for font in folder_fonts:
+                    shutil.copyfile(font, folder / font.name)
+                paths.append(folder)
+            else:
+                paths.append(track)
+    return paths
 
 
 def _extract(archive: Path, target: Path, formats: Collection[SubtitleFormat]) -> Path:
