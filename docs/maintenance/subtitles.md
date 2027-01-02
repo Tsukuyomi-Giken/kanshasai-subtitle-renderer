@@ -6,7 +6,7 @@
 
 ## 字幕文件和字幕包
 
-字幕放在[运行目录](../reference/files.md)的 `subtitles/` 里，可以在页面上[导入](../reference/web-console.md#导入字幕)，也可以手动放入。有三种放法：
+字幕放在[运行目录](../reference/files.md)的 `subtitles/` 里，可以在页面上[导入](#导入)，也可以手动放入。有三种放法：
 
 ```text
 subtitles/
@@ -83,6 +83,27 @@ subtitles/
 
 文件和文件夹一起按名称排序，最多读取前 64 个。没有读取的个数写在接口的 `skipped` 里，页面会提示用户移走不需要的字幕。修改文件后重新请求就会生效，不用重启控制台。
 
+## 导入
+
+导入由 [`importer.py`](../../kanshasai_subtitle_renderer/subtitles/importer.py) 处理，有两个入口，规则相同：按本机的位置导入，以及导入随请求上传的文件，见[接口](#接口)。浏览器拖进页面的文件没有本机的位置，只能上传。导入只把用得到的文件复制进 `subtitles/`，原来的文件不变。
+
+一次可以导入多项，每一项按下面的规则变成一份或几份字幕：
+
+| 导入的内容 | 结果 |
+| --- | --- |
+| 文件夹 | 有 `subtitles.json` 或只有一个字幕文件时是一份字幕；没有 `subtitles.json` 又有几个字幕文件时，和直接选里面的字幕和字体一样 |
+| `.zip` 压缩包 | 解开后当成文件夹。文件直接放在压缩包里时，文件夹用压缩包的名称；全部内容套在一层文件夹里时，用里面那个文件夹 |
+| 字幕文件 | 每个文件是一份 |
+| 字幕文件，同时选了字体 | 每个字幕文件是一份：一个文件夹，名称是去掉扩展名的字幕文件名，里面是字幕文件和全部字体。字体超过 32 个、有字体超过 64 MB，或几个字幕文件只有扩展名不同时，只导入字幕文件，不带字体 |
+
+- 压缩包只支持 `.zip`。只解开字幕、字体和 `subtitles.json`，其他文件和以 `.` 开头的文件、文件夹不解开。
+- 压缩包里要解开的文件，路径的每一段都必须是普通的文件名，否则整个压缩包不导入，这样压缩包写不到别的位置。
+- 压缩包里的文件名没有标明 UTF-8 时，先按 UTF-8 读，读不通再按 Windows 的系统编码读。
+- 一个压缩包里要解开的文件最多 1000 个、共 512 MB，单个文件最多 64 MB。一次上传的正文最多 512 MB、1000 个文件。这两个数值是 `importer.py` 的 `MAX_IMPORT_FILES` 和 `MAX_IMPORT_BYTES`。
+- 上传的文件先写进 `subtitles/` 里一个以 `.import-` 开头的临时文件夹，压缩包也解开到那里；导入结束后删除。正文边读边写，不整个放进内存。
+- 不能使用的字幕和压缩包跳过，原因写在命令窗口里；一份能用的都没有时，导入失败。页面只显示一句通用的提示。
+- `subtitles/` 里已有同名的字幕时整个换掉；导入后会超过 64 份时，一份也不导入。
+
 ## 默认字体
 
 字幕没有带的字体和缺少的字，用电脑的默认字体绘制，规则见[字体](../reference/web-console.md#字体)。
@@ -97,14 +118,22 @@ subtitles/
 
 | 方法和路径 | 用途 |
 | --- | --- |
-| `GET /api/subtitles` | 列出字幕、当前选择 `selection`、渲染器状态 `renderer`（`ready`、`missing` 或 `damaged`），以及电脑的默认字体 `system_font`（`name` 和 `url`，没有时为 `null`）；不能使用的字幕带 `"ok": false` 和 `error` |
+| `GET /api/subtitles` | 列出字幕、当前选择 `selection`、渲染器状态 `renderer`（`ready`、`missing` 或 `damaged`）、电脑的默认字体 `system_font`（`name` 和 `url`，没有时为 `null`），以及上传的限制 `upload`；不能使用的字幕带 `"ok": false` 和 `error` |
 | `POST /api/subtitles/selection` | 选择字幕和语言；请求体是 `{"pack": 编号, "language": 语言}`。`language` 为 `null` 时显示全部语言，`pack` 为 `null` 时不显示字幕 |
-| `POST /api/subtitles/import` | [导入字幕](../reference/web-console.md#导入字幕)；请求体是 `{"path": 位置}`。加上 `"browse": "file"` 或 `"browse": "folder"` 时先打开选择窗口，这时 `path` 可以是 `null`。返回导入的编号 `imported`；用户取消选择时返回 `{"ok": true, "cancelled": true}`。接口不改变当前选择，由页面再选中最后一份 |
+| `POST /api/subtitles/import` | 按本机的位置[导入](#导入)；请求体是 `{"paths": [位置, …]}`，只有一个位置时也可以写成 `{"path": 位置}`。加上 `"browse": "file"` 或 `"browse": "folder"` 时先打开选择窗口，这时 `path` 是窗口一开始显示的文件夹，可以是 `null`；选文件的窗口可以多选。返回导入的编号 `imported`；用户取消选择时返回 `{"ok": true, "cancelled": true}`。接口不改变当前选择，由页面再选中最后一份 |
+| `POST /api/subtitles/upload` | 导入随请求上传的文件，返回值和上一个接口相同。请求体是 `multipart/form-data`，只放文件；每个文件的 `filename` 是它的相对路径，用 `/` 分隔，例如 `fansub-b/live.ass`，这样拖进来的文件夹保持原样。超过上限时返回 HTTP 413 |
+| `POST /api/subtitles/open-folder` | 在资源管理器里打开 `subtitles` 文件夹，没有时先新建。不需要请求体 |
 | `GET /api/subtitles/packs/<编号>/track` | 取得转换成 ASS 的字幕，`.ssa` 保持原样；加 `?language=<语言>` 只取一种语言 |
 | `GET /api/subtitles/packs/<编号>/fonts/<序号>` | 取得字体，序号从 0 开始，按 `fonts` 的顺序 |
 | `GET /api/subtitles/system-font` | 取得电脑的默认字体。文件由控制台决定，请求不能指定；没有时返回 `404` |
 | `GET /api/subtitles/renderer/<文件>` | 取得渲染器的文件；渲染器不完整时全部返回 `404` |
 | `GET /api/subtitles/clock` | 取得演出进度和当前选择 |
+
+列表里每份字幕的 `title` 是显示用的名称，`file` 是字幕文件的文件名，带扩展名。一份字幕只有一个字幕文件，多种语言也写在同一个文件里，所以 `file` 只有一个。
+
+`upload` 供页面在上传前去掉用不到的文件：`suffixes` 是可以导入的扩展名，`names` 是文件夹里还要带上的文件名（`subtitles.json`），`max_bytes` 和 `max_files` 是一次上传的上限。
+
+选择窗口和资源管理器开在桌面上，戴着头显时看不到，所以来自 SteamVR 面板的请求不能带 `browse`，也不能调用 `open-folder`，都返回 HTTP 400。
 
 编号是文件名或文件夹名。`selection` 里的 `version` 随字幕文件变化，已打开的字幕页面据此重新载入。选择保存在控制台的配置文件里，所有页面共用；配置文件读不出来时不保存，返回 HTTP 400。没有选过、或选过的字幕已经不能使用时，使用第一份能用的字幕。
 
@@ -183,7 +212,7 @@ uv run python packaging/build_renderer.py
 | --- | --- |
 | `formats.py` | 字幕格式和 ASS 检查 |
 | `packs.py` | 查找字幕，检查 `subtitles.json`，判断计时方式，读取字幕和字体 |
-| `importer.py` | 把用户选择的字幕复制到 `subtitles/` |
+| `importer.py` | 把用户选择或上传的字幕复制到 `subtitles/`，解开压缩包 |
 | `system_font.py` | 查找电脑的默认字体 |
 | `font_name.py` | 从字体文件里读取字体名称 |
 | `vrchat_log.py` | 从 VRChat 的日志读取演出阶段 |

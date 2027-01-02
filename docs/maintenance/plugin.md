@@ -80,9 +80,9 @@
 元素从上到下显示：
 
 1. 一行状态，以及错误和警告，内容和控制台顶部的[运行状态](../reference/web-console.md#运行状态)相同；
-2. [字幕](../reference/web-console.md#字幕)列表：选择哪一份、哪种语言，或不显示字幕；
-3. [导入字幕](../reference/web-console.md#导入字幕)；
-4. 折叠的“字幕文件要求”。
+2. 标题“检测到以下字幕”和[字幕](../reference/web-console.md#字幕)列表：选择哪一份、哪种语言，或不显示字幕。没有字幕时标题不出现；
+3. 折叠的“字幕文件要求”；
+4. [导入字幕](../reference/web-console.md#导入字幕)：填写位置、选择文件或文件夹、拖入文件，以及“打开字幕文件夹”。
 
 ### 属性
 
@@ -90,7 +90,7 @@
 | --- | --- |
 | `lang` | 页面的语言：`zh-CN`、`zh-TW`、`ja`、`en`、`ko` 或 `vi`。其他值或没有这个属性时，元素显示英文 |
 | `api-base` | 访问本工具接口的地址前缀，由宿主提供，以 `/` 结尾。元素只访问这个前缀下的地址，例如 `<api-base>subtitles` |
-| `overlay` | 页面显示在头显里时加上。头显里看不到桌面上的窗口，所以元素不显示“选择文件…”和“选择文件夹…” |
+| `overlay` | 页面显示在头显里时加上。头显里看不到桌面上的窗口，所以元素不显示“选择文件…”“选择文件夹…”和“打开字幕文件夹”，也不接收拖进来的文件 |
 | `vrchat-cache` | 宿主使用的 VRChat 缓存位置；值是空的表示宿主在自动检测。元素让本工具使用同一个位置，属性变化时再同步一次。没有这个属性时，元素不改本工具的缓存位置。本工具不能使用这个位置时，原因显示在警告里 |
 | `no-status` | 页面自己显示状态时加上。元素不显示状态、错误和警告，也不请求 `status` 和 `config` |
 
@@ -102,6 +102,7 @@
 
 - 按原样提供 `panel/` 里的文件，`.js` 的类型是 JavaScript。
 - 把 `api-base` 下的请求转发给本工具的 `/api/`：`<api-base>subtitles/clock` 对应 `<地址>api/subtitles/clock`。方法、查询参数、请求体、`Content-Type` 和 `X-Page-Language` 请求头照原样转发；宿主带回状态码和正文，以及 `Content-Type` 等说明正文的响应头。其他响应头可能不保留，宿主也可以加上自己的缓存和安全头，本工具不依赖它们。
+- 拖进元素的文件由 `<api-base>subtitles/upload` 上传，请求体是 `multipart/form-data`，最大 512 MB。转发时不改动请求体和 `Content-Type`，允许的大小不能比这个小。
 - 转发时去掉浏览器带的 `Origin`，`Host` 写本工具的地址。本工具拒绝 `Origin` 和自己不同源的 `POST`，也拒绝不认识的 `Host`，见[接口](../reference/web-console.md#接口)。
 
 元素不用内联脚本和 `style` 属性，可以放在有严格内容安全策略的页面里。
@@ -118,9 +119,9 @@
 
 元素不用 Shadow DOM，直接使用页面的样式，所以跟随页面的深浅色和主题。页面要提供控制台的这些样式类和变量，写法见 [`static/style.css`](../../kanshasai_subtitle_renderer/static/style.css)：
 
-- 样式类：`status`、`status-summary`、`num`、`notice`（配合 `is-error`、`is-warning`、`is-success`）、`next`、`check-row`、`names`、`small`、`bad`、`steps`、`step`、`field`、`label`、`segments`、`button`、`quiet`、`more`、`more-body`、`rows`；
+- 样式类：`status`、`status-summary`、`num`、`notice`（配合 `is-error`、`is-warning`、`is-success`）、`next`、`check-row`、`names`、`small`、`bad`、`steps`、`step`、`field`、`label`、`button`、`quiet`、`more`、`more-body`、`rows`；
 - 变量：`--muted`、`--error`、`--warn`、`--off`、`--off-text`；
-- 输入框、按钮、`<details>`、`<code>` 和列表的基本样式，以及选中的按钮（`aria-pressed="true"`）的样式。
+- `<h2>`、输入框、按钮、`<details>`、`<code>` 和列表的基本样式，以及选中的按钮（`aria-pressed="true"`）的样式。
 
 其余的样式在 `panel/panel.css` 里，每条规则都以元素的标签名开头，不影响页面的其他部分。
 

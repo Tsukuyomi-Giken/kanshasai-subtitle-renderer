@@ -48,7 +48,7 @@ Khi SteamVR đang chạy, thanh dưới cùng sẽ có biểu tượng Kanshasai
 3. Dùng tia laser của tay cầm để bấm và cuộn. Bấm vào ô nhập sẽ hiện bàn phím của SteamVR.
 
 - Khi đổi phụ đề, ngôn ngữ, giao diện hoặc chủ đề ở một bên, bên kia tự động cập nhật theo. “Tự khởi động Kanshasai Subtitle Renderer cùng SteamVR” thì phải tải lại trang mới cập nhật.
-- Trong bảng SteamVR không có nút “Chọn tệp…” và “Chọn thư mục…”, hãy nhập trực tiếp vị trí.
+- Trong bảng SteamVR không có nút “Chọn tệp…”, “Chọn thư mục…” và “Mở thư mục phụ đề”, cũng không kéo tệp vào được; khi nhập hãy nhập trực tiếp vị trí.
 - Đóng menu SteamVR hoặc chuyển sang bảng khác không ảnh hưởng đến phụ đề.
 - Sau khi thoát SteamVR, biểu tượng biến mất, bảng điều khiển vẫn tiếp tục chạy; khởi động lại SteamVR thì biểu tượng xuất hiện lại.
 - Khi truyền phát bằng Steam Frame, biểu tượng có thể hiện thành “?”, bấm vào vẫn dùng được bình thường.
@@ -80,10 +80,10 @@ Một dòng chữ ở đầu trang, cho biết hiện có hiển thị được 
 | --- | --- |
 | Đang kiểm tra… | Trang vừa mở, chưa có kết quả |
 | Không kiểm tra được trạng thái | Không kết nối được với bảng điều khiển. Hãy kiểm tra cửa sổ lệnh còn mở, rồi làm mới trạng thái |
-| Thiếu thành phần phụ đề | Thư mục `subtitle-renderer` bị thiếu, không đầy đủ hoặc đã bị sửa đổi. Giải nén lại theo hướng dẫn ở mục “Phụ đề” |
+| Thiếu thành phần phụ đề | Thư mục `subtitle-renderer` bị thiếu, không đầy đủ hoặc đã bị sửa đổi. Giải nén lại theo hướng dẫn trên trang |
 | Chưa có tệp phụ đề | Trong thư mục `subtitles` không có phụ đề |
 | Không có phụ đề để hiển thị | Có phụ đề nhưng đều không dùng được. Nguyên nhân được ghi trong cửa sổ lệnh |
-| Không hiển thị phụ đề | Đã chọn “Không hiển thị phụ đề” ở mục “Phụ đề” |
+| Không hiển thị phụ đề | Đã chọn “Không hiển thị phụ đề” |
 | Đang chờ bạn vào world Live | Chưa biết tiến độ buổi diễn, thường là do chưa vào world Live |
 | Không đọc được cache Live | Đã ở trong world Live nhưng không tìm thấy hoặc không đọc được cache của nó. Xem [Cache Live hiện “Không tìm thấy”](faq.md#cache-live-hiện-không-tìm-thấy) |
 | Đang chờ buổi diễn bắt đầu | Đã ở trong world Live, chưa biết khi nào buổi diễn bắt đầu. Nếu buổi diễn đã bắt đầu, xem [Buổi diễn đã bắt đầu nhưng vẫn hiện “Đang chờ buổi diễn bắt đầu”](faq.md#buổi-diễn-đã-bắt-đầu-nhưng-vẫn-hiện-đang-chờ-buổi-diễn-bắt-đầu) |
@@ -97,32 +97,46 @@ Khi có lỗi hoặc cảnh báo, bên dưới trạng thái ghi nguyên nhân v
 
 ### Phụ đề
 
-Mỗi bản phụ đề trong thư mục `subtitles` chiếm một dòng, bấm vào là chuyển sang bản đó. Nếu phụ đề ghi rõ nhiều ngôn ngữ, có thể chỉ hiển thị một ngôn ngữ. Khi không muốn xem phụ đề, chọn “Không hiển thị phụ đề”. Lựa chọn được lưu lại và dùng chung cho mọi trang.
+Bên dưới “Đã phát hiện các phụ đề sau”, mỗi bản phụ đề trong thư mục `subtitles` chiếm một dòng, bấm vào là chuyển sang bản đó. Mỗi dòng ghi tên tệp phụ đề kèm phần mở rộng, ví dụ `Festival-CN.ass`. Với phụ đề có tên khác tên tệp (nằm trong thư mục, hoặc gói phụ đề có ghi tên), tên được ghi trước, tên tệp nằm ở dòng chữ nhỏ bên dưới.
+
+Nếu phụ đề ghi rõ nhiều ngôn ngữ, có thể chỉ hiển thị một ngôn ngữ. Khi không muốn xem phụ đề, chọn “Không hiển thị phụ đề”. Lựa chọn được lưu lại và dùng chung cho mọi trang.
 
 Khi chưa chọn lần nào, hoặc bản đã chọn không dùng được, công cụ hiển thị bản dùng được đầu tiên theo thứ tự tên. Liệt kê tối đa 64 bản, nếu vượt quá thì trang sẽ nhắc chuyển bớt những bản không cần.
 
 #### Nhập phụ đề
 
-Trong “Nhập phụ đề”, nhập vị trí đầy đủ của tệp phụ đề hoặc thư mục, rồi nhấn Enter hoặc rời khỏi ô nhập, cũng có thể bấm “Chọn tệp…” hoặc “Chọn thư mục…”. Bảng điều khiển sao chép các tệp cần thiết vào `subtitles` rồi chọn bản phụ đề này. Tệp gốc không thay đổi.
+Có bốn cách dùng “Nhập phụ đề”:
 
-| Nội dung được chọn | Nội dung sao chép vào `subtitles` |
+- Bấm “Chọn tệp…” rồi chọn một hoặc nhiều tệp, có thể là phụ đề, phông chữ và tệp nén `.zip`.
+- Bấm “Chọn thư mục…” rồi chọn một thư mục.
+- Kéo tệp hoặc thư mục vào khu vực “Nhập phụ đề”, có thể kéo nhiều mục cùng lúc.
+- Trong ô nhập, nhập vị trí đầy đủ của tệp, thư mục hoặc tệp nén, rồi nhấn Enter hoặc rời khỏi ô nhập.
+
+Bảng điều khiển sao chép các tệp cần thiết vào `subtitles` rồi chọn phụ đề vừa nhập; khi nhập nhiều bản, bản cuối cùng được chọn. Tệp gốc không thay đổi.
+
+| Nội dung được nhập | Nội dung sao chép vào `subtitles` |
 | --- | --- |
-| Một tệp phụ đề | Tệp đó |
+| Một hoặc nhiều tệp phụ đề | Từng tệp phụ đề |
+| Tệp phụ đề, chọn cùng với phông chữ | Mỗi tệp phụ đề một thư mục, mang tên tệp phụ đề bỏ phần mở rộng, bên trong là tệp phụ đề và toàn bộ phông chữ |
 | Thư mục có `subtitles.json` | Một thư mục cùng tên, bên trong là `subtitles.json` cùng các tệp phụ đề và phông chữ mà nó ghi rõ |
 | Thư mục không có `subtitles.json`, chỉ có một tệp phụ đề | Một thư mục cùng tên, bên trong là tệp phụ đề và toàn bộ tệp phông chữ |
-| Thư mục không có `subtitles.json`, có nhiều tệp phụ đề | Từng tệp phụ đề, không kèm phông chữ. Chọn bản cuối cùng theo thứ tự tên |
+| Thư mục không có `subtitles.json`, có nhiều tệp phụ đề | Giống như chọn trực tiếp phụ đề và phông chữ bên trong |
+| Tệp nén `.zip` | Giống như thư mục. Khi các tệp nằm ngay trong tệp nén, thư mục lấy tên của tệp nén; khi toàn bộ nội dung nằm trong một thư mục, dùng thư mục đó |
 
 - Nếu trong `subtitles` đã có tệp hoặc thư mục cùng tên, toàn bộ được thay bằng bản mới. Muốn cập nhật phụ đề, chỉ cần nhập lại một lần nữa.
+- Khi nhập nhiều tệp phụ đề cùng với phông chữ, nếu có hơn 32 phông chữ, có phông chữ lớn hơn 64 MB, hoặc có các tệp phụ đề chỉ khác phần mở rộng (ví dụ `live.ass` và `live.srt`), chỉ nhập tệp phụ đề, không kèm phông chữ.
 - Không sao chép thư mục con và các tệp khác. Tệp hoặc thư mục được chọn không được là liên kết hay lối tắt.
-- Phụ đề không dùng được sẽ không được nhập, nguyên nhân được ghi trong cửa sổ lệnh. Khi một thư mục có nhiều bản phụ đề, chỉ nhập những bản dùng được.
+- Tệp nén chỉ hỗ trợ `.zip` và không được có mật khẩu. Bên trong có tối đa 1000 tệp dùng được, tổng cộng 512 MB.
+- Mỗi lần kéo vào tối đa 1000 tệp, tổng cộng 512 MB, chỉ tính phụ đề, phông chữ, `.zip` và `subtitles.json`. Khi không có tệp nào nhập được, hoặc vượt quá giới hạn, sẽ hiện “Không nhập được phụ đề”.
+- Phụ đề không dùng được sẽ không được nhập, nguyên nhân được ghi trong cửa sổ lệnh. Khi nhập nhiều bản cùng lúc, chỉ nhập những bản dùng được.
 - Nếu sau khi nhập, `subtitles` sẽ có hơn 64 bản thì không bản nào được nhập.
-- Nếu phụ đề được chọn đã nằm trong `subtitles`, công cụ không sao chép mà chỉ chọn nó.
+- Nếu phụ đề được nhập vị trí hoặc được chọn đã nằm trong `subtitles`, công cụ không sao chép mà chỉ chọn nó.
 
-“Yêu cầu về tệp phụ đề” bên dưới “Nhập phụ đề” mặc định được thu gọn, liệt kê ngắn gọn các yêu cầu về định dạng, thời gian và phông chữ của phụ đề. Phần giải thích đầy đủ nằm ở các mục bên dưới.
+“Yêu cầu về tệp phụ đề” bên trên “Nhập phụ đề” mặc định được thu gọn, liệt kê ngắn gọn các yêu cầu về định dạng, thời gian và phông chữ của phụ đề. Phần giải thích đầy đủ nằm ở các mục bên dưới.
 
 #### Đặt ở đâu
 
-Cũng có thể tự đặt tệp vào thư mục `subtitles`, sau khi thêm, thay hoặc chuyển đi không cần khởi động lại bảng điều khiển:
+Cũng có thể tự đặt tệp vào thư mục `subtitles`. Bấm “Mở thư mục phụ đề” để mở thư mục này trong File Explorer. Sau khi thêm, thay hoặc chuyển đi không cần khởi động lại bảng điều khiển, danh sách trên trang được cập nhật trong vòng 10 giây:
 
 - tệp phụ đề đặt trực tiếp trong `subtitles`;
 - hoặc một thư mục trong `subtitles`, bên trong có một tệp phụ đề và phông chữ của nó.
@@ -157,7 +171,7 @@ Những chữ mà phông mặc định cũng không có sẽ hiển thị thành
 
 Kiểm tra từ trên xuống dưới, mọi điều kiện đều phải được đáp ứng:
 
-1. **Phụ đề**: Ở mục “Phụ đề” đã chọn một bản phụ đề dùng được. Khi hiện “Không dùng được tệp này”, nguyên nhân được ghi trong cửa sổ lệnh.
+1. **Phụ đề**: Trong “Đã phát hiện các phụ đề sau” đã chọn một bản phụ đề dùng được. Khi hiện “Không dùng được tệp này”, nguyên nhân được ghi trong cửa sổ lệnh.
 2. **Thời gian của phụ đề**: Buổi diễn bắt đầu từ giây 0, hoặc khớp với bản ghi phát sóng chính thức (buổi diễn bắt đầu từ 29 phút 52 giây). Phụ đề tính giờ theo cách khác, hoặc chỉ có một phần buổi diễn, cần [ghi rõ thời gian](../../maintenance/subtitles.md#对准时间) (tiếng Trung giản thể) trong tệp mô tả.
 3. **Trình kết xuất phụ đề**: Thư mục `subtitle-renderer` đầy đủ, chưa bị sửa đổi.
 4. **Luôn chạy**: Cửa sổ lệnh luôn mở. Khi hiển thị trong OBS hoặc trình duyệt, trang phụ đề cũng phải luôn mở.

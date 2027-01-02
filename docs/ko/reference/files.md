@@ -23,6 +23,7 @@
 | 위치 | 내용 |
 | --- | --- |
 | 실행 폴더의 `kanshasai-subtitle-renderer.config.json` | [저장되는 설정](web-console.md#저장되는-설정) |
+| 실행 폴더의 `subtitles/` | [가져온 자막](web-console.md#자막-가져오기). 가져오는 동안에는 `.import-`로 시작하는 임시 폴더가 안에 있으며, 가져오기가 끝나면 삭제됩니다 |
 | `%LocalAppData%\Kanshasai-Subtitle-Renderer\overlay-webview` | SteamVR 구성 요소가 웹 페이지를 표시할 때 생기는 브라우저 파일 |
 | 임시 폴더의 `kanshasai-subtitle-renderer-overlay-*` | SteamVR 구성 요소의 실행 상태. 종료하면 자동으로 삭제됩니다 |
 

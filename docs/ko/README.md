@@ -27,7 +27,7 @@ VRChat에서 츠쿠요미 감사제 라이브를 볼 때 직접 준비한 자막
 
 1. [GitHub Releases](https://github.com/Tsukuyomi-Giken/kanshasai-subtitle-renderer/releases)에서 `kanshasai-subtitle-renderer@<버전>-windows-x64.7z`를 내려받아 7-Zip으로 “다운로드” 같은 일반 폴더에 압축을 풉니다.
 2. `kanshasai-subtitle-renderer.exe`를 실행합니다. 브라우저에 콘솔이 열립니다. 공연이 끝날 때까지 명령 창을 닫지 마세요.
-3. “자막” 항목에서 “파일 선택…”을 눌러 자막 파일을 가져옵니다.
+3. “파일 선택…”을 눌러 자막 파일을 가져옵니다.
 4. VRChat에서 감사제 라이브 월드에 들어갑니다. 공연이 시작되면 자막이 자동으로 나타납니다.
 
 각 단계에서 무엇이 보이는지는 [빠른 시작](guide/getting-started.md)을 참고하세요.

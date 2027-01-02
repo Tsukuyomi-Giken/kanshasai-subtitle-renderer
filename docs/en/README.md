@@ -25,7 +25,7 @@ Other programs can also start this tool and show a “Subtitles” section in th
 
 1. Download `kanshasai-subtitle-renderer@<version>-windows-x64.7z` from [GitHub Releases](https://github.com/Tsukuyomi-Giken/kanshasai-subtitle-renderer/releases) and extract it with 7-Zip into an ordinary folder, for example Downloads.
 2. Run `kanshasai-subtitle-renderer.exe`. The console opens in your browser. Do not close the command window until the show is over.
-3. Under “Subtitles”, click “Choose file…” and import your subtitle file.
+3. Click “Choose files…” and import your subtitle file.
 4. In VRChat, enter the Kanshasai Live world. When the show starts, the subtitles appear automatically.
 
 For what you see at each step, see [Getting started](guide/getting-started.md).

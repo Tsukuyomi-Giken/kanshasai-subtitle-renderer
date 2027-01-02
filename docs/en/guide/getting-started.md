@@ -24,8 +24,8 @@ While you wear the headset, you can also open the console by clicking the Kansha
 
 ## Import subtitles
 
-1. Under “Subtitles” in the console, click “Choose file…” and choose your subtitle file. If the subtitles come with separate font files, put them all in one folder, click “Choose folder…” and choose that folder. Subtitles without fonts can still be shown, see [Fonts](../reference/web-console.md#fonts).
-2. When “Subtitles imported: 1” appears, check that the one you want to watch is selected. If there are several languages, you can choose just one.
+1. In the console, click “Choose files…” and choose your subtitle file. You can choose several at once, or drag the files straight onto “Import subtitles”. If the subtitles come with separate font files, choose the subtitles and the fonts together, or import a folder or a `.zip` archive that holds them. Subtitles without fonts can still be shown, see [Fonts](../reference/web-console.md#fonts).
+2. When “Subtitles imported: 1” appears, check that the one you want to watch is selected under “Subtitles found”. If there are several languages, you can choose just one.
 
 If the import fails, expand “Subtitle file requirements” and check your file against it. The exact reason is written in the command window. For which files are copied, see [Import subtitles](../reference/web-console.md#import-subtitles).
 

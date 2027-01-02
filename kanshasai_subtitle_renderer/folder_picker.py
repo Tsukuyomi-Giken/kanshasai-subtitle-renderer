@@ -6,6 +6,7 @@ import base64
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from typing import Optional
 
@@ -78,7 +79,7 @@ Add-Type -AssemblyName System.Windows.Forms
 $dialog = New-Object System.Windows.Forms.OpenFileDialog
 $dialog.AutoUpgradeEnabled = $true
 $dialog.Title = $env:KANSHASAI_SUBTITLE_RENDERER_PICK_TITLE
-$dialog.Multiselect = $false
+$dialog.Multiselect = $true
 $dialog.RestoreDirectory = $true
 $dialog.Filter = $env:KANSHASAI_SUBTITLE_RENDERER_PICK_FILTER
 $initial = $env:KANSHASAI_SUBTITLE_RENDERER_PICK_INITIAL
@@ -92,7 +93,7 @@ $owner.StartPosition = 'CenterScreen'
 $owner.Show()
 $owner.TopMost = $true
 if ($dialog.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) {
-    [Console]::Out.Write([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($dialog.FileName)))
+    [Console]::Out.Write([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes([string]::Join("`n", $dialog.FileNames))))
 }
 """
 
@@ -113,9 +114,21 @@ def pick_folder(initial: Optional[str] = None, title: str = PICKER_TITLE) -> Opt
     return _run_picker(_PS_FOLDER_SCRIPT, _PS_FALLBACK_SCRIPT, title, initial)
 
 
-def pick_file(title: str, file_filter: str, initial: Optional[str] = None) -> Optional[str]:
-    """打开 Windows 的文件选择窗口。``file_filter`` 的写法是 ``字幕文件|*.ass;*.srt``。"""
-    return _run_picker(_PS_FILE_SCRIPT, _PS_FILE_SCRIPT, title, initial, file_filter)
+def pick_files(title: str, file_filter: str, initial: Optional[str] = None) -> list[str]:
+    """打开 Windows 的文件选择窗口，可以选多个文件；取消时返回空列表。
+
+    ``file_filter`` 的写法是 ``字幕文件|*.ass;*.srt``。
+    """
+    selected = _run_picker(_PS_FILE_SCRIPT, _PS_FILE_SCRIPT, title, initial, file_filter)
+    # 脚本用换行隔开各个文件，Windows 的文件名里不会有换行。
+    return [] if selected is None else selected.split("\n")
+
+
+def open_folder(path: Path) -> None:
+    """在 Windows 的资源管理器里打开文件夹。"""
+    if sys.platform != "win32":
+        raise RuntimeError("只能在 Windows 上打开文件夹。")
+    os.startfile(path)
 
 
 def _run_picker(
