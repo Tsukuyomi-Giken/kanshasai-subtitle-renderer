@@ -24,8 +24,8 @@ Khi đang đeo kính VR, cũng có thể bấm biểu tượng Kanshasai Subtitl
 
 ## Nhập phụ đề
 
-1. Ở mục “Phụ đề” của bảng điều khiển, bấm “Chọn tệp…” rồi chọn tệp phụ đề. Nếu phụ đề có kèm tệp phông chữ riêng, hãy đặt chúng vào cùng một thư mục, bấm “Chọn thư mục…” rồi chọn thư mục đó. Không kèm phông chữ vẫn hiển thị được, xem [Phông chữ](../reference/web-console.md#phông-chữ).
-2. Sau khi hiện “Đã nhập 1 bản phụ đề”, hãy kiểm tra bản đang được chọn đúng là bản muốn xem. Khi có nhiều ngôn ngữ, có thể chỉ chọn một.
+1. Trong bảng điều khiển, bấm “Chọn tệp…” rồi chọn tệp phụ đề, có thể chọn nhiều tệp cùng lúc; cũng có thể kéo thẳng tệp vào “Nhập phụ đề”. Nếu phụ đề có kèm tệp phông chữ riêng, hãy chọn cả phụ đề và phông chữ cùng lúc, hoặc nhập thư mục hay tệp nén `.zip` chứa chúng. Không kèm phông chữ vẫn hiển thị được, xem [Phông chữ](../reference/web-console.md#phông-chữ).
+2. Sau khi hiện “Đã nhập 1 bản phụ đề”, hãy kiểm tra trong “Đã phát hiện các phụ đề sau” rằng bản đang được chọn đúng là bản muốn xem. Khi có nhiều ngôn ngữ, có thể chỉ chọn một.
 
 Khi nhập thất bại, hãy mở “Yêu cầu về tệp phụ đề” để đối chiếu kiểm tra, nguyên nhân cụ thể được ghi trong cửa sổ lệnh. Những tệp nào được sao chép, xem [Nhập phụ đề](../reference/web-console.md#nhập-phụ-đề).
 

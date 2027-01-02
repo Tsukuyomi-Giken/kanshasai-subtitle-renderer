@@ -23,6 +23,7 @@ When you change to a new version, copy the subtitles in `subtitles` and `kanshas
 | Location | Contents |
 | --- | --- |
 | `kanshasai-subtitle-renderer.config.json` in the tool folder | [Saved settings](web-console.md#saved-settings) |
+| `subtitles/` in the tool folder | [Imported subtitles](web-console.md#import-subtitles). During an import it holds a temporary folder whose name starts with `.import-`, which is deleted when the import ends |
 | `%LocalAppData%\Kanshasai-Subtitle-Renderer\overlay-webview` | Browser files created when the SteamVR component shows web pages |
 | `kanshasai-subtitle-renderer-overlay-*` in the temporary folder | The running state of the SteamVR component, deleted automatically when it ends |
 

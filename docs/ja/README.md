@@ -25,7 +25,7 @@ VRChat でツクヨミ感謝祭ライブを見るときに、自分で用意し�
 
 1. [GitHub Releases](https://github.com/Tsukuyomi-Giken/kanshasai-subtitle-renderer/releases) から `kanshasai-subtitle-renderer@<バージョン>-windows-x64.7z` をダウンロードし、7-Zip で「ダウンロード」などの通常のフォルダーに展開します。
 2. `kanshasai-subtitle-renderer.exe` を実行します。ブラウザーでコンソールが開きます。公演が終わるまで、コマンドウィンドウは閉じないでください。
-3. 「字幕」欄の「ファイルを選択…」を押して、字幕ファイルを取り込みます。
+3. 「ファイルを選択…」を押して、字幕ファイルを取り込みます。
 4. VRChat で感謝祭ライブワールドに入ります。公演が始まると、字幕が自動で表示されます。
 
 各手順で何が表示されるかは、[クイックスタート](guide/getting-started.md)をご覧ください。

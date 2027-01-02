@@ -23,6 +23,7 @@ Khi đổi sang phiên bản mới, hãy sao chép phụ đề trong `subtitles`
 | Vị trí | Nội dung |
 | --- | --- |
 | `kanshasai-subtitle-renderer.config.json` trong thư mục chạy | [Cài đặt được lưu](web-console.md#cài-đặt-được-lưu) |
+| `subtitles/` trong thư mục chạy | [Phụ đề đã nhập](web-console.md#nhập-phụ-đề). Trong lúc nhập, bên trong có một thư mục tạm tên bắt đầu bằng `.import-`, được xóa khi nhập xong |
 | `%LocalAppData%\Kanshasai-Subtitle-Renderer\overlay-webview` | Các tệp trình duyệt sinh ra khi thành phần SteamVR hiển thị trang web |
 | `kanshasai-subtitle-renderer-overlay-*` trong thư mục tạm | Trạng thái chạy của thành phần SteamVR, tự động xóa khi kết thúc |
 

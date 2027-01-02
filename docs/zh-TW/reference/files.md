@@ -23,6 +23,7 @@
 | 位置 | 內容 |
 | --- | --- |
 | 執行目錄的 `kanshasai-subtitle-renderer.config.json` | [儲存的設定](web-console.md#儲存的設定) |
+| 執行目錄的 `subtitles/` | [匯入的字幕](web-console.md#匯入字幕)。匯入期間裡面有一個以 `.import-` 開頭的暫存資料夾，匯入結束後刪除 |
 | `%LocalAppData%\Kanshasai-Subtitle-Renderer\overlay-webview` | SteamVR 元件顯示網頁時產生的瀏覽器檔案 |
 | 暫存資料夾裡的 `kanshasai-subtitle-renderer-overlay-*` | SteamVR 元件的執行狀態，結束後自動刪除 |
 
