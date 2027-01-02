@@ -9,6 +9,7 @@
 - 自动判断演出进行到哪里。字幕从演出开头计时，或与官方直播录像一致时，不用自己调整时间。
 - 支持 `.ass`、`.ssa`、`.srt` 和 `.vtt` 字幕，在浏览器打开的控制台里选择文件就能导入。
 - 控制台有简体中文、繁體中文、日本語、English、한국어和 Tiếng Việt，其中韩语和越南语由机器翻译。
+- 其他程序可以把本工具当作插件加载，在自己的页面里显示“字幕”一栏：查看状态、选择字幕和导入字幕。
 - 不修改 VRChat 的文件。
 
 工具不附带字幕，需要 64 位 Windows。下载和使用方法见[快速开始](https://github.com/Tsukuyomi-Giken/kanshasai-subtitle-renderer/blob/main/docs/guide/getting-started.md)。
