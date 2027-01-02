@@ -124,6 +124,20 @@ class ImportTest(unittest.TestCase):
             {"a/a.ass": ASS, "a/title.ttf": "font", "b/b.srt": SRT, "b/title.ttf": "font"},
         )
 
+    def test_several_subtitle_files_come_without_fonts_when_the_fonts_cannot_be_added(self) -> None:
+        for name, files in {
+            "同名": {"live.ass": ASS, "Live.srt": SRT, "title.ttf": "font"},
+            "字体太多": {"a.ass": ASS, "b.ass": ASS, **{f"{index}.ttf": "font" for index in range(MAX_FONTS + 1)}},
+            "字体太大": {"c.ass": ASS, "d.ass": ASS, "title.ttf": "x" * 1000},
+        }.items():
+            for file, text in files.items():
+                self.write(f"{name}/{file}", text)
+            tracks = sorted(file for file in files if not file.endswith(".ttf"))
+            with self.subTest(name), mock.patch.object(importer, "MAX_FONT_BYTES", 999):
+                self.assertEqual(sorted(self.run_import(self.source / name)), tracks)
+                self.assertEqual({file: self.files()[file] for file in tracks}, {file: files[file] for file in tracks})
+                self.assertEqual([file for file in self.files() if file.endswith(".ttf")], [])
+
     def test_unusable_files_are_left_out_and_reported(self) -> None:
         self.write("a.ass", "text")
         self.write("b.ass")
