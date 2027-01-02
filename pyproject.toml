@@ -1,6 +1,6 @@
 [project]
 name = "kanshasai-subtitle-renderer"
-version = "1.0.0"
+version = "1.1.0"
 description = "在 VRChat 的月读感谢祭 Live 里显示自己的字幕，并自动对准演出时间"
 readme = "README.md"
 license = "MPL-2.0"
