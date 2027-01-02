@@ -1,0 +1,233 @@
+/* 「CPK!」主题：在关于页选用后才加载。覆盖颜色和装饰，带少量自己的布局，不改功能。 */
+:root {
+  --bg: light-dark(#fff, #0b1c42);
+  --bg-end: light-dark(#fff, #0a3642);
+  --panel: light-dark(#fff, #0b2c3a);
+  --scan: light-dark(#fff, #0d3240);
+  --text: light-dark(#282828, #f2f6fa);
+  --text-soft: var(--text);
+  --muted: light-dark(#575757, #b9cbd8);
+  --line: light-dark(#c9c9c9, #47697d);
+  --frame: light-dark(#282828, #2fb4bf);
+  --edge: light-dark(#767676, #7ba3b6);
+  --field: light-dark(#fff, #081d30);
+  --soft: var(--field);
+  --hover: var(--field);
+  --link: light-dark(#006d73, #6fdde3);
+  --accent: light-dark(#bf2a26, #ff9a90);
+  --cloud: light-dark(#f5babf, #e8c878);
+  --pick: light-dark(#fff0ef, #14414f);
+  --ink: #282828;
+  --main: light-dark(#282828, #ff877c);
+  --main-text: light-dark(#fff, #200f24);
+  --off: light-dark(#ececec, #1c3a52);
+  --off-text: light-dark(#5c5c5c, #a9bfce);
+  --ok: light-dark(#1d6b41, #86e5b4);
+  --ok-bg: light-dark(#e6f5ec, #123f3b);
+  --warn: light-dark(#7d5200, #ffd479);
+  --warn-bg: light-dark(#fff1cc, #3a3420);
+  --error: light-dark(#b3261e, #ffa79e);
+  --error-bg: light-dark(#fde9e6, #45232f);
+  --focus: light-dark(#0b5cad, #ffe48f);
+  --title-glow: none;
+  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 0q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6z'/%3E%3C/svg%3E");
+  --bracket: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 40'%3E%3Cpath d='M17 1H7v5q0 4-3 4T1 14v12q0 4 3 4t3 4v5h10M12 6v5q0 3-3 3t-3 3v6q0 3 3 3t3 3v5' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+  --cloud-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 44'%3E%3Cg fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath id='a' d='M0 6h52a8 8 0 0 1 0 16H34a8 8 0 0 0 0 16h62M0 14h50M44 30h52M66 22h30'/%3E%3Cuse href='%23a' stroke-width='7' stroke-opacity='.22'/%3E%3C/g%3E%3C/svg%3E");
+  --next: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill-rule='evenodd' d='M16 0l16 16-16 16L0 16zM12 10l6 6-6 6 2 2 8-8-8-8z'/%3E%3C/svg%3E");
+  --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='4'%3E%3Cpath d='M4 13l6 6L21 6'/%3E%3C/svg%3E");
+  --alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1l12 21H0zM10.5 8l.5 7h2l.5-7zM10.7 17v2.6h2.6V17z'/%3E%3C/svg%3E");
+}
+:root[data-color-scheme="dark"] { --title-glow: drop-shadow(0 0 1px #ea5450) drop-shadow(0 0 .16em #ea5450); }
+@media (prefers-color-scheme: dark) { :root:not([data-color-scheme="light"]) { --title-glow: drop-shadow(0 0 1px #ea5450) drop-shadow(0 0 .16em #ea5450); } }
+
+/* 三角格子：一个图块，浅色和深色共用。 */
+html {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='156'%3E%3Cg fill='none' stroke-opacity='.14' stroke-width='1.5'%3E%3Cpath d='M0 0h90M0 78h90M90 0L0 156' stroke='%239486ee'/%3E%3Cpath d='M0 0l90 156' stroke='%23f0708a'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(var(--bg), var(--bg-end));
+  scrollbar-color: var(--edge) var(--field);
+}
+body { font-weight: 500; }
+:focus-visible { outline-offset: 3px; }
+
+/* 标题：主标题沿用默认的彩带，深色下加一圈珊瑚色细光。章节标题浅色为黑字加珊瑚色波浪下半。 */
+.head { min-height: 4.25rem; }
+h1 { filter: var(--title-glow); }
+h2 {
+  width: fit-content;
+  color: light-dark(transparent, #fff);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 40' preserveAspectRatio='none'%3E%3Cpath fill='%23bf2a26' d='M0 23q15-6 30 0t30 0v17H0z'/%3E%3C/svg%3E") 0 0 / 5rem 100% repeat-x var(--ink);
+  -webkit-background-clip: text;
+  background-clip: text;
+  font-size: var(--fs-l);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.menu-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 4.25rem;
+  height: 4.25rem;
+  padding: 0;
+  border: 2px solid var(--edge);
+  border-radius: 50%;
+  background: light-dark(#fff, #dbe5f0);
+  color: var(--ink);
+  font: 800 var(--fs-s)/1 var(--title);
+}
+.menu-button:hover { background: light-dark(#fff, #dbe5f0); }
+/* 菜单按钮固定显示 MENU；当前语言由按钮的 aria-label 和菜单里的选中项说明。 */
+.menu-button span { display: block; font-size: 0; }
+.menu-button span::before { content: "MENU"; font-size: var(--fs-s); }
+.menu-button::before, .menu-button::after {
+  content: "";
+  position: absolute;
+  inset: 1rem .7rem auto;
+  width: auto;
+  height: .5rem;
+  background:
+    var(--star) 0 / .5rem no-repeat,
+    var(--star) 100% / .5rem no-repeat,
+    linear-gradient(currentColor, currentColor) 50% / calc(100% - 1rem) 1.5px no-repeat;
+  -webkit-mask: none;
+  mask: none;
+}
+.menu-button::after { inset: auto .7rem 1rem; margin: 0; }
+
+/* 切角面板：外框和底色各用一个伪元素，面板本身不裁切，焦点框不会被切掉。 */
+.panel { position: relative; isolation: isolate; padding: .65rem 1rem .9rem; }
+.panel::before, .panel::after {
+  --cut: .9rem;
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--frame);
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+}
+.panel::after {
+  inset: 2px;
+  background:
+    linear-gradient(45deg, transparent .82rem, var(--frame) 0 .96rem, transparent 0) 0 100% / 1.6rem 1.6rem no-repeat,
+    linear-gradient(-45deg, transparent .82rem, var(--frame) 0 .96rem, transparent 0) 100% 100% / 1.6rem 1.6rem no-repeat,
+    linear-gradient(135deg, transparent .82rem, var(--frame) 0 .96rem, transparent 0) 0 0 / 1.6rem 1.6rem no-repeat,
+    linear-gradient(-135deg, transparent .82rem, var(--frame) 0 .96rem, transparent 0) 100% 0 / 1.6rem 1.6rem no-repeat,
+    repeating-linear-gradient(var(--panel) 0 4px, var(--scan) 4px 7px);
+}
+#menu .panel { padding: 1.4rem 1.25rem; border: 0; border-radius: 0; background: none; }
+#menu { top: 5.5rem; }
+
+.status-summary::before {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 0;
+  -webkit-mask: var(--check) center / contain no-repeat;
+  mask: var(--check) center / contain no-repeat;
+}
+/* 对勾表示到时会显示字幕，没有要处理的事时用圆点。 */
+.status-summary[data-state="idle"]::before { width: .625rem; height: .625rem; border-radius: 50%; -webkit-mask: none; mask: none; }
+.status-summary:is([data-state="error"], [data-state="warning"])::before { -webkit-mask-image: var(--alert); mask-image: var(--alert); }
+
+/* 能按的都是圆头，只读的面板都是切角。 */
+.button, .step { border: 2px solid var(--edge); border-radius: 1.6rem; font-weight: 700; }
+.step[aria-pressed="true"] { border-color: var(--accent); }
+.button:enabled:hover, .step:enabled:hover { border-color: var(--accent); }
+.button:enabled:active, .step:enabled:active { background: var(--pick); }
+.segments [aria-pressed="true"] { border-color: var(--main); background: var(--main); color: var(--main-text); }
+input:not([type="radio"], [type="checkbox"]) { border-width: 2px; border-radius: 0; }
+input[type="radio"], input[type="checkbox"] {
+  appearance: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 2px solid var(--edge);
+  background: var(--field);
+}
+input[type="radio"] { border-radius: 50%; }
+input[type="radio"]:checked { border-color: var(--accent); background: radial-gradient(var(--accent) 42%, transparent 48%) var(--field); }
+input[type="checkbox"]:checked { border-color: var(--main); background: var(--main); }
+input[type="checkbox"]:checked::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--main-text);
+  -webkit-mask: var(--check) center / 80% no-repeat;
+  mask: var(--check) center / 80% no-repeat;
+}
+input[type="radio"]:disabled, input[type="checkbox"]:disabled { border-color: var(--off-text); background: var(--off); }
+input[type="radio"]:checked:disabled { border-color: var(--off-text); background: radial-gradient(var(--off-text) 42%, transparent 48%) var(--off); }
+input[type="checkbox"]:checked:disabled { border-color: var(--off-text); background: var(--off); }
+input[type="checkbox"]:checked:disabled::before { background: var(--off-text); }
+
+/* 章节标题：两侧云纹括号，上方放射线。 */
+.show { position: relative; margin-top: .4rem; }
+.show-title {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  justify-content: center;
+  align-items: center;
+  gap: 0 .6rem;
+  padding-top: 1.3rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 27' fill='none' stroke='%23ff877c'%3E%3Ccircle cx='40' cy='40' r='23' stroke-width='9' stroke-dasharray='1.5 4.52'/%3E%3Ccircle cx='40' cy='40' r='34' stroke-width='6' stroke-dasharray='1.5 7.4'/%3E%3C/svg%3E") 50% 0 / 4.2rem no-repeat;
+  text-align: center;
+}
+.show-title::before, .show-title::after, .show::before, .show::after {
+  content: "";
+  width: 1.1rem;
+  height: 2.5rem;
+  background: var(--accent);
+  -webkit-mask: var(--bracket) center / contain no-repeat;
+  mask: var(--bracket) center / contain no-repeat;
+}
+.show-title::after, .show::after { transform: scaleX(-1); }
+.show::before, .show::after {
+  position: absolute;
+  z-index: -1;
+  top: 1.1rem;
+  left: -1rem;
+  width: 4.6rem;
+  height: 2.1rem;
+  background: var(--cloud);
+  -webkit-mask-image: var(--cloud-shape);
+  mask-image: var(--cloud-shape);
+}
+.show::after { top: -.85rem; right: -1rem; left: auto; }
+
+/* 折叠行：细线分隔，右侧菱形箭头。 */
+summary { display: flex; align-items: center; justify-content: space-between; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after {
+  content: "";
+  width: 1.75rem;
+  height: 1.75rem;
+  background: light-dark(var(--ink), #fff);
+  -webkit-mask: var(--next) center / contain no-repeat;
+  mask: var(--next) center / contain no-repeat;
+}
+[open] > summary::after { transform: rotate(90deg); }
+
+.rows dt { color: var(--link); font-weight: 700; }
+.rows dt::after { content: ""; display: inline-block; width: .75rem; height: .75rem; margin-left: .35rem; background: var(--accent); -webkit-mask: var(--star) center / contain no-repeat; mask: var(--star) center / contain no-repeat; }
+
+/* 云纹会碰到文字时不画。 */
+@media (max-width: 26rem) { .show::before, .show::after { content: none; } }
+
+@media (min-width: 60rem) and (min-height: 45.01rem) { #menu { top: 7rem; } }
+@media (forced-colors: active) {
+  h2 { background: none; color: CanvasText; }
+  .panel { border: 1px solid; }
+  #menu .panel { border: 1px solid; }
+  /* 自绘的勾和圆点靠底色显示，底色在这里会被系统换掉，所以用回系统控件；选中项的颜色与默认主题一致。 */
+  input[type="radio"], input[type="checkbox"] { appearance: auto; }
+  input[type="checkbox"]:checked::before { content: none; }
+  .step[aria-pressed="true"], .segments [aria-pressed="true"] { border-color: Highlight; }
+}
+@media print {
+  h2 { background: none; color: var(--ink); -webkit-background-clip: initial; background-clip: initial; }
+  .segments [aria-pressed="true"] {
+    border-color: var(--ink);
+    background: transparent;
+    color: var(--ink);
+  }
+}

@@ -1,0 +1,43 @@
+[project]
+name = "kanshasai-subtitle-renderer"
+version = "1.0.0"
+description = "在 VRChat 的月读感谢祭 Live 里显示自己的字幕，并自动对准演出时间"
+readme = "README.md"
+license = "MPL-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+dependencies = [
+    "Flask>=3.0",
+    "lz4",
+    "pycryptodome",
+]
+
+[dependency-groups]
+dev = [
+    "babel>=2.17",
+    "brotli>=1.1",
+    "fonttools>=4.60",
+    "pyinstaller>=6.22.3",
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+src = ["kanshasai_subtitle_renderer", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "ANN"]
+ignore = ["E501", "UP045", "ANN401"]
+
+[tool.ty.environment]
+python-version = "3.9"
+extra-paths = ["packaging", "scripts"]
+
+[tool.ty.terminal]
+error-on-warning = true
+output-format = "concise"

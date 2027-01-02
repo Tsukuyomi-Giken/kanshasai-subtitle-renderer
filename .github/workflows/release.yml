@@ -1,0 +1,169 @@
+name: Release Kanshasai Subtitle Renderer
+
+# 发布只能由维护者手动触发：给 main 上的版本打 tag，构建并发布。
+# 版本号由合并到 main 的 PR 更新；main 受保护，工作流只推送 tag，不向 main 推送。
+# 不监听 push/tag 事件；普通合并、提交和 tag 推送都不会发布。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-kanshasai-subtitle-renderer
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Tag the version on main
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - name: Require the main branch
+        if: github.ref != 'refs/heads/main'
+        shell: bash
+        run: |
+          echo "::error::Kanshasai Subtitle Renderer releases must be run manually from main, not ${GITHUB_REF}."
+          exit 1
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          lfs: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Read the version on main
+        id: release
+        shell: bash
+        run: python scripts/release_changesets.py current
+      - name: Tag the version
+        shell: bash
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          existing="$(git ls-remote --tags origin "refs/tags/$TAG")"
+          if [ -n "$existing" ]; then
+            echo "::error::Tag $TAG already exists on origin: this version is already released. Merge a pull request that updates the version first."
+            exit 1
+          fi
+          git tag "$TAG"
+          git push origin "refs/tags/$TAG"
+
+  build:
+    name: Windows x64 package
+    needs: prepare
+    runs-on: windows-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      # 上一个作业打的 tag；发布作业始终按该 tag 构建并发布。
+      RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+    steps:
+      # 只取指针，构建不需要 Git LFS 里的文件
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+          lfs: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Ensure 7-Zip is available
+        shell: pwsh
+        run: |
+          $found = (Get-Command 7z -ErrorAction SilentlyContinue) -or (Get-Command 7zz -ErrorAction SilentlyContinue)
+          foreach ($candidate in @("$env:ProgramFiles\7-Zip\7z.exe", "${env:ProgramFiles(x86)}\7-Zip\7z.exe")) {
+            if (Test-Path -LiteralPath $candidate) { $found = $true }
+          }
+          if (-not $found) {
+            choco install 7zip -y --no-progress
+          }
+          $candidates = @(
+            (Get-Command 7z -ErrorAction SilentlyContinue).Source
+            (Get-Command 7zz -ErrorAction SilentlyContinue).Source
+            "$env:ProgramFiles\7-Zip\7z.exe"
+            "${env:ProgramFiles(x86)}\7-Zip\7z.exe"
+          )
+          $resolved = $candidates | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
+          if (-not $resolved) { throw '7-Zip is not available.' }
+          Write-Host "Using 7-Zip: $resolved"
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: '0.13.9'
+          enable-cache: true
+          cache-dependency-glob: 'uv.lock'
+      - name: Install Kanshasai Subtitle Renderer dependencies
+        run: uv sync --locked
+      - name: Check release tag against package version
+        shell: bash
+        run: uv run python packaging/package_release.py validate-tag --tag "$RELEASE_TAG"
+      - name: Build SteamVR overlay helper
+        run: uv run python packaging/build_overlay.py
+      - name: Build subtitle renderer
+        run: uv run python packaging/build_renderer.py
+      - name: Build onedir with PyInstaller
+        run: uv run pyinstaller --noconfirm --clean --distpath dist --workpath build packaging/kanshasai-subtitle-renderer.spec
+      # 打包前会运行 exe：先自检，再启动控制台，确认 /api/status 和 /api/subtitles 有回答后结束
+      - name: Check the exe, then create and verify the release archive
+        shell: bash
+        run: uv run python packaging/package_release.py package --require-overlay --tag "$RELEASE_TAG"
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: kanshasai-subtitle-renderer-release
+          path: dist/release/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          archive_dir='dist/release'
+          VERSION="${RELEASE_TAG#kanshasai-subtitle-renderer@}"
+          notes_file="$RUNNER_TEMP/kanshasai-subtitle-renderer-release-notes.md"
+          if ! python scripts/release_changesets.py notes --version "$VERSION" > "$notes_file"; then
+            echo "No release notes in CHANGELOG.md for $VERSION; GitHub will generate them."
+            : > "$notes_file"
+          fi
+          prerelease=false
+          case "$VERSION" in
+            *-*) prerelease=true ;;
+          esac
+          assets=(
+            "$archive_dir/$RELEASE_TAG-windows-x64.7z"
+            "$archive_dir/SHA256SUMS.txt"
+          )
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            edit_args=("$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "$RELEASE_TAG")
+            if [ "$prerelease" = "true" ]; then
+              edit_args+=(--prerelease)
+            else
+              edit_args+=(--prerelease=false)
+            fi
+            gh release edit "${edit_args[@]}"
+            gh release upload "$RELEASE_TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            create_args=(
+              "$RELEASE_TAG"
+              "${assets[@]}"
+              --repo "$GITHUB_REPOSITORY"
+              --title "$RELEASE_TAG"
+              --verify-tag
+            )
+            if [ -s "$notes_file" ]; then
+              create_args+=(--notes-file "$notes_file")
+            else
+              create_args+=(--generate-notes)
+            fi
+            if [ "$prerelease" = "true" ]; then
+              create_args+=(--prerelease)
+            fi
+            gh release create "${create_args[@]}"
+          fi

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ t("感谢祭字幕渲染器！") }}{% endblock %}
+{# 标题末尾的感叹号由样式画出，名字里的那个不再显示。 #}
+{% block heading %}<h1>{{ t("感谢祭字幕渲染器！").rstrip("！") }}</h1>{% endblock %}
+{% block body %}
+  <main>
+    <noscript><p class="notice is-error">{{ t("这个控制台需要启用 JavaScript。") }}</p></noscript>
+
+    <section id="status" aria-label="{{ t('运行状态') }}">
+      <div class="status">
+        <p id="status-summary" class="status-summary num" data-state="idle" role="status">{{ t("正在检查…") }}</p>
+        <button class="button quiet" id="refresh-button" type="button" hidden>{{ t("刷新状态") }}</button>
+      </div>
+      <div id="issues" class="notice" role="alert" hidden></div>
+      <div id="warnings" class="notice" role="status" hidden></div>
+    </section>
+
+    {# 状态已经在上面，字幕一栏的元素带 no-status，不再显示一次。 #}
+    <section class="show" aria-labelledby="subtitle-heading">
+      <div class="show-title"><h2 id="subtitle-heading">{{ t("字幕") }}</h2></div>
+      <kanshasai-subtitle-renderer-panel lang="{{ language }}" api-base="/api/" no-status{% if in_overlay %} overlay{% endif %}></kanshasai-subtitle-renderer-panel>
+    </section>
+
+    <details class="more" id="advanced-settings">
+      <summary>{{ t("高级设置") }}</summary>
+      <div class="more-body">
+        <div id="steamvr-settings" hidden>
+          <label class="check-row"><input type="checkbox" id="steamvr-autolaunch"><span>{{ t("随 SteamVR 自动启动“感谢祭字幕渲染器！”") }}</span></label>
+          <p id="steamvr-hint" class="small" hidden>{{ t("请先启动 SteamVR，再重新打开“高级设置”。") }}</p>
+          <p class="small">{{ t("移动或删除工具的文件夹前，请先取消勾选。") }}</p>
+          <div id="steamvr-message" class="notice" role="status" hidden></div>
+        </div>
+        <div id="cache-location" class="field">
+          <label class="label" for="cache-path">{{ t("VRChat 缓存位置") }}</label>
+          <div class="field-row">
+            <input id="cache-path" type="text" placeholder="{{ t('正在检测…') }}" spellcheck="false" autocomplete="off">
+            {% if not in_overlay %}
+            <button class="button quiet" id="cache-location-browse" type="button">{{ t("选择文件夹…") }}</button>
+            {% endif %}
+          </div>
+          <div id="cache-location-message" class="notice" role="status" hidden></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="more" id="status-details-panel">
+      <summary>{{ t("状态详情") }}</summary>
+      <div class="more-body">
+        <dl id="status-list" class="rows"></dl>
+      </div>
+    </details>
+  </main>
+{% endblock %}
+{% block footer_link %}<a href="/about">{{ t("关于此软件") }}</a>{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='panel/panel.css') }}">{% endblock %}
+{% block scripts %}
+  <script type="module" src="{{ url_for('static', filename='panel/panel.js') }}"></script>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+{% endblock %}
