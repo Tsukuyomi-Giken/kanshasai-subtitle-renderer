@@ -183,8 +183,7 @@ def _pack_paths(sources: list[Path], formats: Collection[SubtitleFormat], stagin
             [
                 p
                 for p in sorted(source.iterdir())
-                if p.is_file() and p.suffix.lower() in FONT_TYPES
-                and not is_link(os.lstat(p))
+                if p.is_file() and p.suffix.lower() in FONT_TYPES and not is_link(os.lstat(p))
             ]
             if source.is_dir() and len(expanded) > 1
             else []
