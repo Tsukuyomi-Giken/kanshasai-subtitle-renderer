@@ -1,5 +1,7 @@
 # 感谢祭字幕渲染器！（Kanshasai Subtitle Renderer）
 
+**简体中文** | [繁體中文](docs/zh-TW/README.md) | [日本語](docs/ja/README.md) | [English](docs/en/README.md) | [한국어](docs/ko/README.md) | [Tiếng Việt](docs/vi/README.md)
+
 在 VRChat 里观看月读感谢祭 Live 时，显示你自己准备的字幕，并自动对准演出时间。
 
 - 通过 SteamVR 玩时，字幕显示在头显里。
