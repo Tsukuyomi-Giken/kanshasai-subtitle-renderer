@@ -23,6 +23,7 @@
 | 位置 | 内容 |
 | --- | --- |
 | 运行目录的 `kanshasai-subtitle-renderer.config.json` | [保存的设置](web-console.md#保存的设置) |
+| 运行目录的 `subtitles/` | [导入的字幕](web-console.md#导入字幕)。导入期间里面有一个以 `.import-` 开头的临时文件夹，导入结束后删除 |
 | `%LocalAppData%\Kanshasai-Subtitle-Renderer\overlay-webview` | SteamVR 组件显示网页时产生的浏览器文件 |
 | 临时文件夹里的 `kanshasai-subtitle-renderer-overlay-*` | SteamVR 组件的运行状态，结束后自动删除 |
 

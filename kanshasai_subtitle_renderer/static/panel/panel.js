@@ -1,4 +1,4 @@
-// “字幕”一栏：状态、字幕列表、导入字幕和字幕文件要求。
+// “字幕”一栏：状态、字幕列表、字幕文件要求和导入字幕。
 // 本工具的控制台用它，启动本工具的程序也把它放进自己的页面。所以它不用页面上的其他脚本和元素，
 // 文字自己翻译，只通过 api-base 属性给的前缀访问本工具。
 import messages from "./messages.js";
@@ -6,6 +6,7 @@ import messages from "./messages.js";
 const TAG = "kanshasai-subtitle-renderer-panel";
 const CHANGE_EVENT = "kanshasai-subtitle-renderer:panel";
 const PATH_ID = "kanshasai-subtitle-renderer-path";
+const LIST_TITLE_ID = "kanshasai-subtitle-renderer-list-title";
 // 每个请求都带上页面的语言，本工具按它翻译错误和警告。
 const LANGUAGE_HEADER = "X-Page-Language";
 const SOURCE_LANGUAGE = "zh-CN";
@@ -42,6 +43,33 @@ const formatDuration = (seconds, t) => {
   return t("{0} 秒", total);
 };
 
+const entryFile = (entry) => new Promise((resolve, reject) => { entry.file(resolve, reject); });
+
+// 浏览器一次只给文件夹里的一部分内容，读到空为止。
+const entryChildren = async (folder) => {
+  const reader = folder.createReader();
+  const children = [];
+  for (;;) {
+    const batch = await new Promise((resolve, reject) => { reader.readEntries(resolve, reject); });
+    if (!batch.length) return children;
+    children.push(...batch);
+  }
+};
+
+// 拖进来的内容里导入用得到的文件：[相对路径, 文件]。
+// 导入只读取顶层的文件和顶层文件夹里直接放着的文件，所以更深的不用找；其余的按 limits 里的扩展名和文件名去掉。
+const droppedFiles = async (entries, limits) => {
+  const wanted = (name) => (
+    limits.names.includes(name.toLowerCase()) || limits.suffixes.some((suffix) => name.toLowerCase().endsWith(suffix))
+  );
+  const found = [];
+  for (const entry of entries) {
+    if (entry.isFile) found.push([entry.name, entry]);
+    else for (const child of await entryChildren(entry)) if (child.isFile) found.push([`${entry.name}/${child.name}`, child]);
+  }
+  return Promise.all(found.filter(([, entry]) => wanted(entry.name)).map(async ([name, entry]) => [name, await entryFile(entry)]));
+};
+
 const createPanel = (host) => {
   // 文字跟随 lang 属性，没有这种语言时用英文。简体中文是原文，不用翻译。
   const wanted = host.getAttribute("lang");
@@ -57,6 +85,7 @@ const createPanel = (host) => {
   let changes = 0;
   let saving = false;
   let importing = false;
+  let uploadLimits = null;
   let triedPath = "";
   let clock = null;
   let clockChecking = false;
@@ -94,22 +123,33 @@ const createPanel = (host) => {
   status.hidden = !showsStatus;
   // 列表的提示随列表更新，选择失败的消息要留到下次选择成功，所以分开显示。
   const hint = notice("status");
+  const listHeading = el("h2", "", t("检测到以下字幕"));
+  listHeading.id = LIST_TITLE_ID;
+  const listTitle = el("div", "list-title", listHeading);
+  listTitle.hidden = true;
   const list = el("div", "packs");
   list.setAttribute("role", "radiogroup");
-  list.setAttribute("aria-label", t("字幕"));
+  list.setAttribute("aria-labelledby", LIST_TITLE_ID);
   const message = notice("status");
   const pathLabel = el("label", "label", t("导入字幕"));
   pathLabel.htmlFor = PATH_ID;
   const pathInput = el("input");
   Object.assign(pathInput, { id: PATH_ID, type: "text", placeholder: t("文件或文件夹的位置"), spellcheck: false, autocomplete: "off" });
-  const browseButtons = [["file", t("选择文件…")], ["folder", t("选择文件夹…")]].map(([browse, text]) => {
+  const actionButton = (text) => {
     const button = el("button", "button quiet", text);
     button.type = "button";
+    return button;
+  };
+  const browseButtons = [["file", t("选择文件…")], ["folder", t("选择文件夹…")]].map(([browse, text]) => {
+    const button = actionButton(text);
     button.dataset.browse = browse;
     return button;
   });
-  const browseRow = el("div", "segments", ...browseButtons);
+  const openButton = actionButton(t("打开字幕文件夹"));
+  const actions = el("div", "import-actions", ...browseButtons, openButton);
+  const dropHint = el("p", "small", t("也可以把文件或文件夹拖到这里，或打开字幕文件夹自己放进去。"));
   const importMessage = notice("status");
+  const importBox = el("div", "field", pathLabel, pathInput, actions, dropHint, importMessage);
   const requirements = el(
     "details",
     "more",
@@ -117,7 +157,11 @@ const createPanel = (host) => {
     el("div", "more-body", el(
       "dl",
       "rows",
-      requirementRow(t("格式"), t(".ass、.ssa、.srt 或 .vtt，每个文件最大 64 MB。编码用 UTF-8，或带 BOM 的 UTF-16。")),
+      requirementRow(
+        t("格式"),
+        el("p", "", t(".ass、.ssa、.srt 或 .vtt，每个文件最大 64 MB。编码用 UTF-8，或带 BOM 的 UTF-16。")),
+        el("p", "", t("压缩包只支持 .zip。")),
+      ),
       requirementRow(
         t("时间"),
         el("p", "", t("演出从 0:00:00 开始，或与官方直播录像一致（演出从 0:29:52 开始）。两种都会自动对准。")),
@@ -132,20 +176,23 @@ const createPanel = (host) => {
       ),
     )),
   );
-  host.replaceChildren(status, hint, list, message, el("div", "field", pathLabel, pathInput, browseRow, importMessage), requirements);
+  host.replaceChildren(status, hint, listTitle, list, message, requirements, importBox);
 
-  // SteamVR 面板里看不到桌面上的选择窗口。
-  const showBrowseButtons = () => {
-    browseRow.hidden = host.hasAttribute("overlay");
+  // SteamVR 面板里看不到桌面上的窗口，也没有东西可以拖进来。
+  const showActions = () => {
+    actions.hidden = dropHint.hidden = host.hasAttribute("overlay");
   };
 
+  // 没有 payload 时是读取；payload 是 FormData 时上传文件，其他的按 JSON 发送。
   const request = async (path, payload) => {
     const headers = { [LANGUAGE_HEADER]: language };
-    const response = await fetch(`${host.getAttribute("api-base")}${path}`, payload === undefined ? { cache: "no-store", headers } : {
-      method: "POST",
-      headers: { ...headers, "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
+    let options = { cache: "no-store", headers };
+    // 上传时 Content-Type 由浏览器写，里面带着分隔各个文件的标记。
+    if (payload instanceof FormData) options = { method: "POST", headers, body: payload };
+    else if (payload !== undefined) {
+      options = { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify(payload) };
+    }
+    const response = await fetch(`${host.getAttribute("api-base")}${path}`, options);
     const data = await response.json().catch(() => ({}));
     // 带 status 的错误是服务器的回答，没有的是连不上控制台。
     if (!data.ok) {
@@ -264,23 +311,26 @@ const createPanel = (host) => {
     showNotice(message, "error", t("字幕设置没有更改"), ...messageLines(errorText(error), step));
   };
 
-  const row = (value, title, { note = "", bad = false } = {}) => {
+  const row = (value, title, { notes = [], bad = false } = {}) => {
     const input = el("input");
     input.type = "radio";
     input.name = "subtitle_pack";
     input.value = value;
     input.disabled = bad;
     const text = el("span", "", title);
-    if (note) text.append(el("span", bad ? "names small bad" : "names small", note));
+    if (notes.length) text.append(el("span", bad ? "names small bad" : "names small", ...notes.map((note) => el("span", "", note))));
     return el("label", "check-row", input, text);
   };
 
-  // 具体原因写在命令窗口里，原因有很多种，所以这里不写怎么处理。
-  const packRow = (pack) => (
-    pack.ok
-      ? row(pack.id, pack.title, { note: pack.author ? t("作者：{0}", pack.author) : "" })
-      : row(pack.id, pack.id, { note: t("文件无法使用"), bad: true })
-  );
+  const packRow = (pack) => {
+    // 具体原因写在命令窗口里，原因有很多种，所以这里不写怎么处理。
+    if (!pack.ok) return row(pack.id, pack.id, { notes: [t("文件无法使用")], bad: true });
+    const author = pack.author ? [t("作者：{0}", pack.author)] : [];
+    // 名称就是文件名时只写文件名；另有名称的（文件夹名，或 subtitles.json 里的标题），文件名写在旁边。
+    return pack.title === pack.file.replace(/\.[^.]+$/, "")
+      ? row(pack.id, pack.file, { notes: author })
+      : row(pack.id, pack.title, { notes: [pack.file, ...author] });
+  };
 
   const languageRow = (pack) => {
     const buttons = el("div", "steps");
@@ -318,6 +368,7 @@ const createPanel = (host) => {
     // 能用的排在前面，和没有选择时自动使用的那一份一致。
     const packs = [...answer.packs].sort((left, right) => right.ok - left.ok);
     selection = saved = answer.selection;
+    uploadLimits = answer.upload;
     const ready = answer.renderer === "ready";
     if (!ready) listState = "missing";
     else if (!packs.length) listState = "empty";
@@ -330,7 +381,8 @@ const createPanel = (host) => {
       ));
       const active = document.activeElement;
       const focused = list.contains(active);
-      list.replaceChildren(...(ready && packs.length ? [...rows, row("", t("不显示字幕"))] : []));
+      listTitle.hidden = !(ready && packs.length);
+      list.replaceChildren(...(listTitle.hidden ? [] : [...rows, row("", t("不显示字幕"))]));
       // 重建列表会丢掉焦点，放回同一个控件。
       if (focused) {
         [...list.querySelectorAll(active.tagName)].find((node) => (
@@ -383,7 +435,18 @@ const createPanel = (host) => {
     importing = value;
     // 用只读代替禁用，导入时光标留在输入框里。
     pathInput.readOnly = value;
-    for (const button of browseButtons) button.disabled = value;
+    for (const button of actions.children) button.disabled = value;
+  };
+
+  const showImported = async (answer) => {
+    showNotice(importMessage, "success", t("已导入 {0} 份字幕", answer.imported.length));
+    await load().catch(() => {});
+    const last = answer.imported.at(-1);
+    if (selection?.pack !== last) await select(last, null);
+  };
+
+  const showImportError = (error) => {
+    showNotice(importMessage, "error", t("字幕导入失败"), ...messageLines(errorText(error), t("请确认控制台命令行窗口仍在运行，然后重试。")));
   };
 
   const importSubtitles = async (browse) => {
@@ -396,14 +459,45 @@ const createPanel = (host) => {
       if (answer.cancelled) return;
       pathInput.value = "";
       triedPath = "";
-      showNotice(importMessage, "success", t("已导入 {0} 份字幕", answer.imported.length));
-      await load().catch(() => {});
-      const last = answer.imported.at(-1);
-      if (selection?.pack !== last) await select(last, null);
+      await showImported(answer);
     } catch (error) {
-      showNotice(importMessage, "error", t("字幕导入失败"), ...messageLines(errorText(error), t("请确认控制台命令行窗口仍在运行，然后重试。")));
+      showImportError(error);
     } finally {
       setImporting(false);
+    }
+  };
+
+  // 拖进来的文件没有本机的位置，只能上传。
+  const importDropped = async (entries) => {
+    if (importing) return;
+    setImporting(true);
+    try {
+      const limits = uploadLimits ?? (await request("subtitles")).upload;
+      // 读不了的文件和没有可导入的文件一样处理。
+      const files = await droppedFiles(entries, limits).catch(() => []);
+      const size = files.reduce((total, [, file]) => total + file.size, 0);
+      // 没有可导入的文件，或超过一次上传的上限时不上传。上限写在文档里，这里只有一句提示。
+      if (!files.length || files.length > limits.max_files || size > limits.max_bytes) {
+        showNotice(importMessage, "error", t("字幕导入失败"), el("span", "next", t("请检查“字幕文件要求”，然后重试。")));
+        return;
+      }
+      const form = new FormData();
+      // 文件名写相对路径，拖进来的文件夹在服务器上保持原样。
+      for (const [name, file] of files) form.append("files", file, name);
+      await showImported(await request("subtitles/upload", form));
+    } catch (error) {
+      showImportError(error);
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const openFolder = async () => {
+    try {
+      await request("subtitles/open-folder", {});
+    } catch (error) {
+      const { cause, next } = messageParts(errorText(error));
+      showNotice(importMessage, "error", cause, ...(next ? [el("span", "next", next)] : []));
     }
   };
 
@@ -434,11 +528,35 @@ const createPanel = (host) => {
   pathInput.addEventListener("blur", () => {
     if (pathInput.value.trim() !== triedPath) void importSubtitles();
   });
-  for (const button of browseButtons) {
-    // 点按钮时光标留在输入框里，否则没确认的内容会先被导入。
-    button.addEventListener("mousedown", (event) => event.preventDefault());
-    button.addEventListener("click", () => void importSubtitles(button.dataset.browse));
+  // 点按钮时光标留在输入框里，否则没确认的内容会先被导入。
+  actions.addEventListener("mousedown", (event) => event.preventDefault());
+  for (const button of browseButtons) button.addEventListener("click", () => void importSubtitles(button.dataset.browse));
+  openButton.addEventListener("click", () => void openFolder());
+
+  // 只管拖进来的文件；拖进输入框的文字照常处理。SteamVR 面板里不接收。
+  const dragsFiles = (event) => !host.hasAttribute("overlay") && event.dataTransfer.types.includes("Files");
+  const showDropping = (value) => {
+    importBox.className = value ? "field is-dropping" : "field";
+  };
+  for (const type of ["dragenter", "dragover"]) {
+    importBox.addEventListener(type, (event) => {
+      if (!dragsFiles(event)) return;
+      // 不取消的话，浏览器会离开页面去打开放下的文件。正在导入时也取消，只是不接收。
+      event.preventDefault();
+      showDropping(!importing);
+    });
   }
+  importBox.addEventListener("dragleave", (event) => {
+    // 拖过里面的按钮和输入框时也有 dragleave，这时还在这一块里。
+    if (!importBox.contains(event.relatedTarget)) showDropping(false);
+  });
+  importBox.addEventListener("drop", (event) => {
+    if (!dragsFiles(event)) return;
+    event.preventDefault();
+    showDropping(false);
+    // 事件处理完以后 items 就读不到了，所以现在取出。
+    void importDropped([...event.dataTransfer.items].map((item) => item.webkitGetAsEntry()).filter(Boolean));
+  });
   // 不听 change：别的页面刚换过字幕时，再点这里还选中着的那一项没有 change。
   list.addEventListener("click", ({ target }) => {
     if (target.name === "subtitle_pack") void select(target.value, target.value === selection?.pack ? selection.language : null);
@@ -454,15 +572,16 @@ const createPanel = (host) => {
     void checkClock();
     if (!document.hidden && !statusChecking) void checkStatus();
   }, { signal: stopped.signal });
-  // 在旁边的文件夹窗口里放入字幕后，页面一直可见，只有焦点变化。
+  // 在旁边的文件夹窗口里放入字幕后，页面一直可见，只有焦点变化；焦点没有回来时，靠下面定时读取列表。
   window.addEventListener("focus", refresh, { signal: stopped.signal });
   const timers = [
     setInterval(() => void checkClock(), CLOCK_INTERVAL_MS),
     setInterval(() => {
+      refresh();
       if (!document.hidden && !statusChecking) void checkStatus();
     }, STATUS_CHECK_INTERVAL_MS),
   ];
-  showBrowseButtons();
+  showActions();
   load().catch(() => {});
   void checkClock();
   void syncCache();
@@ -472,7 +591,7 @@ const createPanel = (host) => {
       stopped.abort();
       timers.forEach((timer) => clearInterval(timer));
     },
-    changed: (name) => (name === "overlay" ? showBrowseButtons() : void syncCache()),
+    changed: (name) => (name === "overlay" ? showActions() : void syncCache()),
     summary: describeShow,
     busy: () => importing || Boolean(pathInput.value),
   };

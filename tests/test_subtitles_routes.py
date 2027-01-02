@@ -1,9 +1,11 @@
 import hashlib
+import io
 import json
 import re
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from typing import Any, Optional
 from unittest import mock
@@ -91,6 +93,12 @@ class SubtitleRoutesTest(unittest.TestCase):
                     "ok": True,
                     "packs": [],
                     "skipped": 0,
+                    "upload": {
+                        "suffixes": [".ass", ".ssa", ".srt", ".vtt", ".ttf", ".otf", ".ttc", ".woff2", ".zip"],
+                        "names": ["subtitles.json"],
+                        "max_bytes": 512 * 1024 * 1024,
+                        "max_files": 1000,
+                    },
                     "renderer": "missing",
                     "system_font": None,
                     "selection": None,
@@ -152,6 +160,7 @@ class SubtitleRoutesTest(unittest.TestCase):
                 "id": "双语 #1",
                 "ok": True,
                 "title": "示例",
+                "file": "show.ass",
                 "languages": ["zh-CN", "ja"],
                 "author": None,
                 "license": None,
@@ -416,10 +425,17 @@ class SubtitleRoutesTest(unittest.TestCase):
         path = self.run_dir / "live.ass"
         path.write_text(SCRIPT, encoding="utf-8")
         client = self.console_client()
-        with mock.patch.object(routes, "pick_file", return_value=str(path)) as picker:
+        other = self.run_dir / "other.srt"
+        other.write_text("1\n00:30:00,000 --> 00:30:02,000\n甲\n", encoding="utf-8")
+        with mock.patch.object(routes, "pick_files", return_value=[str(path), str(other)]) as picker:
             answer = self.import_file(client, {"path": None, "browse": "file"})
-        self.assertEqual(answer, (200, {"ok": True, "imported": ["live.ass"]}))
-        picker.assert_called_once_with("选择字幕文件", "字幕文件|*.ass;*.ssa;*.srt;*.vtt", None)
+        self.assertEqual(answer, (200, {"ok": True, "imported": ["live.ass", "other.srt"]}))
+        picker.assert_called_once_with(
+            "选择字幕文件", "字幕、字体和压缩包|*.ass;*.ssa;*.srt;*.vtt;*.ttf;*.otf;*.ttc;*.woff2;*.zip", None
+        )
+        with mock.patch.object(routes, "pick_files", return_value=[]):
+            answer = self.import_file(client, {"path": None, "browse": "file"})
+        self.assertEqual(answer, (200, {"ok": True, "cancelled": True}))
         with mock.patch.object(routes, "pick_folder", return_value=None) as picker:
             answer = self.import_file(client, {"path": "D:/x", "browse": "folder"})
         self.assertEqual(answer, (200, {"ok": True, "cancelled": True}))
@@ -427,7 +443,7 @@ class SubtitleRoutesTest(unittest.TestCase):
 
     def test_import_opens_no_window_from_the_overlay(self) -> None:
         client = self.console_client()
-        with mock.patch.object(routes, "pick_file") as picker:
+        with mock.patch.object(routes, "pick_files") as picker:
             status, answer = self.import_file(
                 client, {"path": None, "browse": "file"}, **{"User-Agent": "Edge Kanshasai-Subtitle-Renderer-Overlay"}
             )
@@ -461,9 +477,166 @@ class SubtitleRoutesTest(unittest.TestCase):
             {"path": 1},
             {"path": "D:/x", "browse": True},
             {"path": 1, "browse": "file"},
+            {"paths": []},
+            {"paths": "D:/x"},
+            {"paths": ["D:/x", 1]},
         ):
             with self.subTest(payload=payload):
                 self.assertEqual(self.import_file(client, payload)[0], 400)
+
+    def test_the_list_keeps_the_file_name_with_its_extension(self) -> None:
+        self.write_file("Festival-CN.ass")
+        self.write_pack("with-manifest")
+        plain = self.run_dir / "subtitles" / "plain"
+        plain.mkdir()
+        (plain / "Festival-JP.srt").write_text("1\n00:30:00,000 --> 00:30:02,000\n甲\n", encoding="utf-8")
+        packs = self.client().get("/api/subtitles").get_json()["packs"]
+        self.assertEqual(
+            [(pack["id"], pack["title"], pack["file"]) for pack in packs],
+            [
+                ("Festival-CN.ass", "Festival-CN", "Festival-CN.ass"),
+                ("plain", "plain", "Festival-JP.srt"),
+                ("with-manifest", "示例", "show.ass"),
+            ],
+        )
+
+    def test_import_takes_several_paths(self) -> None:
+        for name in ("a.ass", "b.ass"):
+            (self.run_dir / name).write_text(SCRIPT, encoding="utf-8")
+        with zipfile.ZipFile(self.run_dir / "zipped.zip", "w") as archive:
+            archive.writestr("zipped/show.ass", SCRIPT)
+            archive.writestr("zipped/title.ttf", "font")
+        paths = [str(self.run_dir / name) for name in ("b.ass", "zipped.zip", "a.ass")]
+        client = self.console_client()
+        self.assertEqual(
+            self.import_file(client, {"paths": paths}), (200, {"ok": True, "imported": ["a.ass", "b.ass", "zipped"]})
+        )
+        packs = client.get("/api/subtitles").get_json()["packs"]
+        self.assertEqual([pack["file"] for pack in packs], ["a.ass", "b.ass", "show.ass"])
+        self.assertEqual([font["name"] for font in packs[2]["fonts"]], ["title.ttf"])
+
+    def upload(self, client: FlaskClient, files: dict[str, bytes], **headers: str) -> tuple[int, dict[str, Any]]:
+        data = {"files": [(io.BytesIO(content), name) for name, content in files.items()]}
+        response = client.post("/api/subtitles/upload", data=data, content_type="multipart/form-data", headers=headers)
+        return response.status_code, response.get_json()
+
+    def test_upload_keeps_the_folders_of_the_files(self) -> None:
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w") as packed:
+            packed.writestr("show.ass", SCRIPT)
+        manifest = json.dumps({"title": "示例", "file": "show.ass", "fonts": ["a.ttf"]}).encode()
+        files = {
+            "字幕组/subtitles.json": manifest,
+            "字幕组/show.ass": SCRIPT.encode(),
+            "字幕组/a.ttf": b"font",
+            "字幕组/更多/other.ass": SCRIPT.encode(),
+            "Festival-CN.ass": SCRIPT.encode(),
+            "zipped.zip": archive.getvalue(),
+        }
+        client = self.console_client()
+        # 转发来的请求不带 Origin、Referer 和 Cookie。
+        self.assertEqual(
+            self.upload(client, files, **{"User-Agent": "forwarder"}),
+            (200, {"ok": True, "imported": ["Festival-CN.ass", "zipped", "字幕组"]}),
+        )
+        packs = client.get("/api/subtitles").get_json()["packs"]
+        self.assertEqual([(pack["id"], pack["file"]) for pack in packs][2], ("字幕组", "show.ass"))
+        root = self.run_dir / "subtitles"
+        self.assertEqual(
+            sorted(path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()),
+            ["Festival-CN.ass", "zipped/show.ass", "字幕组/a.ttf", "字幕组/show.ass", "字幕组/subtitles.json"],
+        )
+
+    def test_upload_has_the_same_protections_as_other_changes(self) -> None:
+        client = self.console_client()
+        files = {"live.ass": SCRIPT.encode()}
+        for headers, status in (({"Origin": "http://evil.example"}, 403), ({"Host": "evil.example"}, 400)):
+            self.assertEqual(self.upload(client, files, **headers)[0], status)
+        self.assertEqual(client.get("/api/subtitles/upload").status_code, 405)
+        self.assertFalse((self.run_dir / "subtitles").exists())
+        self.assertEqual(
+            self.upload(client, files, Origin="http://localhost"), (200, {"ok": True, "imported": ["live.ass"]})
+        )
+
+    def assert_upload_refused(self, answer: tuple[int, dict[str, Any]], status: int = 400) -> None:
+        self.assertEqual((answer[0], answer[1]["ok"]), (status, False))
+        self.assertIn("具体原因", answer[1]["error"])
+        root = self.run_dir / "subtitles"
+        self.assertEqual(list(root.iterdir()) if root.exists() else [], [])
+
+    def test_upload_cannot_write_outside_the_subtitles_folder(self) -> None:
+        client = self.console_client()
+        for name in ("../evil.ass", "/evil.ass", "a/../../evil.ass", "C:/evil.ass", "a//evil.ass", ""):
+            with self.subTest(name=name), self.assertLogs("kanshasai_subtitle_renderer.subtitles", "WARNING"):
+                self.assert_upload_refused(self.upload(client, {"live.ass": SCRIPT.encode(), name: SCRIPT.encode()}))
+            self.assertEqual(list(self.run_dir.rglob("evil.ass")), [])
+
+    def test_uploads_over_the_limits_are_refused(self) -> None:
+        client = self.console_client()
+        files = {name: SCRIPT.encode() for name in ("a.ass", "b.ass", "c.ass")}
+        for name, value in (("MAX_IMPORT_BYTES", 300), ("MAX_IMPORT_FILES", 2)):
+            with (
+                self.subTest(limit=name),
+                mock.patch.object(routes, name, value),
+                self.assertLogs("kanshasai_subtitle_renderer.subtitles", "WARNING") as logs,
+            ):
+                self.assert_upload_refused(self.upload(client, files), 413)
+                self.assertIn("上传的内容太多", logs.output[0])
+        # 没有写明长度的正文，读到上限为止。
+        body = b"--x\r\nContent-Disposition: form-data; name=files; filename=a.ass\r\n\r\n" + b"a" * 1000
+        with (
+            mock.patch.object(routes, "MAX_IMPORT_BYTES", 300),
+            self.assertLogs("kanshasai_subtitle_renderer.subtitles", "WARNING"),
+        ):
+            response = client.post(
+                "/api/subtitles/upload",
+                input_stream=io.BytesIO(body),
+                content_type="multipart/form-data; boundary=x",
+                environ_overrides={"wsgi.input_terminated": True},
+            )
+        self.assert_upload_refused((response.status_code, response.get_json()), 413)
+
+    def test_uploads_that_are_not_files_are_refused(self) -> None:
+        client = self.console_client()
+        for data, content_type in (
+            ({"path": "D:/x"}, "multipart/form-data"),
+            (json.dumps({"path": "D:/x"}), "application/json"),
+            (b"broken", "multipart/form-data"),
+        ):
+            with self.subTest(content_type=content_type, data=data):
+                with self.assertLogs("kanshasai_subtitle_renderer.subtitles", "WARNING"):
+                    response = client.post("/api/subtitles/upload", data=data, content_type=content_type)
+                self.assert_upload_refused((response.status_code, response.get_json()))
+
+    def test_the_subtitles_folder_is_opened_on_the_desktop(self) -> None:
+        client = self.console_client()
+        with mock.patch.object(routes, "open_folder") as opener:
+            # 转发来的请求不带 Origin、Referer 和 Cookie，也没有正文。
+            response = client.post("/api/subtitles/open-folder", headers={"User-Agent": "forwarder"})
+            self.assertEqual((response.status_code, response.get_json()), (200, {"ok": True}))
+            opener.assert_called_once_with(self.run_dir / "subtitles")
+            self.assertTrue((self.run_dir / "subtitles").is_dir())
+            opener.reset_mock()
+            for headers, status in (
+                ({"User-Agent": "Edge Kanshasai-Subtitle-Renderer-Overlay"}, 400),
+                ({"Origin": "http://evil.example"}, 403),
+                ({"Host": "evil.example"}, 400),
+            ):
+                response = client.post("/api/subtitles/open-folder", headers=headers)
+                self.assertEqual((response.status_code, response.get_json()["ok"]), (status, False))
+            self.assertEqual(client.get("/api/subtitles/open-folder").status_code, 405)
+            opener.assert_not_called()
+
+    def test_a_folder_that_cannot_be_opened_gives_a_json_error(self) -> None:
+        client = self.console_client()
+        with (
+            mock.patch.object(routes, "open_folder", side_effect=PermissionError(13, "denied")),
+            self.assertLogs("kanshasai_subtitle_renderer.webapp", "ERROR"),
+        ):
+            response = client.post("/api/subtitles/open-folder")
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(response.get_json()["ok"], False)
+        self.assertIn("权限不足", response.get_json()["error"])
 
     def test_import_buttons_are_hidden_in_the_overlay(self) -> None:
         client = self.console_client()

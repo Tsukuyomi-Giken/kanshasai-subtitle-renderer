@@ -2,7 +2,7 @@
 
 使用方法：
 1. 运行 kanshasai-subtitle-renderer.exe，浏览器会打开控制台。演出结束前不要关闭命令窗口。
-2. 在“字幕”一栏点“选择文件…”，导入字幕文件（.ass、.ssa、.srt 或 .vtt）。
+2. 点“选择文件…”，导入字幕文件（.ass、.ssa、.srt 或 .vtt）。也可以把文件、文件夹或 .zip 压缩包拖到“导入字幕”上。
 3. 在 VRChat 里进入感谢祭 Live 地图。演出开始后，字幕自动出现。
 
 通过 SteamVR 玩时，字幕显示在头显里；不通过 SteamVR 玩时，字幕显示在 VRChat 窗口上。

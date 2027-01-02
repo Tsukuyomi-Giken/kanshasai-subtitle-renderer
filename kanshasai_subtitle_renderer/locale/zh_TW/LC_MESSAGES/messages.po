@@ -18,11 +18,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:120
+#: kanshasai_subtitle_renderer/static/panel/panel.js:162
 msgid ".ass、.ssa、.srt 或 .vtt，每个文件最大 64 MB。编码用 UTF-8，或带 BOM 的 UTF-16。"
 msgstr ".ass、.ssa、.srt 或 .vtt，每個檔案最大 64 MB。編碼用 UTF-8，或帶 BOM 的 UTF-16。"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:131
+#: kanshasai_subtitle_renderer/static/panel/panel.js:175
 msgid ".srt 和 .vtt 使用第一个字体文件，不能是 .woff2。没有带的字体，使用电脑的默认字体。"
 msgstr ".srt 和 .vtt 使用第一個字型檔案，不能是 .woff2。沒有附帶的字型，使用電腦的預設字型。"
 
@@ -63,32 +63,32 @@ msgstr ""
 "config.json 裡沒有指定快取資料夾。\n"
 "請改選 Cache-WindowsPlayer 資料夾。"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:41
+#: kanshasai_subtitle_renderer/static/panel/panel.js:42
 #: kanshasai_subtitle_renderer/static/ui-helpers.js:31
 #, python-brace-format
 msgid "{0} 分 {1} 秒"
 msgstr "{0} 分 {1} 秒"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:37
+#: kanshasai_subtitle_renderer/static/panel/panel.js:38
 #: kanshasai_subtitle_renderer/static/ui-helpers.js:27
 #, python-brace-format
 msgid "{0} 天 {1} 小时"
 msgstr "{0} 天 {1} 小時"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:40
+#: kanshasai_subtitle_renderer/static/panel/panel.js:41
 #: kanshasai_subtitle_renderer/static/ui-helpers.js:30
 #, python-brace-format
 msgid "{0} 小时 {1} 分"
 msgstr "{0} 小時 {1} 分"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:42
+#: kanshasai_subtitle_renderer/static/panel/panel.js:43
 #: kanshasai_subtitle_renderer/static/ui-helpers.js:32
 #, python-brace-format
 msgid "{0} 秒"
 msgstr "{0} 秒"
 
 #: kanshasai_subtitle_renderer/static/app.js:55
-#: kanshasai_subtitle_renderer/static/panel/panel.js:190
+#: kanshasai_subtitle_renderer/static/panel/panel.js:237
 #, python-brace-format
 msgid "{0}{1}"
 msgstr "{0}{1}"
@@ -114,8 +114,8 @@ msgstr ""
 msgid "下次启动不会使用这个位置。"
 msgstr "下次啟動不會使用這個位置。"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:201
-#: kanshasai_subtitle_renderer/static/panel/panel.js:333
+#: kanshasai_subtitle_renderer/static/panel/panel.js:248
+#: kanshasai_subtitle_renderer/static/panel/panel.js:385
 msgid "不显示字幕"
 msgstr "不顯示字幕"
 
@@ -123,13 +123,17 @@ msgstr "不顯示字幕"
 msgid "主题设计"
 msgstr "主題設計"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:281
+#: kanshasai_subtitle_renderer/static/panel/panel.js:150
+msgid "也可以把文件或文件夹拖到这里，或打开字幕文件夹自己放进去。"
+msgstr "也可以把檔案或資料夾拖到這裡，或開啟字幕資料夾自行放入。"
+
+#: kanshasai_subtitle_renderer/static/panel/panel.js:328
 #, python-brace-format
 msgid "作者：{0}"
 msgstr "作者：{0}"
 
 #: kanshasai_subtitle_renderer/static/app.js:241
-#: kanshasai_subtitle_renderer/static/panel/panel.js:188
+#: kanshasai_subtitle_renderer/static/panel/panel.js:235
 msgid "修改不会保存。"
 msgstr "修改不會儲存。"
 
@@ -137,7 +141,7 @@ msgstr "修改不會儲存。"
 msgid "借用讨论组"
 msgstr "借用討論群組"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:291
+#: kanshasai_subtitle_renderer/static/panel/panel.js:341
 msgid "全部语言"
 msgstr "全部語言"
 
@@ -147,7 +151,7 @@ msgstr "全部語言"
 msgid "关于此软件"
 msgstr "關於此軟體"
 
-#: kanshasai_subtitle_renderer/subtitles/routes.py:113
+#: kanshasai_subtitle_renderer/subtitles/routes.py:37
 msgid ""
 "具体原因写在控制台命令行窗口里。\n"
 "请检查路径和“字幕文件要求”，然后重试。"
@@ -159,6 +163,10 @@ msgstr ""
 #: kanshasai_subtitle_renderer/templates/index.html:12
 msgid "刷新状态"
 msgstr "重新整理狀態"
+
+#: kanshasai_subtitle_renderer/static/panel/panel.js:163
+msgid "压缩包只支持 .zip。"
+msgstr "壓縮檔只支援 .zip。"
 
 #: kanshasai_subtitle_renderer/templates/about.html:4
 msgid "回到控制台"
@@ -172,11 +180,11 @@ msgstr "圖示繪製"
 msgid "外观"
 msgstr "外觀"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:128
+#: kanshasai_subtitle_renderer/static/panel/panel.js:172
 msgid "字体"
 msgstr "字型"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:129
+#: kanshasai_subtitle_renderer/static/panel/panel.js:173
 msgid ""
 "字体文件要和字幕放进同一个文件夹，再导入这个文件夹。.ass 和 .ssa 也可以嵌入字体。有 subtitles.json "
 "时，还要在里面列出字体文件："
@@ -184,7 +192,6 @@ msgstr ""
 "字型檔案要和字幕放進同一個資料夾，再匯入這個資料夾。.ass 和 .ssa 也可以嵌入字型。有 subtitles.json "
 "時，還要在裡面列出字型檔案："
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:99
 #: kanshasai_subtitle_renderer/templates/index.html:20
 #: kanshasai_subtitle_renderer/templates/subtitles.html:7
 msgid "字幕"
@@ -194,20 +201,21 @@ msgstr "字幕"
 msgid "字幕加载失败"
 msgstr "字幕載入失敗"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:350
+#: kanshasai_subtitle_renderer/static/panel/panel.js:402
 #, python-brace-format
 msgid "字幕太多，有 {0} 份没有列出"
 msgstr "字幕太多，有 {0} 份沒有列出"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:404
+#: kanshasai_subtitle_renderer/static/panel/panel.js:449
+#: kanshasai_subtitle_renderer/static/panel/panel.js:481
 msgid "字幕导入失败"
 msgstr "字幕匯入失敗"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:116
+#: kanshasai_subtitle_renderer/static/panel/panel.js:156
 msgid "字幕文件要求"
 msgstr "字幕檔案要求"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:264
+#: kanshasai_subtitle_renderer/static/panel/panel.js:311
 msgid "字幕设置没有更改"
 msgstr "字幕設定沒有變更"
 
@@ -215,7 +223,7 @@ msgstr "字幕設定沒有變更"
 msgid "官方场次"
 msgstr "官方場次"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:101
+#: kanshasai_subtitle_renderer/static/panel/panel.js:134
 msgid "导入字幕"
 msgstr "匯入字幕"
 
@@ -223,7 +231,7 @@ msgstr "匯入字幕"
 msgid "已使用这个缓存位置"
 msgstr "已使用這個快取位置"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:399
+#: kanshasai_subtitle_renderer/static/panel/panel.js:442
 #, python-brace-format
 msgid "已导入 {0} 份字幕"
 msgstr "已匯入 {0} 份字幕"
@@ -255,6 +263,10 @@ msgid ""
 msgstr ""
 "所選位置不是 Cache-WindowsPlayer 資料夾。\n"
 "請選擇正確的快取資料夾。"
+
+#: kanshasai_subtitle_renderer/static/panel/panel.js:148
+msgid "打开字幕文件夹"
+msgstr "開啟字幕資料夾"
 
 #: kanshasai_subtitle_renderer/webapp.py:461
 msgid ""
@@ -305,7 +317,7 @@ msgstr ""
 "指定的快取檔案不是感謝祭 Live 地圖快取。\n"
 "請確認 VRChat 快取位置後重試。"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:124
+#: kanshasai_subtitle_renderer/static/panel/panel.js:168
 msgid ""
 "按其他方式计时，或只有一部分演出的字幕，要和 subtitles.json 放进同一个文件夹，再导入这个文件夹。time_base "
 "写演出开始时字幕文件里是第几秒，例如 10:00:00 写成 36000："
@@ -333,11 +345,11 @@ msgstr ""
 "資料夾是唯讀的，無法寫入。\n"
 "請把工具移到可以寫入的資料夾，然後重試。"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:104
+#: kanshasai_subtitle_renderer/static/panel/panel.js:137
 msgid "文件或文件夹的位置"
 msgstr "檔案或資料夾的位置"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:282
+#: kanshasai_subtitle_renderer/static/panel/panel.js:327
 #: kanshasai_subtitle_renderer/subtitles/state.py:99
 msgid "文件无法使用"
 msgstr "檔案無法使用"
@@ -366,33 +378,33 @@ msgstr ""
 "無法使用這個快取路徑。\n"
 "請檢查路徑是否正確。"
 
-#: kanshasai_subtitle_renderer/folder_picker.py:145
-#: kanshasai_subtitle_renderer/folder_picker.py:149
+#: kanshasai_subtitle_renderer/folder_picker.py:158
+#: kanshasai_subtitle_renderer/folder_picker.py:162
 #, python-brace-format
 msgid "无法打开选择窗口：{0}"
 msgstr "無法開啟選擇視窗：{0}"
 
 #: kanshasai_subtitle_renderer/static/app.js:100
-#: kanshasai_subtitle_renderer/static/panel/panel.js:196
+#: kanshasai_subtitle_renderer/static/panel/panel.js:243
 msgid "无法检查服务状态"
 msgstr "無法檢查服務狀態"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:205
+#: kanshasai_subtitle_renderer/static/panel/panel.js:252
 msgid "无法读取 Live 缓存"
 msgstr "無法讀取 Live 快取"
 
-#: kanshasai_subtitle_renderer/folder_picker.py:156
+#: kanshasai_subtitle_renderer/folder_picker.py:169
 #, python-brace-format
 msgid "无法读取选择结果：{0}"
 msgstr "無法讀取選擇結果：{0}"
 
 #: kanshasai_subtitle_renderer/static/app.js:75
-#: kanshasai_subtitle_renderer/static/panel/panel.js:158
+#: kanshasai_subtitle_renderer/static/panel/panel.js:205
 #: kanshasai_subtitle_renderer/static/preferences.js:19
 msgid "无法连接控制台。"
 msgstr "無法連線到控制台。"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:122
+#: kanshasai_subtitle_renderer/static/panel/panel.js:166
 msgid "时间"
 msgstr "時間"
 
@@ -414,7 +426,7 @@ msgid "未检测到 VRChat 缓存"
 msgstr "未偵測到 VRChat 快取"
 
 #: kanshasai_subtitle_renderer/errors.py:44
-#: kanshasai_subtitle_renderer/folder_picker.py:148
+#: kanshasai_subtitle_renderer/folder_picker.py:161
 msgid "未知错误"
 msgstr "未知錯誤"
 
@@ -442,9 +454,13 @@ msgstr ""
 msgid "标题字体"
 msgstr "標題字體"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:120
+#: kanshasai_subtitle_renderer/static/panel/panel.js:161
 msgid "格式"
 msgstr "格式"
+
+#: kanshasai_subtitle_renderer/static/panel/panel.js:126
+msgid "检测到以下字幕"
+msgstr "偵測到以下字幕"
 
 #: kanshasai_subtitle_renderer/templates/subtitles.html:15
 msgid "正在加载字幕…"
@@ -452,8 +468,8 @@ msgstr "正在載入字幕…"
 
 #: kanshasai_subtitle_renderer/static/app.js:101
 #: kanshasai_subtitle_renderer/static/app.js:118
-#: kanshasai_subtitle_renderer/static/panel/panel.js:88
-#: kanshasai_subtitle_renderer/static/panel/panel.js:197
+#: kanshasai_subtitle_renderer/static/panel/panel.js:117
+#: kanshasai_subtitle_renderer/static/panel/panel.js:244
 #: kanshasai_subtitle_renderer/templates/index.html:11
 msgid "正在检查…"
 msgstr "正在檢查…"
@@ -463,12 +479,12 @@ msgstr "正在檢查…"
 msgid "正在检测…"
 msgstr "正在偵測…"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:200
+#: kanshasai_subtitle_renderer/static/panel/panel.js:247
 #: kanshasai_subtitle_renderer/templates/subtitles.html:15
 msgid "没有可显示的字幕"
 msgstr "沒有可顯示的字幕"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:199
+#: kanshasai_subtitle_renderer/static/panel/panel.js:246
 msgid "没有字幕文件"
 msgstr "沒有字幕檔案"
 
@@ -480,15 +496,15 @@ msgstr "淺色"
 msgid "深色"
 msgstr "深色"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:123
+#: kanshasai_subtitle_renderer/static/panel/panel.js:167
 msgid "演出从 0:00:00 开始，或与官方直播录像一致（演出从 0:29:52 开始）。两种都会自动对准。"
 msgstr "演出從 0:00:00 開始，或與官方直播錄影一致（演出從 0:29:52 開始）。兩種都會自動對準。"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:203
+#: kanshasai_subtitle_renderer/static/panel/panel.js:250
 msgid "演出已结束"
 msgstr "演出已結束"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:202
+#: kanshasai_subtitle_renderer/static/panel/panel.js:249
 msgid "演出进行中"
 msgstr "演出進行中"
 
@@ -540,17 +556,17 @@ msgstr ""
 msgid "端口被占用"
 msgstr "連接埠被占用"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:206
+#: kanshasai_subtitle_renderer/static/panel/panel.js:253
 #: kanshasai_subtitle_renderer/templates/subtitles.html:15
 msgid "等待开演"
 msgstr "等待開演"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:204
+#: kanshasai_subtitle_renderer/static/panel/panel.js:251
 #, python-brace-format
 msgid "等待开演，还有 {0}"
 msgstr "等待開演，還有 {0}"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:206
+#: kanshasai_subtitle_renderer/static/panel/panel.js:253
 msgid "等待进入 Live 地图"
 msgstr "等待進入 Live 地圖"
 
@@ -562,7 +578,7 @@ msgstr "快取位置已切換"
 msgid "缓存位置设置失败"
 msgstr "快取位置設定失敗"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:198
+#: kanshasai_subtitle_renderer/static/panel/panel.js:245
 #: kanshasai_subtitle_renderer/templates/subtitles.html:15
 msgid "缺少字幕组件"
 msgstr "缺少字幕元件"
@@ -592,7 +608,7 @@ msgstr "語言"
 msgid "语言与外观"
 msgstr "語言與外觀"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:342
+#: kanshasai_subtitle_renderer/static/panel/panel.js:394
 msgid ""
 "请从发布包重新解压 subtitle-renderer 文件夹到 kanshasai-subtitle-renderer.exe "
 "所在的文件夹，然后重新打开控制台。"
@@ -604,7 +620,7 @@ msgstr ""
 msgid "请先启动 SteamVR，再重新打开“高级设置”。"
 msgstr "請先啟動 SteamVR，再重新打開「進階設定」。"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:344
+#: kanshasai_subtitle_renderer/static/panel/panel.js:396
 msgid "请在下面导入字幕。"
 msgstr "請在下方匯入字幕。"
 
@@ -612,30 +628,34 @@ msgstr "請在下方匯入字幕。"
 msgid "请填写完整的缓存路径。"
 msgstr "請填寫完整的快取路徑。"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:351
+#: kanshasai_subtitle_renderer/static/panel/panel.js:403
 #, python-brace-format
 msgid "请把不需要的字幕移出 subtitles 文件夹，最多留 {0} 份。"
 msgstr "請把不需要的字幕移出 subtitles 資料夾，最多留 {0} 份。"
 
+#: kanshasai_subtitle_renderer/static/panel/panel.js:481
+msgid "请检查“字幕文件要求”，然后重试。"
+msgstr "請檢查「字幕檔案要求」，然後重試。"
+
 #: kanshasai_subtitle_renderer/static/app.js:242
-#: kanshasai_subtitle_renderer/static/panel/panel.js:189
+#: kanshasai_subtitle_renderer/static/panel/panel.js:236
 msgid "请检查或删除运行目录下的 kanshasai-subtitle-renderer.config.json，然后刷新页面。"
 msgstr "請檢查或刪除執行目錄下的 kanshasai-subtitle-renderer.config.json，然後重新整理頁面。"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:152
+#: kanshasai_subtitle_renderer/static/panel/panel.js:199
 #, python-brace-format
 msgid "请求失败（{0}）。"
 msgstr "請求失敗（{0}）。"
 
 #: kanshasai_subtitle_renderer/static/app.js:76
-#: kanshasai_subtitle_renderer/static/panel/panel.js:158
-#: kanshasai_subtitle_renderer/static/panel/panel.js:404
+#: kanshasai_subtitle_renderer/static/panel/panel.js:205
+#: kanshasai_subtitle_renderer/static/panel/panel.js:449
 #: kanshasai_subtitle_renderer/static/preferences.js:20
 msgid "请确认控制台命令行窗口仍在运行，然后重试。"
 msgstr "請確認控制台命令列視窗仍在執行，然後重試。"
 
 #: kanshasai_subtitle_renderer/static/app.js:176
-#: kanshasai_subtitle_renderer/static/panel/panel.js:262
+#: kanshasai_subtitle_renderer/static/panel/panel.js:309
 msgid "请确认运行目录可写且配置文件未被占用，然后重试。"
 msgstr "請確認執行目錄可寫入且設定檔未被占用，然後重試。"
 
@@ -643,7 +663,7 @@ msgstr "請確認執行目錄可寫入且設定檔未被占用，然後重試。
 msgid "请选择 Cache-WindowsPlayer 目录或其中的 __data 文件。"
 msgstr "請選擇 Cache-WindowsPlayer 資料夾或其中的 __data 檔案。"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:263
+#: kanshasai_subtitle_renderer/static/panel/panel.js:310
 msgid "请重新选择字幕或语言。"
 msgstr "請重新選擇字幕或語言。"
 
@@ -685,16 +705,16 @@ msgstr ""
 msgid "进行中"
 msgstr "進行中"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:105
+#: kanshasai_subtitle_renderer/static/panel/panel.js:143
 msgid "选择文件…"
 msgstr "選擇檔案…"
 
-#: kanshasai_subtitle_renderer/static/panel/panel.js:105
+#: kanshasai_subtitle_renderer/static/panel/panel.js:143
 #: kanshasai_subtitle_renderer/templates/index.html:38
 msgid "选择文件夹…"
 msgstr "選擇資料夾…"
 
-#: kanshasai_subtitle_renderer/folder_picker.py:126
+#: kanshasai_subtitle_renderer/folder_picker.py:139
 msgid "选择窗口只支持 Windows。"
 msgstr "選擇視窗只支援 Windows。"
 

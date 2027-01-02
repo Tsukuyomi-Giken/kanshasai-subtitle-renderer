@@ -117,7 +117,7 @@ def _suffix(name: str) -> str:
     return PurePath(name).suffix.lower()
 
 
-def _is_track(name: str, formats: Iterable[SubtitleFormat]) -> bool:
+def is_track(name: str, formats: Iterable[SubtitleFormat]) -> bool:
     return any(_suffix(name) in item.suffixes for item in formats)
 
 
@@ -278,7 +278,7 @@ def _has_manifest(names: Iterable[str]) -> bool:
 def _load_plain_folder(folder: Path, names: Collection[str], formats: Collection[SubtitleFormat]) -> Pack:
     """没有 ``subtitles.json`` 时，使用唯一的字幕文件和全部字体。有几个字幕文件时不猜用哪个。"""
     visible = _visible(names)
-    tracks = [name for name in visible if _is_track(name, formats)]
+    tracks = [name for name in visible if is_track(name, formats)]
     if not tracks:
         raise SubtitleError("文件夹里没有字幕文件。")
     if len(tracks) > 1:
@@ -351,7 +351,7 @@ def pack_paths(path: Path, formats: Collection[SubtitleFormat] = FORMATS) -> lis
     """``path`` 里有哪几份字幕。没有 ``subtitles.json`` 的文件夹里有几个字幕文件时，每个文件是一份，其他情况是一份。"""
     if path.is_dir():
         names = _file_names(path)
-        tracks = [name for name in _visible(names) if _is_track(name, formats)]
+        tracks = [name for name in _visible(names) if is_track(name, formats)]
         if len(tracks) > 1 and not _has_manifest(names):
             return [path / name for name in tracks]
     return [path]
@@ -412,7 +412,7 @@ class PackLibrary:
         # 链接也列出来，这样用户能看到它为什么不能用。
         if entry.is_symlink() or entry.is_dir(follow_symlinks=False):
             return True
-        return _is_track(entry.name, self.formats) and entry.is_file(follow_symlinks=False)
+        return is_track(entry.name, self.formats) and entry.is_file(follow_symlinks=False)
 
     def entries(self, names: Iterable[str]) -> list[PackEntry]:
         """检查这些字幕，名称来自 ``names()``。一份有问题不影响其他的。"""
