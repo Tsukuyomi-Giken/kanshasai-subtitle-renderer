@@ -129,6 +129,17 @@ def run_command(helper: HelperFiles, url: str, *, subtitles: bool = False) -> li
     return [*command, "--subtitles-url", subtitles_page(url)] if subtitles else command
 
 
+def headset_command(helper: HelperFiles, url: str) -> list[str]:
+    """生成只在头显视野里显示字幕的启动命令。没有控制台地址，组件就不在 SteamVR 底部栏显示图标和面板。"""
+    return [
+        str(helper.exe),
+        "--subtitles-url",
+        subtitles_page(url),
+        "--parent-pid",
+        str(os.getpid()),
+    ]
+
+
 def autolaunch_command(helper: HelperFiles, action: str) -> list[str]:
     """生成读取或修改“随 SteamVR 自动启动‘感谢祭字幕渲染器！’”的命令。``action`` 是 ``on``、``off`` 或 ``query``。"""
     return [str(helper.exe), "--autolaunch", action, "--manifest", str(helper.manifest)]
@@ -324,6 +335,19 @@ def create_supervisor(url: str, *, subtitles: Callable[[], bool] = lambda: False
         return None
     _remove_leftover_folders()
     return OverlaySupervisor(lambda: start_helper(run_command(helper, url, subtitles=subtitles())))
+
+
+def create_headset_subtitles(url: str, *, wanted: Callable[[], bool]) -> Optional[OverlaySupervisor]:
+    """返回看护头显字幕的对象：组件只在视野里显示字幕，没有 SteamVR 面板。没有组件或关闭了组件时返回 None。
+
+    ``wanted`` 表示有没有字幕可以显示，只在启动时检查，和桌面字幕一样：没有字幕时组件没有东西可显示，
+    所以不启动；之后关掉字幕，组件继续运行，显示空页面。
+    """
+    helper = enabled_helper()
+    if helper is None:
+        return None
+    _remove_leftover_folders()
+    return OverlaySupervisor(lambda: start_helper(headset_command(helper, url)), wanted=wanted)
 
 
 class AutolaunchSetting:

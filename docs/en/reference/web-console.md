@@ -32,7 +32,7 @@ These are for other programs that start this tool. You do not normally need them
 | Option | Description |
 | --- | --- |
 | `--no-browser` | The browser page is not opened. The SteamVR component starts as usual |
-| `--parent-pid <process ID>` | When this process ends, the tool ends too. If a console is already running, or this process no longer exists, the tool exits at once without waiting for a key press |
+| `--parent-pid <process ID>` | When this process ends, the tool ends too. If a console is already running, or this process no longer exists, the tool exits at once without waiting for a key press. The SteamVR bottom bar has no icon and no [panel](#steamvr-panel) for this tool, and the subtitles in the headset are shown as usual |
 | `--status-file <path>` | Once the console can be reached, its address is written to this file, for example `{"url": "http://127.0.0.1:17842/", "pid": 1234}`. If a console is already running, the address of that console is written, and `pid` is `null` |
 
 To confirm that an address is this tool's console, request `/api/health`, see [API](#api). The `plugin.json` in the release package contains this start command. For how to use it, see [Loading by another program](../../maintenance/plugin.md) (Simplified Chinese).
@@ -52,6 +52,7 @@ While SteamVR is running, a Kanshasai Subtitle Renderer icon appears in the bott
 - Closing the SteamVR menu or switching to another panel does not affect the subtitles.
 - After you quit SteamVR, the icon disappears and the console keeps running. The icon appears again when SteamVR starts again.
 - When you stream with Steam Frame, the icon may show as “?”. It works normally after you click it.
+- When the tool is started with `--parent-pid`, there is no icon and no panel. The interface is in the program that started it.
 
 The panel is shown by the SteamVR component in the [`steamvr-overlay` folder](files.md#files-in-the-release-package), and it needs the WebView2 Runtime for Windows. If there is no icon, see [There is no icon in SteamVR](faq.md#there-is-no-icon-in-steamvr).
 

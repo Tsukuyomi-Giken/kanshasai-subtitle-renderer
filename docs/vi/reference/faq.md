@@ -54,7 +54,7 @@ Nguyên nhân được ghi trong cửa sổ lệnh. Thường gặp là mã hóa
 
 ### Không có biểu tượng trong SteamVR
 
-Có thể dùng bảng điều khiển trong trình duyệt trước. Sau đó kiểm tra lần lượt:
+Khi công cụ này do chương trình khác khởi động thì không có biểu tượng, giao diện nằm trong chương trình đó. Trong các trường hợp khác, có thể dùng bảng điều khiển trong trình duyệt trước, sau đó kiểm tra lần lượt:
 
 1. SteamVR đang chạy, cửa sổ lệnh cũng chưa bị đóng. Khi SteamVR vừa khởi động, hãy chờ vài giây.
 2. Thư mục `steamvr-overlay` cạnh `kanshasai-subtitle-renderer.exe` đầy đủ. Nếu không đầy đủ, hãy giải nén lại gói phát hành; khi chạy từ mã nguồn thì cần [tự dựng](../../maintenance/steamvr-overlay.md#构建) (tiếng Trung giản thể).

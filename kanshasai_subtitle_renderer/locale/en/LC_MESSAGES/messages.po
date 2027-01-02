@@ -30,7 +30,7 @@ msgstr ""
 ".srt and .vtt files use the first font file, which cannot be .woff2. "
 "Missing fonts use the computer's default font."
 
-#: kanshasai_subtitle_renderer/webapp.py:363
+#: kanshasai_subtitle_renderer/webapp.py:364
 msgid "Host 不在允许列表内。"
 msgstr "This host is not in the allowed list."
 
@@ -38,11 +38,11 @@ msgstr "This host is not in the allowed list."
 msgid "Live 缓存"
 msgstr "Live cache"
 
-#: kanshasai_subtitle_renderer/webapp.py:366
+#: kanshasai_subtitle_renderer/webapp.py:367
 msgid "Origin 与当前站点不一致。"
 msgstr "The origin does not match this site."
 
-#: kanshasai_subtitle_renderer/webapp.py:463
+#: kanshasai_subtitle_renderer/webapp.py:464
 msgid ""
 "SteamVR 没有保存这项设置。\n"
 "请启动 SteamVR，然后重试。"
@@ -50,7 +50,7 @@ msgstr ""
 "SteamVR did not save this setting.\n"
 "Start SteamVR, then try again."
 
-#: kanshasai_subtitle_renderer/webapp.py:429
+#: kanshasai_subtitle_renderer/webapp.py:430
 msgid "SteamVR 面板里不能选择文件夹，请直接填写缓存位置。"
 msgstr ""
 "You can't choose a folder in the SteamVR panel. Type the cache location "
@@ -276,7 +276,7 @@ msgstr ""
 msgid "打开字幕文件夹"
 msgstr "Open subtitles folder"
 
-#: kanshasai_subtitle_renderer/webapp.py:461
+#: kanshasai_subtitle_renderer/webapp.py:462
 msgid ""
 "找不到 SteamVR 组件。\n"
 "请重新解压下载的压缩包。"
@@ -740,7 +740,7 @@ msgid "选择窗口只支持 Windows。"
 msgstr "The file and folder pickers work only on Windows."
 
 #: kanshasai_subtitle_renderer/settings.py:169
-#: kanshasai_subtitle_renderer/webapp.py:68
+#: kanshasai_subtitle_renderer/webapp.py:69
 #, python-brace-format
 msgid "配置保存失败：{0}。"
 msgstr "Could not save the settings: {0}."
@@ -778,7 +778,7 @@ msgstr ""
 "Check or delete kanshasai-subtitle-renderer.config.json in the tool "
 "folder, then refresh the page."
 
-#: kanshasai_subtitle_renderer/webapp.py:67
+#: kanshasai_subtitle_renderer/webapp.py:68
 #, python-brace-format
 msgid "配置读取失败：{0}。"
 msgstr "Could not read the settings: {0}."

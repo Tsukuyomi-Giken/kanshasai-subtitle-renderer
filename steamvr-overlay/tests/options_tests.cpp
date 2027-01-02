@@ -56,6 +56,16 @@ void test_run() {
         CHECK(joined.options->parent_pid == 4294967295U);
         CHECK(utf8(joined.options->status_file) == folder + "a=b.json");
     }
+
+    // 没有 --url 时没有面板，只显示字幕，也就不需要图标。
+    const auto subtitles = parse_options({"--subtitles-url=http://localhost:8765/subtitles", "--parent-pid=4321"});
+    CHECK(subtitles.options && subtitles.error.empty());
+    if (subtitles.options) {
+        CHECK(subtitles.options->command == Command::run);
+        CHECK(subtitles.options->subtitles_url == "http://localhost:8765/subtitles");
+        CHECK(subtitles.options->parent_pid == 4321);
+        CHECK(subtitles.options->url.empty() && subtitles.options->icon.empty());
+    }
 }
 
 void test_autolaunch() {
@@ -124,6 +134,8 @@ void test_refused_arguments() {
     CHECK(refused({}, "missing option: --url"));
     CHECK(refused({"--url", "http://localhost/", "--parent-pid", "1"}, "missing option: --icon"));
     CHECK(refused({"--url", "http://localhost/", "--icon", icon}, "missing option: --parent-pid"));
+    CHECK(refused({"--icon", icon, "--parent-pid", "1"}, "missing option: --url"));
+    CHECK(refused({"--subtitles-url", "http://localhost/"}, "missing option: --parent-pid"));
 
     CHECK(refused(run_with({"--verbose"}), "unknown option: --verbose"));
     CHECK(refused(run_with({"extra"}), "unknown option: extra"));
