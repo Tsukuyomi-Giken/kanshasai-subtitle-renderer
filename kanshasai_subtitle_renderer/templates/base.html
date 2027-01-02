@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="{{ language }}"{% if color_scheme != "system" %} data-color-scheme="{{ color_scheme }}"{% endif %}{% if in_overlay %} data-overlay{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="{{ 'light dark' if color_scheme == 'system' else color_scheme }}">
+  <meta name="google" content="notranslate">
+  <title>{% block title %}{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('favicon') }}" type="image/x-icon">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block styles %}{% endblock %}
+  {% if theme == "film" %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='theme-film.css') }}">
+  {% endif %}
+  <script src="{{ url_for('static', filename='ui-helpers.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='client-i18n.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='preferences.js') }}" defer></script>
+</head>
+<body data-messages="{{ messages | tojson | forceescape }}"{% block body_attributes %}{% endblock %}>
+  <header class="head">
+    {% block heading %}{% endblock %}
+    <button class="menu-button" type="button" popovertarget="menu" aria-label="{{ t('{0}：{1}', t('语言与外观'), languages[language]) }}"><span>{{ languages[language] }}</span></button>
+  </header>
+  <div id="menu" popover>
+    <div class="panel">
+      <fieldset data-preference="language">
+        <legend>{{ t("语言") }}</legend>
+        <div class="segments languages">
+          {% for code, name in languages.items() %}
+            <button class="button quiet" type="button" value="{{ code }}" lang="{{ code }}" aria-pressed="{{ 'true' if code == language else 'false' }}">{{ name }}</button>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <fieldset data-preference="color_scheme">
+        <legend>{{ t("外观") }}</legend>
+        <div class="segments">
+          {% for value, name in color_schemes.items() %}
+            <button class="button quiet" type="button" value="{{ value }}" aria-pressed="{{ 'true' if value == color_scheme else 'false' }}">{{ t(name) }}</button>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <div class="notice is-error" data-preference-error role="alert" hidden><span></span><span class="next"></span></div>
+    </div>
+  </div>
+  {% block body %}{% endblock %}
+  <footer class="foot">
+    {% if in_overlay %}
+    <span class="credits">© 2026 {{ t("月读技研") }} × <span lang="zh-CN">上海辉夜幻乐团</span></span>
+    {% else %}
+    <span>© 2026 <a href="https://github.com/Tsukuyomi-Giken/" target="_blank" rel="noopener noreferrer">{{ t("月读技研") }}</a> × <a href="https://tsukijin.com/" target="_blank" rel="noopener noreferrer" lang="zh-CN">上海辉夜幻乐团</a></span>
+    {% endif %}
+    {% block footer_link %}{% endblock %}
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

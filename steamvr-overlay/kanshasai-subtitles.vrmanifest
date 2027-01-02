@@ -1,0 +1,39 @@
+{
+  "source": "builtin",
+  "applications": [
+    {
+      "app_key": "tsukuyomi.kanshasai_subtitles",
+      "launch_type": "binary",
+      "binary_path_windows": "../kanshasai-subtitle-renderer.exe",
+      "arguments": "--from-steamvr",
+      "image_path": "icon.png",
+      "is_dashboard_overlay": true,
+      "strings": {
+        "en_us": {
+          "name": "Kanshasai Subtitle Renderer",
+          "description": "Shows the Kanshasai Subtitle Renderer console in the SteamVR dashboard."
+        },
+        "ja_jp": {
+          "name": "Kanshasai Subtitle Renderer",
+          "description": "Kanshasai Subtitle Renderer のコンソールを SteamVR ダッシュボードに表示します。"
+        },
+        "ko_kr": {
+          "name": "Kanshasai Subtitle Renderer",
+          "description": "SteamVR 대시보드에 Kanshasai Subtitle Renderer 콘솔을 표시합니다."
+        },
+        "vi_vn": {
+          "name": "Kanshasai Subtitle Renderer",
+          "description": "Hiển thị bảng điều khiển Kanshasai Subtitle Renderer trong bảng SteamVR."
+        },
+        "zh_cn": {
+          "name": "感谢祭字幕渲染器！",
+          "description": "在 SteamVR 面板中显示“感谢祭字幕渲染器！”的控制台。"
+        },
+        "zh_tw": {
+          "name": "感謝祭字幕渲染器！",
+          "description": "在 SteamVR 面板中顯示「感謝祭字幕渲染器！」的主控台。"
+        }
+      }
+    }
+  ]
+}

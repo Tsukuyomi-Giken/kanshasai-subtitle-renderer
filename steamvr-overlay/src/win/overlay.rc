@@ -1,0 +1,31 @@
+#include <windows.h>
+#include <winver.h>
+
+#include "ksub_version.h"
+
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "app_manifest.xml"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION KSUB_VERSION_NUMBERS
+PRODUCTVERSION KSUB_VERSION_NUMBERS
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "Tsukuyomi-Giken"
+            VALUE "FileDescription", "Kanshasai Subtitle Renderer overlay"
+            VALUE "FileVersion", KSUB_VERSION_TEXT
+            VALUE "InternalName", "kanshasai-subtitle-renderer-steamvr-overlay"
+            VALUE "OriginalFilename", "kanshasai-subtitle-renderer-steamvr-overlay.exe"
+            VALUE "ProductName", "Kanshasai Subtitle Renderer"
+            VALUE "ProductVersion", KSUB_VERSION_TEXT
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

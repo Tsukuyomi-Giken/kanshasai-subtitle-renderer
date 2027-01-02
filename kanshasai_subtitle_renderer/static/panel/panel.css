@@ -1,0 +1,21 @@
+/* “字幕”一栏自己的样式。这个元素也放在其他程序的页面里，所以每条规则都以标签名开头，
+   其余的外观用页面已有的样式类和变量。 */
+kanshasai-subtitle-renderer-panel { display: block; }
+kanshasai-subtitle-renderer-panel [hidden] { display: none !important; }
+
+kanshasai-subtitle-renderer-panel .panel-status { margin-bottom: .5rem; }
+/* 绿色只表示到时会显示字幕。 */
+kanshasai-subtitle-renderer-panel .status-summary[data-state="idle"] { color: var(--muted); }
+kanshasai-subtitle-renderer-panel .status-summary[data-state="error"] { color: var(--error); }
+kanshasai-subtitle-renderer-panel .status-summary[data-state="warning"] { color: var(--warn); }
+
+kanshasai-subtitle-renderer-panel .packs:empty { display: none; }
+kanshasai-subtitle-renderer-panel .packs .steps { margin-block: .5rem; }
+kanshasai-subtitle-renderer-panel .packs .check-row { padding-block: .25rem; }
+
+kanshasai-subtitle-renderer-panel .field { margin-top: 1rem; }
+kanshasai-subtitle-renderer-panel .field > .segments { margin-top: .25rem; }
+kanshasai-subtitle-renderer-panel .field + .more { margin-top: 1rem; }
+kanshasai-subtitle-renderer-panel input[type="text"]:read-only { border-color: transparent; background: var(--off); color: var(--off-text); }
+kanshasai-subtitle-renderer-panel .rows dd > code { display: block; }
+kanshasai-subtitle-renderer-panel .rows dd > * + p { margin-top: .5rem; }

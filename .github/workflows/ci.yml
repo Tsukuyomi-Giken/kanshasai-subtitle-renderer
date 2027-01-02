@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # 只取指针，不消耗 Git LFS 的下载流量
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Ensure 7-Zip is available
+        shell: bash
+        run: |
+          if ! command -v 7z >/dev/null && ! command -v 7zz >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y 7zip || sudo apt-get install -y p7zip-full
+          fi
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: '0.13.9'
+          enable-cache: true
+          cache-dependency-glob: 'uv.lock'
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Check gettext catalogs and embedded console
+        run: |
+          uv run python packaging/translations.py --check
+          uv run python packaging/embed_web.py --check
+      - name: Build subtitle renderer
+        run: uv run python packaging/build_renderer.py
+      - name: Check Python formatting
+        run: uv run ruff format --check .
+      - name: Lint Python
+        run: uv run ruff check .
+      - name: Type-check Python
+        run: uv run ty check
+      - name: Run Python tests
+        run: uv run python -m unittest discover -s tests -v
+      - name: Run frontend tests
+        run: node --test tests/frontend.test.js tests/subtitles.test.js
+
+  # 注册表、窗口等系统功能只能在真实的 Windows 上测试
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      # 只取指针，不消耗 Git LFS 的下载流量
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: '0.13.9'
+          enable-cache: true
+          cache-dependency-glob: 'uv.lock'
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Run Python tests
+        env:
+          # 测试会输出中文，而输出到日志时默认不是 UTF-8
+          PYTHONIOENCODING: utf-8
+          # 默认的临时目录是 RUNNER~1 这样的短路径，测试里和完整路径比较会不相等
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+        run: uv run python -m unittest discover -s tests -v
