@@ -152,6 +152,7 @@ node --test tests/frontend.test.js tests/subtitles.test.js
 ## 修改约定
 
 - 修改功能时，在同一个 PR 里更新文档和测试，并写[发布片段](../../.changeset/README.md)。
+- `README.md`、`docs/guide/` 和 `docs/reference/` 有六种语言，以简体中文为准。修改它们时，在同一个 PR 里更新 `docs/<语言>/` 里的对应页面。页面引用的控制台文字与 `locale/` 里的翻译一致。
 - 不手动修改版本号，见[版本规范](versioning.md#版本记在哪里)。
 - 依赖写在 `pyproject.toml`，修改后运行 `uv lock`，并提交 `uv.lock`。
 - 工具不修改 VRChat 的任何文件，不注入 VRChat，也不读取它的内存。

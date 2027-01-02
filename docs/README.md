@@ -2,6 +2,8 @@
 
 工具的用途和下载方法见[仓库首页](../README.md)。
 
+仓库首页、入门和参考另有 [繁體中文](zh-TW/README.md)、[日本語](ja/README.md)、[English](en/README.md)、[한국어](ko/README.md)和 [Tiếng Việt](vi/README.md) 的版本。维护文档只有简体中文。
+
 | 分类 | 文档 | 什么时候看 |
 | --- | --- | --- |
 | **入门** | [快速开始](guide/getting-started.md) | 第一次使用 |
