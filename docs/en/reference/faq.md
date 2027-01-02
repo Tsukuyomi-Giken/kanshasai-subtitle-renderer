@@ -54,7 +54,7 @@ The command window gives the reason. Common ones are a wrong encoding, an incomp
 
 ### There is no icon in SteamVR
 
-You can use the console in the browser in the meantime. Then check these in order:
+When another program started this tool, there is no icon, and the interface is in that program. In other cases, you can use the console in the browser in the meantime, and then check these in order:
 
 1. SteamVR is running, and the command window has not been closed. Right after SteamVR starts, wait a few seconds.
 2. The `steamvr-overlay` folder next to `kanshasai-subtitle-renderer.exe` is complete. If it is not, extract the release package again. When running from source, you need to [build it yourself](../../maintenance/steamvr-overlay.md#构建) (Simplified Chinese).

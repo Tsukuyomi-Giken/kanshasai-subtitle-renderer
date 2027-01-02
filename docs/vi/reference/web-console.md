@@ -32,7 +32,7 @@ Dành cho các chương trình khác khởi động công cụ này, bình thư�
 | Tùy chọn | Mô tả |
 | --- | --- |
 | `--no-browser` | Không mở trang trong trình duyệt, thành phần SteamVR vẫn khởi động như thường |
-| `--parent-pid <mã tiến trình>` | Khi tiến trình này kết thúc, công cụ cũng kết thúc. Nếu đã có bảng điều khiển đang chạy, hoặc tiến trình này không còn nữa, công cụ thoát ngay, không chờ nhấn phím |
+| `--parent-pid <mã tiến trình>` | Khi tiến trình này kết thúc, công cụ cũng kết thúc. Nếu đã có bảng điều khiển đang chạy, hoặc tiến trình này không còn nữa, công cụ thoát ngay, không chờ nhấn phím. Thanh dưới cùng của SteamVR không có biểu tượng và [bảng](#bảng-steamvr) của công cụ này, phụ đề trong kính VR vẫn hiển thị như thường |
 | `--status-file <đường dẫn>` | Khi bảng điều khiển đã truy cập được, ghi địa chỉ vào tệp này, ví dụ `{"url": "http://127.0.0.1:17842/", "pid": 1234}`. Nếu đã có bảng điều khiển đang chạy, địa chỉ được ghi là của bảng điều khiển đó, `pid` là `null` |
 
 Để xác nhận một địa chỉ là bảng điều khiển của công cụ này, hãy gửi yêu cầu tới `/api/health`, xem [API](#api). Tệp `plugin.json` trong gói phát hành có ghi lệnh khởi động này, cách dùng xem [Được chương trình khác tải](../../maintenance/plugin.md) (tiếng Trung giản thể).
@@ -52,6 +52,7 @@ Khi SteamVR đang chạy, thanh dưới cùng sẽ có biểu tượng Kanshasai
 - Đóng menu SteamVR hoặc chuyển sang bảng khác không ảnh hưởng đến phụ đề.
 - Sau khi thoát SteamVR, biểu tượng biến mất, bảng điều khiển vẫn tiếp tục chạy; khởi động lại SteamVR thì biểu tượng xuất hiện lại.
 - Khi truyền phát bằng Steam Frame, biểu tượng có thể hiện thành “?”, bấm vào vẫn dùng được bình thường.
+- Khi khởi động kèm `--parent-pid` thì không có biểu tượng và bảng, giao diện nằm trong chương trình đã khởi động công cụ này.
 
 Bảng này do thành phần SteamVR trong [thư mục `steamvr-overlay`](files.md#các-tệp-trong-gói-phát-hành) hiển thị, cần WebView2 Runtime của Windows. Nếu không có biểu tượng, xem [Không có biểu tượng trong SteamVR](faq.md#không-có-biểu-tượng-trong-steamvr).
 
