@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, Optional, cast
 from unittest import mock
 
-from kanshasai_subtitle_renderer import steamvr_overlay, webapp
+from kanshasai_subtitle_renderer import processes, steamvr_overlay, webapp
 from kanshasai_subtitle_renderer.steamvr_overlay import (
     ALREADY_RUNNING_DELAY,
     AUTOLAUNCH_RETRY_DELAY,
@@ -132,6 +132,7 @@ class HelperFilesTest(unittest.TestCase):
             create_helper(self.root)
             with mock.patch.dict(os.environ, {"KANSHASAI_SUBTITLE_RENDERER_NO_OVERLAY": "1"}):
                 self.assertIsNone(steamvr_overlay.create_supervisor(URL))
+                self.assertIsNone(steamvr_overlay.create_headset_subtitles(URL, wanted=lambda: True))
                 # 仍然要找得到组件，否则关不掉“随 SteamVR 自动启动‘感谢祭字幕渲染器！’”。
                 self.assertIsNotNone(steamvr_overlay.find_helper())
 
@@ -142,6 +143,7 @@ class HelperFilesTest(unittest.TestCase):
             with mock.patch.object(steamvr_overlay, "_is_windows", return_value=False):
                 self.assertIsNone(steamvr_overlay.find_helper())
                 self.assertIsNone(steamvr_overlay.create_supervisor(URL))
+                self.assertIsNone(steamvr_overlay.create_headset_subtitles(URL, wanted=lambda: True))
 
     def test_console_with_administrator_rights_has_no_helper(self) -> None:
         with mock.patch.object(steamvr_overlay.sys, "frozen", True, create=True):
@@ -170,6 +172,11 @@ class HelperFilesTest(unittest.TestCase):
         self.assertEqual(
             steamvr_overlay.run_command(helper, URL, subtitles=True)[-2:],
             ["--subtitles-url", f"{URL}subtitles"],
+        )
+        # 没有 --url 和 --icon，组件就不在 SteamVR 底部栏显示图标和面板。
+        self.assertEqual(
+            steamvr_overlay.headset_command(helper, URL),
+            [str(helper.exe), "--subtitles-url", f"{URL}subtitles", "--parent-pid", str(os.getpid())],
         )
         self.assertEqual(
             steamvr_overlay.autolaunch_command(helper, "query"),
@@ -286,6 +293,26 @@ class StartHelperTest(unittest.TestCase):
             self.assertIsNotNone(steamvr_overlay.create_supervisor(URL))
             self.assertEqual(self._folders(), [other])
         self.mocks["popen"].assert_not_called()
+
+    def test_headset_subtitles_start_without_a_panel_once_there_are_subtitles(self) -> None:
+        helper = HelperFiles(Path("helper.exe"), Path("icon.png"), Path("m.vrmanifest"))
+        wanted = False
+        with (
+            mock.patch.object(steamvr_overlay, "find_helper", return_value=helper),
+            mock.patch.object(processes, "_running_processes", return_value=[(800, "vrserver.exe")]),
+        ):
+            supervisor = steamvr_overlay.create_headset_subtitles(URL, wanted=lambda: wanted)
+            assert supervisor is not None
+            supervisor.check()
+            self.mocks["popen"].assert_not_called()
+            wanted = True
+            supervisor.check()
+        command = steamvr_overlay.headset_command(helper, URL)
+        self.assertEqual(
+            [call.args[0] for call in self.mocks["popen"].call_args_list], [[*command, "--status-file", mock.ANY]]
+        )
+        supervisor.stop()
+        self.assertEqual(self._folders(), [])
 
 
 class SupervisorTest(unittest.TestCase):
@@ -487,6 +514,7 @@ class StartUpTest(unittest.TestCase):
     def setUp(self) -> None:
         self.app = mock.MagicMock()
         self.supervisor = mock.Mock(spec=OverlaySupervisor)
+        self.headset = mock.Mock(spec=OverlaySupervisor)
         self.desktop: Optional[mock.Mock] = None
         self.console_running = False
         self.parent_gone = False
@@ -516,6 +544,7 @@ class StartUpTest(unittest.TestCase):
             mock.patch.object(
                 webapp, "create_supervisor", return_value=self.supervisor if supervisor else None
             ) as self.create,
+            mock.patch.object(webapp, "create_headset_subtitles", return_value=self.headset) as self.create_headset,
             mock.patch.object(webapp, "create_desktop_subtitles", return_value=self.desktop) as self.create_desktop,
             mock.patch.object(webapp.threading, "Timer", side_effect=self._timer),
             mock.patch.object(webapp.webbrowser, "open") as open_mock,
@@ -536,6 +565,7 @@ class StartUpTest(unittest.TestCase):
                 self.setUp()
                 self.assertEqual(self._main(supervisor=supervisor), [(URL,)])
                 self.assertEqual(self.supervisor.start.call_count, supervisor)
+                self.create_headset.assert_not_called()
                 self.assertEqual([delay for delay, _ in self.timers], [steamvr_overlay.SERVER_START_DELAY])
                 self.minimize.assert_not_called()
 
@@ -579,9 +609,19 @@ class StartUpTest(unittest.TestCase):
             port = int(URL.rstrip("/").rsplit(":", 1)[1])
             self.assertEqual(self.background[0], (webapp._write_status_when_listening, status, URL, port))
             self.assertEqual(self.background[1][:2], (webapp._stop_with, 4321))
-            self.supervisor.stop.reset_mock()
+            # 界面由启动它的程序显示：SteamVR 里没有面板，只在有字幕时把字幕显示在头显视野里。
+            self.create.assert_not_called()
+            self.assertEqual(self.create_headset.call_args.args, (URL,))
+            self.headset.start.assert_called_once_with()
+            for selection in ({"pack": "a"}, None):
+                with (
+                    mock.patch.object(webapp.SubtitleState, "renderer", mock.Mock(state=lambda: "ready")),
+                    mock.patch.object(webapp.SubtitleState, "selection", return_value=selection),
+                ):
+                    self.assertIs(self.create_headset.call_args.kwargs["wanted"](), selection is not None)
+            self.headset.stop.reset_mock()
             self.background[1][2]()
-            self.supervisor.stop.assert_called_once_with()
+            self.headset.stop.assert_called_once_with()
             # 随 SteamVR 启动由启动它的程序决定，页面上没有这个选项。
             self.assertIs(self.create_app.call_args.kwargs["autolaunch"].available, False)
             with mock.patch.object(webapp, "_existing_console", return_value=True):
@@ -620,11 +660,12 @@ class StartUpTest(unittest.TestCase):
         self.assertEqual(self.output, [])
 
     def test_no_browser_opens_neither_page_nor_overlay(self) -> None:
-        for argv in ((), ("--from-steamvr",)):
+        for argv in ((), ("--from-steamvr",), ("--parent-pid", "4321")):
             with self.subTest(argv=argv):
                 self.setUp()
                 self.assertEqual(self._main(*argv, env={"KANSHASAI_SUBTITLE_RENDERER_NO_BROWSER": "1"}), [])
                 self.create.assert_not_called()
+                self.create_headset.assert_not_called()
                 self.supervisor.start.assert_not_called()
 
     def test_supervisor_is_stopped_when_the_server_ends(self) -> None:

@@ -40,6 +40,7 @@ from .steamvr_overlay import (
     OVERLAY_USER_AGENT,
     SERVER_START_DELAY,
     AutolaunchSetting,
+    create_headset_subtitles,
     create_supervisor,
     find_helper,
 )
@@ -484,7 +485,8 @@ def create_app(
 def main(argv: Optional[Sequence[str]] = None) -> int:
     options = _options(sys.argv[1:] if argv is None else argv)
     from_steamvr = options.from_steamvr
-    # 带 --parent-pid 时，本工具是另一个程序的一部分：随它结束，不等用户按键，也不登记随 SteamVR 启动。
+    # 带 --parent-pid 时，本工具是另一个程序的一部分：随它结束，不等用户按键，不登记随 SteamVR 启动，
+    # 在 SteamVR 里也没有自己的面板。
     parent = options.parent_pid
     if parent is not None and wait_for_exit(parent, 0):
         return 0
@@ -536,7 +538,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     print("演出结束前请保持这个窗口打开。")
     print("按 Ctrl+C 停止。")
     # KANSHASAI_SUBTITLE_RENDERER_NO_BROWSER 表示只要服务，不要任何界面，所以组件也不启动。
-    overlay = create_supervisor(url, subtitles=lambda: subtitles.renderer.state() == READY) if open_pages else None
+    if not open_pages:
+        overlay = None
+    elif parent is None:
+        overlay = create_supervisor(url, subtitles=lambda: subtitles.renderer.state() == READY)
+    else:
+        # 界面由启动本工具的程序显示，所以组件只在头显视野里显示字幕。
+        overlay = create_headset_subtitles(url, wanted=subtitles.active)
     desktop = create_desktop_subtitles(url, wanted=subtitles.active) if open_pages else None
     supervisors = [supervisor for supervisor in (overlay, desktop) if supervisor is not None]
     for supervisor in supervisors:

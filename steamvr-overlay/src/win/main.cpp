@@ -64,7 +64,7 @@ StatusReport succeeded(std::string_view state) {
 }
 
 // 两种用途的互斥名不同：SteamVR 启动或退出时，两种组件会短时间同时存在，不能互相挡住。
-StatusReport show_console(const ksub::Options& options) {
+StatusReport show_in_steamvr(const ksub::Options& options) {
     const ksub::SingleInstance instance(L"Local\\tsukuyomi.kanshasai_subtitles.overlay");
     winrt::init_apartment(winrt::apartment_type::single_threaded);
     ksub::App app(options);
@@ -96,7 +96,7 @@ StatusReport execute(const ksub::Options& options) {
     try {
         switch (options.command) {
             case ksub::Command::run:
-                return show_console(options);
+                return show_in_steamvr(options);
             case ksub::Command::desktop:
                 return show_desktop_subtitles(options);
             default:

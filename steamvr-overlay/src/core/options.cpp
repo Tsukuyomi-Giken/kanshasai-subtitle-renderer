@@ -122,10 +122,11 @@ constexpr Rule rules[] = {
 std::string_view missing_option(const Options& options) {
     switch (options.command) {
         case Command::run:
-            if (options.url.empty()) {
+            // 面板和字幕至少要有一个。两个都没写时，报告缺少 --url。
+            if (options.url.empty() && options.subtitles_url.empty()) {
                 return "--url";
             }
-            if (options.icon.empty()) {
+            if (!options.url.empty() && options.icon.empty()) {
                 return "--icon";
             }
             break;
@@ -196,8 +197,7 @@ ParseResult parse_options(const std::vector<std::string>& arguments) {
     if (const std::string_view name = missing_option(options); !name.empty()) {
         return failure("missing option: " + std::string(name));
     }
-    if (options.command != Command::desktop && !options.subtitles_url.empty() &&
-        !same_origin(options.url, options.subtitles_url)) {
+    if (!options.url.empty() && !options.subtitles_url.empty() && !same_origin(options.url, options.subtitles_url)) {
         return failure("--subtitles-url must have the same origin as --url");
     }
     return {std::move(options), {}};

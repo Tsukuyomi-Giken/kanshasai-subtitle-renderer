@@ -1,4 +1,4 @@
-// 在 SteamVR 面板里显示控制台，也可以在视野里显示字幕页面。
+// 在 SteamVR 面板里显示控制台，在视野里显示字幕页面。两样可以只要一样。
 #pragma once
 
 #include "common.h"
@@ -52,11 +52,13 @@ public:
     App(const App&) = delete;
     App& operator=(const App&) = delete;
 
-    // 控制台或 SteamVR 结束后返回。面板已经建立、页面已经载入时调用一次 ready。出错时抛出 Failure。
+    // 控制台或 SteamVR 结束后返回。面板已经建立、页面已经载入时调用一次 ready：有控制台面板时看它的页面，
+    // 否则看字幕页面。出错时抛出 Failure。
     void run(const std::function<void()>& ready);
 
 private:
     bool steamvr_is_quitting();
+    void update_console(SteadyClock::time_point now);
     void handle_console_event(const vr::VREvent_t& event);
     void update_keyboard();
     void close_keyboard();
@@ -75,7 +77,7 @@ private:
     InputMapper input_;
     std::optional<PageMessage> focus_change_;    // 由 console_ 的页面回调写入
     std::optional<PageMessage> keyboard_field_;  // SteamVR 键盘正在为它输入
-    std::optional<Panel> console_;
+    std::optional<Panel> console_;  // 没有 --url 时为空
 
     std::optional<Panel> subtitles_;
     SteadyClock::time_point subtitles_at_{};  // 下次建立字幕面板的时间；已经建立时是建立的时间

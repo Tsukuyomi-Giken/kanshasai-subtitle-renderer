@@ -32,7 +32,7 @@
 | 选项 | 说明 |
 | --- | --- |
 | `--no-browser` | 不打开浏览器页面，SteamVR 组件照常启动 |
-| `--parent-pid <进程编号>` | 这个进程结束时，本工具也结束。已有控制台在运行，或这个进程已经不在时，直接退出，不等按键 |
+| `--parent-pid <进程编号>` | 这个进程结束时，本工具也结束。已有控制台在运行，或这个进程已经不在时，直接退出，不等按键。SteamVR 底部栏没有本工具的图标和[面板](#steamvr-面板)，头显里的字幕照常显示 |
 | `--status-file <路径>` | 控制台可以访问后，把地址写进这个文件，例如 `{"url": "http://127.0.0.1:17842/", "pid": 1234}`。已有控制台在运行时，写的是那个控制台的地址，`pid` 是 `null` |
 
 要确认一个地址是本工具的控制台，请求 `/api/health`，见[接口](#接口)。发布包里的 `plugin.json` 写着这条启动命令，用法见[被其他程序加载](../maintenance/plugin.md)。
@@ -52,6 +52,7 @@ SteamVR 运行时，底部栏会出现 Kanshasai Subtitle Renderer 的图标，�
 - 关闭 SteamVR 菜单或切到别的面板，不影响字幕。
 - 退出 SteamVR 后图标消失，控制台继续运行；再次启动 SteamVR 会重新出现。
 - 用 Steam Frame 串流时，图标可能显示为“?”，点开后可以正常使用。
+- 带 `--parent-pid` 启动时没有图标和面板，界面在启动本工具的程序里。
 
 面板由[文件夹 `steamvr-overlay`](files.md#发布包里的文件) 里的 SteamVR 组件显示，需要 Windows 的 WebView2 运行时。没有图标时，见[SteamVR 里没有图标](faq.md#steamvr-里没有图标)。
 

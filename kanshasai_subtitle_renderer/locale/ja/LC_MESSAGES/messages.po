@@ -28,7 +28,7 @@ msgstr ""
 ".srt と .vtt は、最初のフォントファイルで表示します（.woff2 "
 "は使えません）。フォントがない場合は、パソコンの標準フォントで表示します。"
 
-#: kanshasai_subtitle_renderer/webapp.py:363
+#: kanshasai_subtitle_renderer/webapp.py:364
 msgid "Host 不在允许列表内。"
 msgstr "このホストは許可リストにありません。"
 
@@ -36,11 +36,11 @@ msgstr "このホストは許可リストにありません。"
 msgid "Live 缓存"
 msgstr "ライブキャッシュ"
 
-#: kanshasai_subtitle_renderer/webapp.py:366
+#: kanshasai_subtitle_renderer/webapp.py:367
 msgid "Origin 与当前站点不一致。"
 msgstr "Origin が現在のサイトと一致しません。"
 
-#: kanshasai_subtitle_renderer/webapp.py:463
+#: kanshasai_subtitle_renderer/webapp.py:464
 msgid ""
 "SteamVR 没有保存这项设置。\n"
 "请启动 SteamVR，然后重试。"
@@ -48,7 +48,7 @@ msgstr ""
 "SteamVR がこの設定を保存しませんでした。\n"
 "SteamVR を起動してから、もう一度お試しください。"
 
-#: kanshasai_subtitle_renderer/webapp.py:429
+#: kanshasai_subtitle_renderer/webapp.py:430
 msgid "SteamVR 面板里不能选择文件夹，请直接填写缓存位置。"
 msgstr "SteamVR のパネルではフォルダーを選択できません。キャッシュの場所を直接入力してください。"
 
@@ -258,7 +258,7 @@ msgstr ""
 "選択した場所は Cache-WindowsPlayer フォルダーではありません。\n"
 "正しいキャッシュのフォルダーを選んでください。"
 
-#: kanshasai_subtitle_renderer/webapp.py:461
+#: kanshasai_subtitle_renderer/webapp.py:462
 msgid ""
 "找不到 SteamVR 组件。\n"
 "请重新解压下载的压缩包。"
@@ -704,7 +704,7 @@ msgid "选择窗口只支持 Windows。"
 msgstr "選択画面は Windows でのみ使えます。"
 
 #: kanshasai_subtitle_renderer/settings.py:169
-#: kanshasai_subtitle_renderer/webapp.py:68
+#: kanshasai_subtitle_renderer/webapp.py:69
 #, python-brace-format
 msgid "配置保存失败：{0}。"
 msgstr "設定を保存できません：{0}。"
@@ -741,7 +741,7 @@ msgstr ""
 "ツールのフォルダーにある kanshasai-subtitle-renderer.config.json "
 "を確認または削除してから、ページを再読み込みしてください。"
 
-#: kanshasai_subtitle_renderer/webapp.py:67
+#: kanshasai_subtitle_renderer/webapp.py:68
 #, python-brace-format
 msgid "配置读取失败：{0}。"
 msgstr "設定を読み込めません：{0}。"
